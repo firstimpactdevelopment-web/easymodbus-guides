@@ -930,7 +930,17 @@
     return out;
   }
 
+  /* Two-point calibration: actual = raw * slope + intercept. */
+  function slopeIntercept(x1, y1, x2, y2) {
+    var v = [x1, y1, x2, y2];
+    if (v.some(function (n) { return typeof n !== 'number' || !isFinite(n); })) throw new Error('Enter all four numbers.');
+    if (x1 === x2) throw new Error('The two raw readings must be different.');
+    var slope = (y2 - y1) / (x2 - x1);
+    return { slope: slope, intercept: y1 - slope * x1 };
+  }
+
   var api = {
+    slopeIntercept: slopeIntercept,
     SIZE: SIZE, regLen: regLen, isBitTable: isBitTable, isWritable: isWritable,
     wordsToBytes: wordsToBytes, bytesToWords: bytesToWords, decodeValue: decodeValue, encodeValue: encodeValue,
     decimals: decimals, plain: plain, engineering: engineering, uniqueNames: uniqueNames, starterRegisters: starterRegisters,

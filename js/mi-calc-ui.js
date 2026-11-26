@@ -267,7 +267,32 @@
     run();
   }
 
+  /* ================= slope and intercept (sensor calibration) ================= */
+  function slopeTool() {
+    function run() {
+      var err = $('si-err'), out = $('si-out'); err.textContent = ''; clear(out);
+      var ids = ['si-x1', 'si-y1', 'si-x2', 'si-y2'], v = ids.map(function (id) { return $(id).value.trim() === '' ? NaN : Number($(id).value); });
+      if (v.every(isNaN)) return;
+      try {
+        var r = MI.slopeIntercept(v[0], v[1], v[2], v[3]);
+        var big = document.createElement('p'); big.className = 'pt-big';
+        big.textContent = 'Slope (scale) = ' + fmt(r.slope, 8) + '    Intercept (offset) = ' + fmt(r.intercept, 8);
+        out.appendChild(big);
+        var f = document.createElement('p'); f.textContent = 'Real value = raw reading × ' + fmt(r.slope, 8) + (r.intercept < 0 ? ' − ' : ' + ') + fmt(Math.abs(r.intercept), 8);
+        out.appendChild(f);
+        var raw = $('si-test').value.trim();
+        if (raw !== '' && !isNaN(Number(raw))) { var t = document.createElement('p'); t.textContent = 'A raw reading of ' + raw + ' means ' + fmt(Number(raw) * r.slope + r.intercept, 6) + '.'; out.appendChild(t); }
+        var n = document.createElement('p'); n.className = 'out-note';
+        n.textContent = 'In Home Assistant, scale is the slope and offset is the intercept. For better accuracy, use two points far apart.';
+        out.appendChild(n);
+      } catch (e) { err.textContent = e.message; }
+    }
+    ['si-x1', 'si-y1', 'si-x2', 'si-y2', 'si-test'].forEach(function (id) { $(id).addEventListener('input', run); });
+    run();
+  }
+
   function boot() {
+    if ($('si-x1')) slopeTool();
     if ($('fb-fc')) frameTool();
     if ($('pt-baud')) pollTool();
     if ($('rg-in')) groupTool();
