@@ -2516,17 +2516,18 @@ strong{color:#fff}
 .top nav a{color:var(--mut)}
 
 .hero{padding:clamp(2.5rem,6vw,5rem) 0 clamp(2rem,4vw,3.5rem)}
-.hero .wrap{display:grid; grid-template-columns:1.15fr .85fr; gap:clamp(2rem,5vw,4rem); align-items:center}
+.hero .wrap{max-width:860px}
+.finder h1{margin:0 0 .7rem}
 .hero .lede{font-size:1.12rem; color:#e7ebee; max-width:46ch}
 .hero .sub{color:var(--mut); font-size:1rem}
 .hero .sub b{color:var(--accent)}
-.finder{border:2px solid var(--accent); border-radius:18px; padding:1.4rem 1.3rem; background:var(--panel); box-shadow:0 30px 70px rgba(0,0,0,.5)}
-.finder .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin:0 0 1.2rem}
-.finder .stat b{display:block; font-family:"Archivo",sans-serif; font-weight:900; font-size:1.7rem; color:#fff; line-height:1.1}
-.finder .stat span{font-family:"IBM Plex Mono",monospace; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mut)}
-.finder label{display:block; font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin:0 0 .4rem}
-.finder select{width:100%; font:inherit; font-size:1rem; padding:.7rem .8rem; border-radius:10px; border:1px solid var(--line); background:var(--ink); color:var(--fg)}
-.finder .go{display:block; margin-top:1rem; text-align:center; font-weight:700; padding:.75rem 1rem; border-radius:10px; background:var(--accent); color:var(--ink)!important}
+.finder{border:2px solid var(--accent); border-radius:18px; padding:clamp(1.6rem,4vw,2.6rem); background:var(--panel); box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.finder .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin:0 0 1.8rem}
+.finder .stat b{display:block; font-family:"Archivo",sans-serif; font-weight:900; font-size:clamp(2.2rem,6vw,3.4rem); color:#fff; line-height:1.1}
+.finder .stat span{font-family:"IBM Plex Mono",monospace; font-size:.85rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mut)}
+.finder label{display:block; font-family:"Archivo",sans-serif; font-weight:800; font-size:clamp(1.4rem,3.5vw,2rem); text-transform:none!important; letter-spacing:0!important; color:#fff!important; margin:0 0 .7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin:0 0 .4rem}
+.finder select{width:100%; font:inherit; font-size:1.25rem; padding:1rem 1.1rem; border-radius:10px; border:1px solid var(--line); background:var(--ink); color:var(--fg)}
+.finder .go{display:block; margin-top:1.2rem; text-align:center; font-weight:700; font-size:1.15rem; padding:1rem 1.2rem; border-radius:10px; background:var(--accent); color:var(--ink)!important}
 
 .features{padding:clamp(2rem,4vw,3.5rem) 0; border-top:1px solid var(--line)}
 .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
@@ -2592,16 +2593,6 @@ footer a{color:var(--mut); text-decoration:underline}
 
 <section class="hero">
   <div class="wrap">
-    <div class="copy">
-      <p class="eyebrow">Free library &middot; {{NMODELS}} models &middot; {{NMFRS}} manufacturers</p>
-      <h1>Modbus register maps, <span>checked</span> against the manual</h1>
-      <p class="lede">A Modbus device will tell you what is in register 7 and never what
-      register 7 <em>is</em>. This free library has the answer for {{NMODELS}} meters,
-      drives, generator controllers, inverters, boilers, pumps and HVAC units: every
-      register with its 0-based address, data type, word order, scaling, units and
-      access, re-typed from the manufacturer&rsquo;s own document and linked to it.</p>
-      <p class="sub">No sign-up. <b>Free.</b> Every map downloads as CSV or JSON.</p>
-    </div>
     <div class="art">
       <form class="finder" action="modbus-register-maps/index.html" onsubmit="return false" aria-label="Find a register map">
         <div class="stats">
@@ -2609,7 +2600,7 @@ footer a{color:var(--mut); text-decoration:underline}
           <div class="stat"><b>{{NMFRS}}</b><span>makers</span></div>
           <div class="stat"><b>{{NREGS}}</b><span>registers</span></div>
         </div>
-        <label for="mfr-pick">Find a register map</label>
+        <h1><label for="mfr-pick">Find a register map</label></h1>
         <select id="mfr-pick"><option value="">Choose a manufacturer&hellip;</option>{{MFR_OPTIONS}}</select>
         <a class="go" href="modbus-register-maps/index.html">Browse the whole library &rarr;</a>
       </form>
