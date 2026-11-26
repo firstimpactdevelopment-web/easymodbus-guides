@@ -2453,6 +2453,9 @@ window.addEventListener('DOMContentLoaded',convAddr);
     ],
 ))
 
+import integration_tools
+integration_tools.register(TOOLS)
+
 INDEX = """<!doctype html>
 <html lang="en">
 <head>
@@ -2544,6 +2547,10 @@ a.cell:hover{text-decoration:none; background:#232a30}
 .linklist li:last-child{border-bottom:none}
 .linklist a{font-family:"Archivo",sans-serif; font-weight:600; font-size:1.05rem}
 .linklist .muted{display:block; color:var(--mut); font-size:.9rem; margin-top:.15rem}
+.guidetable{width:100%; border-collapse:collapse; margin-top:1rem}
+.guidetable th{text-align:left; color:var(--mut); font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; padding:.5rem .8rem; border-bottom:1px solid var(--line)}
+.guidetable td{padding:.75rem .8rem; border-bottom:1px solid var(--line)}
+.guidetable a{font-family:"Archivo",sans-serif; font-weight:600}
 .notes{list-style:none; margin:0; padding:0; display:grid; gap:1rem}
 .notes li{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px; padding:1.1rem 1.2rem; color:var(--mut); font-size:.98rem}
 .notes strong{color:#fff}
@@ -2617,23 +2624,6 @@ footer a{color:var(--mut); text-decoration:underline}
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <h2>What every map gives you</h2>
-    <ul class="notes">
-      <li><strong>The address on the wire.</strong> Every register is listed by its 0-based
-      protocol address, with the manual&rsquo;s own 40001-style number beside it when the two
-      differ &mdash; the off-by-one is settled for you.</li>
-      <li><strong>Data type and word order.</strong> 16-bit, 32-bit, float or text, and for
-      32-bit values whether the high word comes first (ABCD) or second (CDAB).</li>
-      <li><strong>Scale, units and access.</strong> The multiplier that turns the raw number
-      into an engineering value, the units, and which registers are writable.</li>
-      <li><strong>The source.</strong> A link to the manufacturer&rsquo;s free public document,
-      so you can check any row yourself, plus CSV and JSON downloads.</li>
-    </ul>
-  </div>
-</section>
-
 <section class="band" id="tools">
   <div class="wrap">
     <h2>Free tools</h2>
@@ -2652,27 +2642,12 @@ footer a{color:var(--mut); text-decoration:underline}
     first. It explains the one thing that causes most of the difficulty: a Modbus device
     will happily tell you the contents of slot number 7, and will never tell you what
     slot 7 is.</p>
-    <ul class="linklist">
+    <table class="guidetable">
+      <thead><tr><th>Guide</th></tr></thead>
+      <tbody>
 {{GUIDES}}
-    </ul>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <h2>Before you connect</h2>
-    <ul class="notes">
-      <li>Get onto the <strong>same network</strong> as the equipment. Controls gear is
-      usually on its own VLAN, and guest Wi-Fi will not reach it.</li>
-      <li>Modbus TCP is <strong>port 502</strong>. 503 and 5020 are both seen.</li>
-      <li>Finding equipment means <strong>sweeping the subnet</strong>, because Modbus
-      devices never announce themselves. On a monitored network that looks like a port
-      scan, so tell whoever runs it.</li>
-      <li>Reading is harmless. <strong>Writing has no undo</strong> &mdash; no priorities,
-      no timeout, no release. Read
-      <a href="guides/is-it-safe-to-write-to-modbus.html">the writing guide</a> before
-      changing anything on live equipment.</li>
-    </ul>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -3053,6 +3028,7 @@ def ping_indexnow(urls):
 def main(ping=False):
     # Modbus register-map library (register_library.py, data in register_data/).
     lib_paths, lib_llms = register_library.build(write)
+    integration_tools.write_index(write)
 
     for g in GUIDES:
         write(
@@ -3073,8 +3049,8 @@ def main(ping=False):
         )
 
     links = "\n".join(
-        '  <li><a href="%s.html">%s</a><br><span class="muted">%s</span></li>'
-        % (g["slug"], g["question"], summarise(g["description"]))
+        '        <tr><td><a href="%s.html">%s</a></td></tr>'
+        % (g["slug"], g["question"])
         for g in GUIDES
     )
     tool_links = "\n".join(

@@ -1,0 +1,944 @@
+/* Easy Modbus integration tools: one shared core used by every generator and calculator page.
+   Runs in the browser (window.MI) and in Node (module.exports) so the same code is unit-tested.
+   Nothing here touches the network; pages fetch the register-map JSON themselves. */
+(function (root) {
+  'use strict';
+
+  /* ---------- register helpers ---------- */
+  var SIZE = { INT16: 1, UINT16: 1, BITMAP16: 1, INT32: 2, UINT32: 2, FLOAT32: 2, INT64: 4, UINT64: 4, FLOAT64: 4 };
+
+  function regLen(r) {
+    if (r.data_type === 'BIT') return 1;
+    if (r.data_type === 'STRING') return r.length || 1;
+    return r.length || SIZE[r.data_type] || 1;
+  }
+  function isBitTable(t) { return t === 'coil' || t === 'discrete_input'; }
+  function isWritable(r) { return r.access === 'RW' || r.access === 'W'; }
+
+  /* Word/byte order. ABCD = high word first. CDAB = words reversed. BADC = bytes swapped in each
+     word. DCBA = both. Same rule for 32- and 64-bit values (all words reversed for the C... orders). */
+  function flags(order) {
+    return { rev: order === 'CDAB' || order === 'DCBA', bsw: order === 'BADC' || order === 'DCBA' };
+  }
+  function wordsToBytes(words, order) {
+    var f = flags(order), w = words.slice(), b = [];
+    if (f.rev) w.reverse();
+    w.forEach(function (x) {
+      var hi = (x >> 8) & 255, lo = x & 255;
+      if (f.bsw) b.push(lo, hi); else b.push(hi, lo);
+    });
+    return b;
+  }
+  function bytesToWords(bytes, order) {
+    var f = flags(order), w = [];
+    for (var i = 0; i < bytes.length; i += 2) {
+      var hi = bytes[i], lo = bytes[i + 1];
+      w.push(f.bsw ? ((lo << 8) | hi) : ((hi << 8) | lo));
+    }
+    if (f.rev) w.reverse();
+    return w;
+  }
+  function viewOf(bytes) {
+    var buf = new ArrayBuffer(bytes.length), v = new DataView(buf);
+    for (var i = 0; i < bytes.length; i++) v.setUint8(i, bytes[i]);
+    return v;
+  }
+  /* words: array of 16-bit register values. Returns a Number (or string for STRING). */
+  function decodeValue(words, type, order) {
+    var v;
+    if (type === 'STRING') {
+      var s = '';
+      words.forEach(function (x) { s += String.fromCharCode((x >> 8) & 255, x & 255); });
+      return s.replace(/\0+$/, '').replace(/\s+$/, '');
+    }
+    if (type === 'UINT16' || type === 'BITMAP16') return words[0] & 0xffff;
+    if (type === 'INT16') { var x = words[0] & 0xffff; return x > 32767 ? x - 65536 : x; }
+    v = viewOf(wordsToBytes(words, order || 'ABCD'));
+    switch (type) {
+      case 'UINT32': return v.getUint32(0);
+      case 'INT32': return v.getInt32(0);
+      case 'FLOAT32': return v.getFloat32(0);
+      case 'FLOAT64': return v.getFloat64(0);
+      case 'UINT64': return Number(v.getBigUint64(0));
+      case 'INT64': return Number(v.getBigInt64(0));
+    }
+    throw new Error('Unknown data type ' + type);
+  }
+  /* Inverse of decodeValue for numbers: returns an array of 16-bit words. */
+  function encodeValue(val, type, order, length) {
+    if (type === 'STRING') {
+      var n = length || Math.ceil(String(val).length / 2), out = [], s = String(val);
+      for (var i = 0; i < n; i++) out.push(((s.charCodeAt(2 * i) || 0) << 8) | (s.charCodeAt(2 * i + 1) || 0));
+      return out;
+    }
+    if (type === 'UINT16' || type === 'BITMAP16') return [Math.round(val) & 0xffff];
+    if (type === 'INT16') return [Math.round(val) & 0xffff];
+    var n2 = SIZE[type], v = viewOf(new Array(n2 * 2).fill(0));
+    switch (type) {
+      case 'UINT32': v.setUint32(0, Math.round(val) >>> 0); break;
+      case 'INT32': v.setInt32(0, Math.round(val) | 0); break;
+      case 'FLOAT32': v.setFloat32(0, val); break;
+      case 'FLOAT64': v.setFloat64(0, val); break;
+      case 'UINT64': v.setBigUint64(0, BigInt.asUintN(64, BigInt(Math.round(val)))); break;
+      case 'INT64': v.setBigInt64(0, BigInt.asIntN(64, BigInt(Math.round(val)))); break;
+      default: throw new Error('Unknown data type ' + type);
+    }
+    var bytes = [];
+    for (var j = 0; j < n2 * 2; j++) bytes.push(v.getUint8(j));
+    return bytesToWords(bytes, order || 'ABCD');
+  }
+  function decimals(scale) {
+    var s = String(Math.abs(Number(scale))), m = s.match(/^([\d.]+)e-(\d+)$/i);
+    if (m) return Number(m[2]) + ((m[1].split('.')[1] || '').length);
+    return (s.split('.')[1] || '').length;
+  }
+  /* A whole number inside [lo, hi], else the fallback (0 is a valid value, unlike with ||). */
+  function intIn(v, lo, hi, dflt) {
+    var n = Number(v);
+    return v !== undefined && v !== null && v !== '' && isFinite(n) && n === Math.floor(n) && n >= lo && n <= hi ? n : dflt;
+  }
+  /* A number written without an exponent: older YAML parsers read 1e-7 as text, not a float. */
+  function plain(n) {
+    var s = String(n);
+    if (!/e/i.test(s)) return s;
+    var out = Number(n).toFixed(Math.min(decimals(n), 20));
+    if (out.indexOf('.') >= 0) out = out.replace(/0+$/, '').replace(/\.$/, '.0');
+    return /e/i.test(out) ? s : out;
+  }
+  function engineering(raw, r) {
+    var v = raw * (r.scale === undefined || r.scale === null ? 1 : r.scale) + (r.offset || 0);
+    return Math.round(v * 1e9) / 1e9;
+  }
+
+  /* ---------- text helpers ---------- */
+  function q(s) { return JSON.stringify(String(s)); }            /* valid YAML + TOML + Python double-quoted string */
+  function slug(s) {
+    return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'reg';
+  }
+  function uniqueNames(regs) {
+    var seen = {}, names = [];
+    regs.forEach(function (r) {
+      var base = String(r.name || 'Register ' + r.address).trim(), n = base;
+      if (seen[base.toLowerCase()]) n = base + ' (' + r.address + ')';
+      var k = 2, probe = n;
+      while (seen[probe.toLowerCase()]) probe = n + ' ' + (k++);
+      seen[probe.toLowerCase()] = 1;
+      names.push(probe);
+    });
+    return names;
+  }
+  /* Used only inside comments and docstrings: one line, no backslashes or double quotes, so it can never end a comment or a string early. */
+  function modelTitle(m) {
+    return ((m.manufacturer || '') + ' ' + (m.model || ''))
+      .replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]+/g, ' ')
+      .split(String.fromCharCode(92)).join('/').replace(/"/g, "'").replace(/\s+/g, ' ').trim();
+  }
+  function oneLine(t) { return String(t).replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]+/g, ' ').trim(); }
+  function pyRepr(v) {
+    if (v === null || v === undefined) return 'None';
+    if (typeof v === 'number') return String(v);
+    if (typeof v === 'boolean') return v ? 'True' : 'False';
+    return JSON.stringify(String(v));
+  }
+
+  /* ---------- default register selection ---------- */
+  function keyOf(r) { return r.table + ':' + r.address; }
+  function starterRegisters(model) {
+    var regs = model.registers || [], pick = [];
+    var min = (model.integration && model.integration.minimum_registers) || [];
+    var want = {};
+    min.forEach(function (m) { want[m.table + ':' + m.address] = 1; });
+    regs.forEach(function (r) { if (want[keyOf(r)]) pick.push(r); });
+    if (!pick.length) pick = regs.filter(function (r) { return r.access !== 'W'; }).slice(0, 25);
+    return pick;
+  }
+
+  /* ---------- Home Assistant ---------- */
+  var HA_CLASS = {
+    'V': 'voltage', 'mV': 'voltage', 'A': 'current', 'mA': 'current', 'W': 'power', 'kW': 'power',
+    'kWh': 'energy', 'Wh': 'energy', 'MWh': 'energy', 'Hz': 'frequency', 'VA': 'apparent_power',
+    'var': 'reactive_power', '°C': 'temperature', 'degC': 'temperature', '°F': 'temperature',
+    'bar': 'pressure', 'kPa': 'pressure', 'Pa': 'pressure', 'hPa': 'pressure', 'psi': 'pressure'
+  };
+  var HA_TYPE = { INT16: 'int16', UINT16: 'uint16', BITMAP16: 'uint16', INT32: 'int32', UINT32: 'uint32',
+    FLOAT32: 'float32', INT64: 'int64', UINT64: 'uint64', FLOAT64: 'float64' };
+  var HA_SWAP = { ABCD: 'none', CDAB: 'word', BADC: 'byte', DCBA: 'word_byte' };
+
+  function haConn(o, lines) {
+    var tr = o.transport || 'tcp';
+    lines.push('    type: ' + tr);
+    if (tr === 'serial') {
+      lines.push('    port: ' + q(o.serialPort || 'COM3'));
+      lines.push('    baudrate: ' + intIn(o.baud, 50, 4000000, 9600));
+      lines.push('    bytesize: ' + (o.dataBits || 8));
+      lines.push('    method: rtu');
+      lines.push('    parity: ' + q(o.parity || 'N'));
+      lines.push('    stopbits: ' + (o.stopBits || 1));
+    } else {
+      lines.push('    host: ' + q(o.host || '192.168.1.50'));
+      lines.push('    port: ' + intIn(o.port, 1, 65535, 502));
+    }
+  }
+  /* Returns {text, skipped:[{reg,why}], warnings:[]}.  o.slaveKey: 'slave' (default) or 'device_address'. */
+  function toHomeAssistant(model, regs, o) {
+    o = o || {};
+    var slaveKey = o.slaveKey || 'slave', slave = intIn(o.unitId, 0, 255, 1), scan = intIn(o.scanInterval, 1, 86400, 30);
+    var skipped = [], warnings = [];
+    var names = uniqueNames(regs), used = {};
+    var sensors = [], bins = [], switches = [], writable = [];
+    regs.forEach(function (r, i) {
+      var nm = names[i], uid = (o.hubName ? slug(o.hubName) + '_' : '') + slug(model.manufacturer_slug + '_' + model.model_slug) + '_' + r.table.slice(0, 2) + '_' + r.address;
+      if (used[uid]) uid += '_' + i; used[uid] = 1;
+      if (r.table === 'coil' || r.table === 'discrete_input') {
+        var b = ['      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + r.address,
+          '        ' + slaveKey + ': ' + slave];
+        if (r.table === 'coil' && isWritable(r)) {
+          switches.push(['      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + r.address,
+            '        write_type: coil', '        ' + slaveKey + ': ' + slave, '        scan_interval: ' + scan].join('\n'));
+        } else {
+          b.splice(3, 0, '        input_type: ' + (r.table === 'coil' ? 'coil' : 'discrete_input'));
+          b.push('        scan_interval: ' + scan);
+          bins.push(b.join('\n'));
+        }
+        return;
+      }
+      if (r.access === 'W') { writable.push(nm + ' (' + (r.table === 'input_register' ? 'input' : 'holding') + ' ' + r.address + ', write-only)'); return; }
+      var len = regLen(r), s = [];
+      s.push('      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + r.address,
+        '        input_type: ' + (r.table === 'input_register' ? 'input' : 'holding'),
+        '        ' + slaveKey + ': ' + slave);
+      if (r.data_type === 'STRING') {
+        s.push('        data_type: string', '        count: ' + len);
+      } else if (HA_TYPE[r.data_type]) {
+        s.push('        data_type: ' + HA_TYPE[r.data_type]);
+        if (len > 1) {
+          var sw = HA_SWAP[r.word_order || model.default_word_order || 'ABCD'];
+          if (sw && sw !== 'none') s.push('        swap: ' + sw);
+        }
+      } else { skipped.push({ reg: r, why: 'data type ' + r.data_type + ' has no Home Assistant equivalent' }); return; }
+      var cmt = '';
+      if (r.scale_factor_ref) {
+        cmt = '        # Raw value: the real value is this x 10^(signed value of ' + (r.scale_factor_ref.address != null ? 'register ' + r.scale_factor_ref.address : 'its scale-factor register') + ').';
+        warnings.push(nm + ': scaled by a scale-factor register; left unscaled in the file.');
+      } else {
+        var sc = r.scale === undefined || r.scale === null ? 1 : r.scale;
+        if (sc !== 1) s.push('        scale: ' + plain(sc));
+        if (r.offset) s.push('        offset: ' + plain(r.offset));
+        var isFloat = r.data_type === 'FLOAT32' || r.data_type === 'FLOAT64';
+        s.push('        precision: ' + Math.min(Math.max(decimals(sc), decimals(r.offset || 0), isFloat ? 2 : 0), 6));
+      }
+      if (r.units) {
+        s.push('        unit_of_measurement: ' + q(r.units));
+        var dc = HA_CLASS[r.units];
+        if (dc && !r.scale_factor_ref) s.push('        device_class: ' + dc);
+        var energy = /^(kWh|Wh|MWh)$/.test(r.units);
+        if (!r.scale_factor_ref && (dc || r.data_type !== 'BITMAP16')) s.push('        state_class: ' + (energy ? 'total_increasing' : 'measurement'));
+      }
+      s.push('        scan_interval: ' + scan);
+      if (cmt) s.splice(5, 0, cmt);
+      if (r.data_type === 'BITMAP16' && r.bits) warnings.push(nm + ': packed status bits are shown as one number; split bits with a template sensor.');
+      sensors.push(s.join('\n'));
+      if (isWritable(r)) writable.push(nm + ' (' + (r.table === 'input_register' ? 'input' : 'holding') + ' ' + r.address + ')');
+    });
+    var L = [];
+    L.push('# Home Assistant Modbus configuration for ' + modelTitle(model));
+    L.push('# Generated by easymodbus.com. Paste under your configuration.yaml (or a packages file), then restart Home Assistant.');
+    L.push('# Addresses are 0-based wire addresses, exactly what Home Assistant expects.');
+    L.push('modbus:');
+    L.push('  - name: ' + q(o.hubName || slug(model.model_slug)));
+    haConn(o, L);
+    if (sensors.length) { L.push('    sensors:'); L.push(sensors.join('\n')); }
+    if (bins.length) { L.push('    binary_sensors:'); L.push(bins.join('\n')); }
+    if (switches.length) { L.push('    switches:'); L.push(switches.join('\n')); }
+    if (writable.length) {
+      L.push('');
+      L.push('# Writable numeric registers are not created here (Home Assistant has no plain number writer):');
+      writable.forEach(function (w) { L.push('#   ' + w); });
+      L.push('# Use the modbus.write_register action for those.');
+    }
+    if (!sensors.length && !bins.length && !switches.length) {
+      L.push('    # No registers were selected.');
+    }
+    return { text: L.join('\n') + '\n', skipped: skipped, warnings: warnings };
+  }
+
+  /* ---------- Telegraf (alpha: hidden behind ?alpha=1 until tested against a real Telegraf) ---------- */
+  function toTelegraf(model, regs, o) {
+    o = o || {};
+    var names = uniqueNames(regs), groups = { holding_register: [], input_register: [], coil: [], discrete_input: [] };
+    regs.forEach(function (r, i) { r._n = names[i]; groups[r.table].push(r); });
+    var tr = o.transport === 'serial' ? ('file://' + (o.serialPort || 'COM3')) : ('tcp://' + (o.host || '192.168.1.50') + ':' + intIn(o.port, 1, 65535, 502));
+    var L = ['# Telegraf [[inputs.modbus]] for ' + modelTitle(model), '[[inputs.modbus]]',
+      '  name = ' + q(slug(model.model_slug)), '  slave_id = ' + intIn(o.unitId, 0, 255, 1), '  timeout = "1s"',
+      '  controller = ' + q(tr), '  configuration_type = "request"'];
+    var map = { holding_register: 'holding_registers', input_register: 'input_registers', coil: 'coils', discrete_input: 'discrete_inputs' };
+    var TT = { INT16: 'INT16', UINT16: 'UINT16', BITMAP16: 'UINT16', INT32: 'INT32', UINT32: 'UINT32', FLOAT32: 'FLOAT32', INT64: 'INT64', UINT64: 'UINT64', FLOAT64: 'FLOAT64' };
+    Object.keys(groups).forEach(function (t) {
+      groups[t].forEach(function (r) {
+        if (r.data_type === 'STRING') return;
+        L.push('', '  [[inputs.modbus.request]]', '    fc = ' + { holding_register: 3, input_register: 4, coil: 1, discrete_input: 2 }[t]);
+        L.push('    # ' + map[t]);
+        if (isBitTable(t)) {
+          L.push('    fields = [{ name = ' + q(slug(r._n)) + ', address = ' + r.address + ' }]');
+        } else {
+          var ord = regLen(r) > 1 ? ', byte_order = ' + q(r.word_order || 'ABCD') : '';
+          var sc = r.scale && r.scale !== 1 ? ', scale = ' + r.scale : '';
+          L.push('    fields = [{ name = ' + q(slug(r._n)) + ', address = ' + r.address + ', type = ' + q(TT[r.data_type]) + ord + sc + ' }]');
+        }
+      });
+    });
+    return { text: L.join('\n') + '\n', skipped: [], warnings: ['Telegraf output has not been tested against a real Telegraf install.'] };
+  }
+
+  /* ---------- Python reader (pymodbus) ---------- */
+  function toPython(model, regs, o) {
+    o = o || {};
+    var names = uniqueNames(regs), tcp = (o.transport || 'tcp') !== 'serial';
+    var rows = regs.map(function (r, i) {
+      return '    (' + [q(oneLine(names[i])), q(r.table), r.address, q(r.data_type), regLen(r), q(r.word_order || 'ABCD'),
+        pyRepr(r.scale_factor_ref ? 1 : (r.scale === undefined || r.scale === null ? 1 : r.scale)),
+        pyRepr(r.offset || 0), q(oneLine(r.units || ''))].join(', ') + '),';
+    });
+    var L = [];
+    L.push('#!/usr/bin/env python3');
+    L.push('"""Read the ' + modelTitle(model) + ' register map over Modbus and print every value.');
+    L.push('');
+    L.push('Generated by easymodbus.com. Requires:  pip install pymodbus');
+    L.push('Addresses are 0-based wire addresses. Edit the CONNECTION block, then run:  python read_device.py');
+    L.push('"""');
+    L.push('import inspect, struct, sys');
+    L.push('from pymodbus.client import ' + (tcp ? 'ModbusTcpClient' : 'ModbusSerialClient'));
+    L.push('');
+    L.push('# ---- CONNECTION ----');
+    if (tcp) {
+      L.push('HOST = ' + q(o.host || '192.168.1.50'));
+      L.push('PORT = ' + intIn(o.port, 1, 65535, 502));
+    } else {
+      L.push('SERIAL_PORT = ' + q(o.serialPort || 'COM3'));
+      L.push('BAUD, PARITY, STOPBITS, BYTESIZE = ' + intIn(o.baud, 50, 4000000, 9600) + ', ' + q(o.parity || 'N') + ', ' + (o.stopBits || 1) + ', ' + (o.dataBits || 8));
+    }
+    L.push('UNIT_ID = ' + intIn(o.unitId, 0, 255, 1));
+    L.push('');
+    L.push('# (name, table, wire address, data type, registers, word order, scale, offset, units)');
+    L.push('REGISTERS = [');
+    rows.forEach(function (x) { L.push(x); });
+    L.push(']');
+    L.push('');
+    L.push(PY_READER_BODY.replace('__CLIENT__', tcp ? 'ModbusTcpClient(HOST, port=PORT, timeout=3)'
+      : 'ModbusSerialClient(port=SERIAL_PORT, baudrate=BAUD, parity=PARITY, stopbits=STOPBITS, bytesize=BYTESIZE, timeout=3)'));
+    return { text: L.join('\n') + '\n', skipped: [], warnings: [] };
+  }
+  var PY_READER_BODY = [
+    'SIZES = {"INT16": 1, "UINT16": 1, "BITMAP16": 1, "INT32": 2, "UINT32": 2, "FLOAT32": 2,',
+    '         "INT64": 4, "UINT64": 4, "FLOAT64": 4}',
+    'FMT = {"INT32": ">i", "UINT32": ">I", "FLOAT32": ">f", "INT64": ">q", "UINT64": ">Q", "FLOAT64": ">d"}',
+    '',
+    'def to_bytes(words, order):',
+    '    words = list(words)',
+    '    if order in ("CDAB", "DCBA"):',
+    '        words.reverse()',
+    '    out = bytearray()',
+    '    for w in words:',
+    '        hi, lo = (w >> 8) & 255, w & 255',
+    '        out += bytes((lo, hi)) if order in ("BADC", "DCBA") else bytes((hi, lo))',
+    '    return bytes(out)',
+    '',
+    'def decode(words, dtype, order):',
+    '    if dtype == "STRING":',
+    '        return b"".join(w.to_bytes(2, "big") for w in words).decode("latin-1").rstrip("\\x00 ")',
+    '    if dtype in ("UINT16", "BITMAP16"):',
+    '        return words[0]',
+    '    if dtype == "INT16":',
+    '        return words[0] - 65536 if words[0] > 32767 else words[0]',
+    '    return struct.unpack(FMT[dtype], to_bytes(words, order))[0]',
+    '',
+    'def unit_keyword(fn):',
+    '    # pymodbus renamed the unit-id keyword between releases (unit -> slave -> device_id).',
+    '    # Older versions silently swallow unknown keywords, so pick by inspecting the signature.',
+    '    params = inspect.signature(fn).parameters',
+    '    for kw in ("device_id", "slave", "unit"):',
+    '        if kw in params:',
+    '            return kw',
+    '    return "device_id"',
+    '',
+    'def call(fn, address, count):',
+    '    return fn(address, count=count, **{unit_keyword(fn): UNIT_ID})',
+    '',
+    'def main():',
+    '    client = __CLIENT__',
+    '    if not client.connect():',
+    '        sys.exit("Could not connect. Check the address/port, cabling and that nothing else holds the port.")',
+    '    readers = {"holding_register": client.read_holding_registers, "input_register": client.read_input_registers,',
+    '               "coil": client.read_coils, "discrete_input": client.read_discrete_inputs}',
+    '    print("%-44s %-8s %s" % ("Name", "Address", "Value"))',
+    '    for name, table, addr, dtype, count, order, scale, offset, units in REGISTERS:',
+    '        n = 1 if dtype == "BIT" else count',
+    '        try:',
+    '            rr = call(readers[table], addr, n)',
+    '        except Exception as exc:        # no reply, wrong unit id, dropped link: report it and carry on',
+    '            print("%-44s %-8d ERROR %s" % (name[:44], addr, exc))',
+    '            continue',
+    '        if rr.isError():',
+    '            print("%-44s %-8d ERROR %s" % (name[:44], addr, rr))',
+    '            continue',
+    '        if dtype == "BIT":',
+    '            val = bool(rr.bits[0])',
+    '        else:',
+    '            val = decode(rr.registers, dtype, order)',
+    '            if dtype != "STRING":',
+    '                val = round(val * scale + offset, 9)',
+    '        print("%-44s %-8d %s %s" % (name[:44], addr, val, units))',
+    '    client.close()',
+    '',
+    'if __name__ == "__main__":',
+    '    main()'
+  ].join('\n');
+
+  /* ---------- Virtual device (pure-Python Modbus TCP server, standard library only) ---------- */
+  var SAMPLE = { 'V': 230, 'mV': 230000, 'A': 12.5, 'mA': 4200, 'W': 1500, 'kW': 7.5, 'VA': 1800, 'var': 300,
+    'Hz': 50, '°C': 21.5, '°F': 70.7, '%': 45, 'kWh': 12345.6, 'Wh': 12345, 'MWh': 12.3, 'rpm': 1450,
+    'bar': 2.4, 'kPa': 240, 'Pa': 120, 's': 30, 'min': 15, 'h': 4200, 'l/s': 3.2, 'm3/h': 18 };
+  function sampleRaw(r) {
+    var type = r.data_type;
+    if (type === 'BIT') return r.address % 2;
+    if (type === 'STRING') return 'SIM' + r.address;
+    if (type === 'BITMAP16') return 5;
+    if (r.values) { var k = Object.keys(r.values)[0]; if (k !== undefined) return Number(k) || 0; }
+    var eng = SAMPLE[r.units];
+    if (eng === undefined) eng = 42;
+    var sc = r.scale_factor_ref ? 1 : (r.scale === undefined || r.scale === null ? 1 : r.scale), off = r.offset || 0;
+    if (!sc || !isFinite(sc)) sc = 1;
+    var raw = (eng - off) / sc;
+    if (!isFinite(raw)) raw = 0;
+    if (type === 'FLOAT32' || type === 'FLOAT64') return raw;
+    raw = Math.round(raw);
+    var lim = { INT16: [-32768, 32767], UINT16: [0, 65535], INT32: [-2147483648, 2147483647], UINT32: [0, 4294967295],
+      INT64: [-9e15, 9e15], UINT64: [0, 9e15] }[type];
+    if (lim) raw = Math.max(lim[0], Math.min(lim[1], raw));
+    return raw;
+  }
+  /* Returns {tables:{holding_register:{addr:word},...}, access:{table:{addr:'R'|'RW'|'W'}}, items:[...]} */
+  function buildImage(regs) {
+    var img = { holding_register: {}, input_register: {}, coil: {}, discrete_input: {} };
+    var acc = { holding_register: {}, input_register: {}, coil: {}, discrete_input: {} }, overlaps = 0;
+    regs.forEach(function (r) {
+      var raw = sampleRaw(r);
+      /* Where two map rows overlap, the first one keeps its value (a long value stays intact). */
+      if (isBitTable(r.table)) {
+        if (img[r.table][r.address] === undefined) { img[r.table][r.address] = raw ? 1 : 0; acc[r.table][r.address] = r.access || 'R'; } else overlaps++;
+        return;
+      }
+      var known = SIZE[r.data_type] || r.data_type === 'STRING';       /* anything else (e.g. BIT in a register table) is held as one 16-bit word */
+      var words = encodeValue(raw, known ? r.data_type : 'UINT16', r.word_order || 'ABCD', known ? regLen(r) : 1), hit = false;
+      words.forEach(function (w, i) {
+        var a = r.address + i;
+        if (a > 65535) return;
+        if (img[r.table][a] === undefined) { img[r.table][a] = w; acc[r.table][a] = r.access || 'R'; } else hit = true;
+      });
+      if (hit) overlaps++;
+    });
+    return { image: img, access: acc, overlaps: overlaps };
+  }
+  function toVirtualDevice(model, regs, o) {
+    o = o || {};
+    var b = buildImage(regs);
+    function dump(obj) {
+      var rows = [];
+      Object.keys(obj).map(Number).sort(function (x, y) { return x - y; }).forEach(function (a) { rows.push(a + ': ' + obj[a]); });
+      return '{' + rows.join(', ') + '}';
+    }
+    var L = [];
+    L.push('#!/usr/bin/env python3');
+    L.push('"""Virtual ' + modelTitle(model) + ': a Modbus TCP server that answers from its register map.');
+    L.push('');
+    L.push('Generated by easymodbus.com. Standard library only; nothing to install.');
+    L.push('Point your gateway, BMS or software at this computer\'s IP address and the port below to test an integration');
+    L.push('without the real device. Registers hold sample values; writable ones accept writes (kept in memory).');
+    L.push('');
+    L.push('  python virtual_device.py                 listens on port ' + intIn(o.port, 1, 65535, 5020) + ', unit id ' + intIn(o.unitId, 0, 255, 1));
+    L.push('  python virtual_device.py --port 502      use the standard port (may need administrator rights)');
+    L.push('  python virtual_device.py --lenient       unmapped addresses read as 0 instead of exception 2');
+    L.push('  python virtual_device.py --any-unit      answer every unit id, not just the one above');
+    if (b.overlaps) { L.push(''); L.push('Note: ' + b.overlaps + ' register row(s) in this map overlap another row; the first row keeps its value.'); }
+    L.push('"""');
+    L.push('import argparse, socketserver, struct, threading');
+    L.push('');
+    L.push('UNIT_ID = ' + intIn(o.unitId, 0, 255, 1));
+    L.push('HOLDING = ' + dump(b.image.holding_register));
+    L.push('INPUT = ' + dump(b.image.input_register));
+    L.push('COILS = ' + dump(b.image.coil));
+    L.push('DISCRETE = ' + dump(b.image.discrete_input));
+    L.push('WRITABLE = {');
+    ['holding_register', 'coil'].forEach(function (t) {
+      var ks = Object.keys(b.access[t]).filter(function (a) { return b.access[t][a] !== 'R'; }).map(Number).sort(function (x, y) { return x - y; });
+      L.push('    "' + (t === 'coil' ? 'coil' : 'holding') + '": {' + ks.join(', ') + '},');
+    });
+    L.push('}');
+    L.push('');
+    L.push(PY_SERVER_BODY.replace('__PORT__', String(intIn(o.port, 1, 65535, 5020))));
+    return { text: L.join('\n') + '\n', skipped: [], warnings: [] };
+  }
+  var PY_SERVER_BODY = [
+    'LOCK = threading.Lock()',
+    'STRICT = True',
+    'ANY_UNIT = False',
+    '',
+    'def exception(fc, code):',
+    '    return bytes((fc | 0x80, code))',
+    '',
+    'def handle(pdu):',
+    '    fc = pdu[0]',
+    '    try:',
+    '        if fc in (1, 2, 3, 4):',
+    '            addr, qty = struct.unpack(">HH", pdu[1:5])',
+    '            bits = fc in (1, 2)',
+    '            if qty < 1 or qty > (2000 if bits else 125):',
+    '                return exception(fc, 3)',
+    '            table = {1: COILS, 2: DISCRETE, 3: HOLDING, 4: INPUT}[fc]',
+    '            vals = []',
+    '            for a in range(addr, addr + qty):',
+    '                if a not in table and STRICT:',
+    '                    return exception(fc, 2)',
+    '                vals.append(table.get(a, 0))',
+    '            if bits:',
+    '                out = bytearray((qty + 7) // 8)',
+    '                for i, v in enumerate(vals):',
+    '                    if v:',
+    '                        out[i // 8] |= 1 << (i % 8)',
+    '                return bytes((fc, len(out))) + bytes(out)',
+    '            return bytes((fc, qty * 2)) + b"".join(struct.pack(">H", v) for v in vals)',
+    '        if fc == 5:',
+    '            addr, val = struct.unpack(">HH", pdu[1:5])',
+    '            if val not in (0, 0xFF00):',
+    '                return exception(fc, 3)',
+    '            if addr not in COILS or addr not in WRITABLE["coil"]:',
+    '                return exception(fc, 2)',
+    '            COILS[addr] = 1 if val else 0',
+    '            return pdu[:5]',
+    '        if fc == 6:',
+    '            addr, val = struct.unpack(">HH", pdu[1:5])',
+    '            if addr not in HOLDING or addr not in WRITABLE["holding"]:',
+    '                return exception(fc, 2)',
+    '            HOLDING[addr] = val',
+    '            return pdu[:5]',
+    '        if fc == 15:',
+    '            addr, qty, nbytes = struct.unpack(">HHB", pdu[1:6])',
+    '            if qty < 1 or qty > 1968 or nbytes != (qty + 7) // 8 or len(pdu) != 6 + nbytes:',
+    '                return exception(fc, 3)',
+    '            for i in range(qty):',
+    '                if addr + i not in COILS or addr + i not in WRITABLE["coil"]:',
+    '                    return exception(fc, 2)',
+    '            for i in range(qty):',
+    '                COILS[addr + i] = (pdu[6 + i // 8] >> (i % 8)) & 1',
+    '            return pdu[:5]',
+    '        if fc == 16:',
+    '            addr, qty, nbytes = struct.unpack(">HHB", pdu[1:6])',
+    '            if qty < 1 or qty > 123 or nbytes != qty * 2 or len(pdu) != 6 + nbytes:',
+    '                return exception(fc, 3)',
+    '            for i in range(qty):',
+    '                if addr + i not in HOLDING or addr + i not in WRITABLE["holding"]:',
+    '                    return exception(fc, 2)',
+    '            for i in range(qty):',
+    '                HOLDING[addr + i] = struct.unpack(">H", pdu[6 + 2 * i:8 + 2 * i])[0]',
+    '            return pdu[:5]',
+    '    except (struct.error, IndexError):',
+    '        return exception(fc, 3)',
+    '    return exception(fc, 1)',
+    '',
+    'class Handler(socketserver.BaseRequestHandler):',
+    '    def recv_exact(self, n):',
+    '        buf = b""',
+    '        while len(buf) < n:',
+    '            chunk = self.request.recv(n - len(buf))',
+    '            if not chunk:',
+    '                return None',
+    '            buf += chunk',
+    '        return buf',
+    '',
+    '    def handle(self):',
+    '        while True:',
+    '            head = self.recv_exact(7)',
+    '            if head is None:',
+    '                return',
+    '            tid, proto, length, unit = struct.unpack(">HHHB", head)',
+    '            if proto != 0 or length < 2 or length > 254:',
+    '                return',
+    '            pdu = self.recv_exact(length - 1)',
+    '            if pdu is None:',
+    '                return',
+    '            if unit != UNIT_ID and not ANY_UNIT:',
+    '                continue            # a real unit that is not on the line stays silent',
+    '            with LOCK:',
+    '                resp = handle(pdu)',
+    '            self.request.sendall(struct.pack(">HHHB", tid, 0, len(resp) + 1, unit) + resp)',
+    '',
+    'class Server(socketserver.ThreadingTCPServer):',
+    '    allow_reuse_address = True',
+    '    daemon_threads = True',
+    '',
+    'if __name__ == "__main__":',
+    '    ap = argparse.ArgumentParser(description="Virtual Modbus TCP device")',
+    '    ap.add_argument("--host", default="0.0.0.0")',
+    '    ap.add_argument("--port", type=int, default=__PORT__)',
+    '    ap.add_argument("--lenient", action="store_true")',
+    '    ap.add_argument("--any-unit", action="store_true")',
+    '    args = ap.parse_args()',
+    '    STRICT = not args.lenient',
+    '    ANY_UNIT = args.any_unit',
+    '    with Server((args.host, args.port), Handler) as srv:',
+    '        print("Virtual device listening on %s:%d, unit id %d (%s). Ctrl+C to stop." % (',
+    '            args.host, args.port, UNIT_ID, "any unit id" if ANY_UNIT else "that unit id only"))',
+    '        try:',
+    '            srv.serve_forever()',
+    '        except KeyboardInterrupt:',
+    '            pass'
+  ].join('\n');
+
+  /* ---------- CSV (the file our register-map pages download) ---------- */
+  function parseCSV(text) {
+    var rows = [], row = [], cur = '', inq = false, i, c;
+    text = String(text).replace(/^﻿/, '');
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inq) {
+        if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inq = false; } else cur += c;
+      } else if (c === '"') inq = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = ''; rows.push(row); row = [];
+      } else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (x) { return x.trim() !== ''; }); });
+  }
+  var TABLE_NAMES = { 'holding register': 'holding_register', 'holding': 'holding_register', 'holding_register': 'holding_register',
+    'input register': 'input_register', 'input': 'input_register', 'input_register': 'input_register',
+    'coil': 'coil', 'discrete input': 'discrete_input', 'discrete_input': 'discrete_input' };
+  /* Accepts the CSV from a register-map page, or any CSV with Table, Wire address, Name, Data type
+     [, Registers, Word order, Scale, Offset, Units, Access]. Returns {registers, errors}. */
+  function registersFromCSV(text) {
+    var rows = parseCSV(text), errors = [], regs = [];
+    while (rows.length && /^#/.test(rows[0][0] || '')) rows.shift();
+    if (!rows.length) return { registers: [], errors: ['The file is empty.'] };
+    var head = rows.shift().map(function (h) { return h.trim().toLowerCase(); });
+    function col(re) { for (var i = 0; i < head.length; i++) if (re.test(head[i])) return i; return -1; }
+    var cT = col(/^table/), cA = col(/wire address|^address/), cN = col(/^name/), cD = col(/data type|^type/),
+      cL = col(/^registers|^length|^count/), cW = col(/word order|byte order/), cS = col(/^scale/), cO = col(/^offset/),
+      cU = col(/^units?/), cX = col(/^access/);
+    if (cA < 0 || cD < 0) return { registers: [], errors: ['Need at least an address column ("Wire address (0-based)") and a "Data type" column.'] };
+    rows.forEach(function (r, ix) {
+      var line = ix + 2, t = cT >= 0 ? (TABLE_NAMES[(r[cT] || '').trim().toLowerCase()]) : 'holding_register';
+      if (!t) { errors.push('Line ' + line + ': unknown table "' + r[cT] + '".'); return; }
+      var addr = Number((r[cA] || '').trim());
+      if (!/^\d+$/.test((r[cA] || '').trim()) || addr > 65535) { errors.push('Line ' + line + ': wire address must be a whole number 0-65535 (got "' + r[cA] + '").'); return; }
+      var dt = (r[cD] || '').trim().toUpperCase();
+      var strChars = (dt.match(/^STRING\[(\d+)\]$/) || [])[1];
+      if (strChars) dt = 'STRING';
+      if (dt === 'BOOL' || dt === 'BOOLEAN') dt = 'BIT';
+      if (!SIZE[dt] && dt !== 'BIT' && dt !== 'STRING') { errors.push('Line ' + line + ': unknown data type "' + r[cD] + '".'); return; }
+      var len = cL >= 0 && (r[cL] || '').trim() !== '' ? Number(r[cL]) : (strChars ? Math.ceil(Number(strChars) / 2) : (SIZE[dt] || 1));
+      if (!(len >= 1) || len > 125) { errors.push('Line ' + line + ': bad register count "' + r[cL] + '".'); return; }
+      if (addr + len - 1 > 65535) { errors.push('Line ' + line + ': address ' + addr + ' plus ' + len + ' registers runs past 65535.'); return; }
+      var ord = cW >= 0 ? (r[cW] || '').trim().toUpperCase() : '';
+      if (ord && !/^(ABCD|CDAB|BADC|DCBA)$/.test(ord)) { errors.push('Line ' + line + ': word order must be ABCD, CDAB, BADC or DCBA.'); return; }
+      var scText = cS >= 0 ? (r[cS] || '').trim() : '', sfRef = null;
+      if (/10\^/i.test(scText)) { sfRef = { table: t, address: null, text: scText }; scText = '1'; }   /* SunSpec "x 10^SF" rows */
+      var sc = scText !== '' ? Number(scText) : 1;
+      var of = cO >= 0 && (r[cO] || '').trim() !== '' ? Number(r[cO]) : 0;
+      if (isNaN(sc) || isNaN(of)) { errors.push('Line ' + line + ': scale/offset must be numbers.'); return; }
+      var ac = cX >= 0 ? (r[cX] || '').trim().toLowerCase() : 'read';
+      var access = /^(rw|read\/write|read-write|read\/write)$/.test(ac) || /write/.test(ac) && /read/.test(ac) ? 'RW' : (/^w/.test(ac) ? 'W' : 'R');
+      regs.push({ table: t, address: addr, name: cN >= 0 ? (r[cN] || '').trim() : '', data_type: dt, length: (SIZE[dt] ? Math.max(len, SIZE[dt]) : len),
+        word_order: (SIZE[dt] > 1 || len > 1) && dt !== 'STRING' ? (ord || 'ABCD') : null, scale: sc, offset: of, units: cU >= 0 ? (r[cU] || '').trim() : '', access: access,
+        scale_factor_ref: sfRef });
+    });
+    return { registers: regs, errors: errors };
+  }
+
+  /* ---------- frames: CRC / LRC / build / decode ---------- */
+  function crc16(bytes) {
+    var crc = 0xffff;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (var j = 0; j < 8; j++) crc = (crc & 1) ? ((crc >> 1) ^ 0xa001) : (crc >> 1);
+    }
+    return crc & 0xffff;
+  }
+  function lrc(bytes) {
+    var s = 0; bytes.forEach(function (b) { s = (s + b) & 255; });
+    return ((~s + 1) & 255);
+  }
+  function hex2(n) { return ('0' + (n & 255).toString(16)).slice(-2).toUpperCase(); }
+  function toHex(bytes) { return bytes.map(hex2).join(' '); }
+  function parseHex(text) {
+    var t = String(text).replace(/0x/gi, ' ').replace(/[\s,;:\-]+/g, ' ').trim();
+    if (!t) return [];
+    if (/[^0-9a-fA-F ]/.test(t)) throw new Error('Only hex digits (0-9, A-F) may be pasted here; found "' + t.match(/[^0-9a-fA-F ]/)[0] + '".');
+    var parts = t.split(' ');
+    if (parts.every(function (p) { return p.length === 2; })) return parts.map(function (p) { return parseInt(p, 16); });
+    var joined = parts.join('');
+    if (joined.length % 2) throw new Error('Odd number of hex digits.');
+    var out = [];
+    for (var i = 0; i < joined.length; i += 2) out.push(parseInt(joined.substr(i, 2), 16));
+    return out;
+  }
+  var FC_NAMES = { 1: 'Read Coils', 2: 'Read Discrete Inputs', 3: 'Read Holding Registers', 4: 'Read Input Registers',
+    5: 'Write Single Coil', 6: 'Write Single Register', 15: 'Write Multiple Coils', 16: 'Write Multiple Registers',
+    22: 'Mask Write Register', 23: 'Read/Write Multiple Registers', 43: 'Encapsulated Interface (device ID)' };
+  var EXC = { 1: 'Illegal function', 2: 'Illegal data address', 3: 'Illegal data value', 4: 'Server device failure',
+    5: 'Acknowledge (still working)', 6: 'Server device busy', 8: 'Memory parity error', 10: 'Gateway path unavailable',
+    11: 'Gateway target failed to respond' };
+
+  /* Build a request PDU. p: {fc, address, quantity, value (single), values (array of numbers: words or bits)} */
+  function buildPDU(p) {
+    var fc = p.fc, a = p.address, w = function (x) { return [(x >> 8) & 255, x & 255]; };
+    if (a < 0 || a > 65535 || a !== Math.floor(a)) throw new Error('Address must be 0-65535.');
+    switch (fc) {
+      case 1: case 2:
+        if (!(p.quantity >= 1 && p.quantity <= 2000)) throw new Error('Quantity for coils must be 1-2000.');
+        return [fc].concat(w(a), w(p.quantity));
+      case 3: case 4:
+        if (!(p.quantity >= 1 && p.quantity <= 125)) throw new Error('Quantity for registers must be 1-125.');
+        return [fc].concat(w(a), w(p.quantity));
+      case 5: return [5].concat(w(a), p.value ? [0xff, 0] : [0, 0]);
+      case 6:
+        if (!(p.value >= 0 && p.value <= 65535)) throw new Error('Register value must be 0-65535.');
+        return [6].concat(w(a), w(p.value));
+      case 15: {
+        var bits = p.values || [], n = bits.length;
+        if (n < 1 || n > 1968) throw new Error('Coil count must be 1-1968.');
+        var by = []; for (var i = 0; i < Math.ceil(n / 8); i++) by.push(0);
+        bits.forEach(function (b, k) { if (b) by[k >> 3] |= 1 << (k & 7); });
+        return [15].concat(w(a), w(n), [by.length], by);
+      }
+      case 16: {
+        var vals = p.values || [];
+        if (vals.length < 1 || vals.length > 123) throw new Error('Register count must be 1-123.');
+        var data = [];
+        vals.forEach(function (v) {
+          if (!(v >= 0 && v <= 65535)) throw new Error('Register values must be 0-65535.');
+          data = data.concat(w(v));
+        });
+        return [16].concat(w(a), w(vals.length), [data.length], data);
+      }
+    }
+    throw new Error('Function ' + fc + ' is not supported by the builder.');
+  }
+  /* Wrap a PDU. mode: 'rtu' | 'tcp' | 'ascii'. */
+  function frame(unit, pdu, mode, tid) {
+    if (!(unit >= 0 && unit <= 255)) throw new Error('Unit id must be 0-255.');
+    if (mode === 'tcp') {
+      var t = tid === undefined ? 1 : tid, len = pdu.length + 1;
+      return [(t >> 8) & 255, t & 255, 0, 0, (len >> 8) & 255, len & 255, unit].concat(pdu);
+    }
+    var body = [unit].concat(pdu);
+    if (mode === 'ascii') {
+      var s = ':' + body.concat([lrc(body)]).map(hex2).join('') + '\r\n';
+      return s.split('').map(function (c) { return c.charCodeAt(0); });
+    }
+    var c = crc16(body);
+    return body.concat([c & 255, (c >> 8) & 255]);
+  }
+  /* Detect and decode a pasted frame. Returns {mode, unit, tid, pdu, checks:[{ok,text}], notes:[...]}. Throws on garbage. */
+  function unframe(bytes, hint) {
+    var res = { checks: [], notes: [] };
+    if (!bytes.length) throw new Error('Nothing to decode.');
+    if (bytes[0] === 0x3a) {
+      var txt = bytes.map(function (b) { return String.fromCharCode(b); }).join('').replace(/\r?\n$/, '').slice(1);
+      if (txt.length % 2 || /[^0-9A-Fa-f]/.test(txt)) throw new Error('ASCII frame has non-hex characters.');
+      var raw = []; for (var i = 0; i < txt.length; i += 2) raw.push(parseInt(txt.substr(i, 2), 16));
+      if (raw.length < 4) throw new Error('ASCII frame too short.');
+      var got = raw.pop(), want = lrc(raw);
+      res.mode = 'ascii'; res.unit = raw[0]; res.pdu = raw.slice(1);
+      res.checks.push({ ok: got === want, text: 'LRC ' + hex2(got) + (got === want ? ' is correct' : ' is wrong (expected ' + hex2(want) + ')') });
+      return res;
+    }
+    var looksTcp = bytes.length >= 8 && bytes[2] === 0 && bytes[3] === 0 && ((bytes[4] << 8) | bytes[5]) === bytes.length - 6;
+    var rtuOk = bytes.length >= 4 && crc16(bytes.slice(0, -2)) === (bytes[bytes.length - 2] | (bytes[bytes.length - 1] << 8));
+    var protoZero = bytes.length >= 8 && bytes[2] === 0 && bytes[3] === 0;
+    /* Auto: a correct CRC is strong evidence for RTU (a request like 01 03 00 00 00 02 C4 0B also looks like a TCP header);
+       with a bad CRC and a zero protocol id, call it TCP. */
+    var useTcp = hint === 'tcp' || (hint !== 'rtu' && !rtuOk && looksTcp);
+    if (!hint && rtuOk && looksTcp) res.notes.push('These bytes are also a valid Modbus TCP frame. The RTU CRC matches, so they are shown as RTU; pick TCP above to read them the other way.');
+    if (!hint && !rtuOk && !looksTcp && protoZero) res.notes.push('The CRC is wrong. If this is Modbus TCP (with a damaged length field), pick TCP above.');
+    if (useTcp) {
+      if (bytes.length < 8) throw new Error('Modbus TCP frame needs at least 8 bytes.');
+      var len = (bytes[4] << 8) | bytes[5];
+      res.mode = 'tcp'; res.tid = (bytes[0] << 8) | bytes[1]; res.unit = bytes[6]; res.pdu = bytes.slice(7);
+      res.checks.push({ ok: bytes[2] === 0 && bytes[3] === 0, text: 'Protocol id is ' + (bytes[2] === 0 && bytes[3] === 0 ? '0 (Modbus)' : 'not 0') });
+      res.checks.push({ ok: len === bytes.length - 6, text: 'Length field ' + len + (len === bytes.length - 6 ? ' matches the bytes that follow' : ' does not match the ' + (bytes.length - 6) + ' bytes that follow') });
+      return res;
+    }
+    if (bytes.length < 4) throw new Error('RTU frame needs at least 4 bytes.');
+    var body = bytes.slice(0, -2), c = crc16(body), gotc = bytes[bytes.length - 2] | (bytes[bytes.length - 1] << 8);
+    res.mode = 'rtu'; res.unit = bytes[0]; res.pdu = bytes.slice(1, -2);
+    res.checks.push({ ok: gotc === c, text: 'CRC ' + hex2(gotc & 255) + ' ' + hex2(gotc >> 8) + (gotc === c ? ' is correct' : ' is wrong (expected ' + hex2(c & 255) + ' ' + hex2(c >> 8) + ')') });
+    return res;
+  }
+  /* Describe a PDU. Tries request first, then response; the caller can force with kind 'request'|'response'. */
+  function describePDU(pdu, kind) {
+    var fc = pdu[0], out = { fc: fc, fcName: FC_NAMES[fc & 0x7f] || 'Function ' + (fc & 0x7f), fields: [], values: null, kind: null };
+    var u16 = function (i) { return (pdu[i] << 8) | pdu[i + 1]; };
+    if (fc & 0x80) {
+      out.kind = 'exception'; out.fcName = FC_NAMES[fc & 0x7f] || 'Function ' + (fc & 0x7f);
+      out.fields.push(['Exception code', pdu.length < 2 ? 'missing (an exception response carries one code byte)' : pdu[1] + ' = ' + (EXC[pdu[1]] || 'unknown')]);
+      if (pdu.length !== 2) out.fields.push(['Warning', 'An exception response is exactly 2 bytes; this has ' + pdu.length + '.']);
+      return out;
+    }
+    if ([1, 2, 3, 4, 5, 6, 15, 16].indexOf(fc) < 0) {
+      out.kind = 'not explained here';
+      out.fields.push(['Note', 'Function ' + fc + ' is valid Modbus, but this decoder only explains functions 1-6, 15 and 16. The raw bytes after the function code are: ' + (pdu.length > 1 ? toHex(pdu.slice(1)) : 'none') + '.']);
+      return out;
+    }
+    function asRequest() {
+      switch (fc) {
+        case 1: case 2: case 3: case 4:
+          if (pdu.length !== 5) return null;
+          return [['Start address', u16(1) + ' (0x' + u16(1).toString(16).toUpperCase() + ')'], ['Quantity', u16(3)]];
+        case 5:
+          if (pdu.length !== 5) return null;
+          return [['Coil address', u16(1)], ['Value', u16(3) === 0xff00 ? 'ON (FF 00)' : u16(3) === 0 ? 'OFF (00 00)' : 'Invalid (' + hex2(pdu[3]) + ' ' + hex2(pdu[4]) + ')']];
+        case 6:
+          if (pdu.length !== 5) return null;
+          return [['Register address', u16(1)], ['Value', u16(3) + ' (0x' + u16(3).toString(16).toUpperCase() + ')']];
+        case 15: case 16:
+          if (pdu.length < 6 || pdu.length !== 6 + pdu[5]) return null;
+          var need = fc === 15 ? Math.ceil(u16(3) / 8) : 2 * u16(3), rows = [['Start address', u16(1)], ['Quantity', u16(3)], ['Byte count', pdu[5]]];
+          if (pdu[5] !== need) rows.push(['Warning', 'Byte count ' + pdu[5] + ' does not match quantity ' + u16(3) + ' (should be ' + need + '); a device will answer exception 3.']);
+          return rows;
+      }
+      return null;
+    }
+    function asResponse() {
+      switch (fc) {
+        case 1: case 2: case 3: case 4:
+          if (pdu.length !== 2 + pdu[1] || ((fc === 3 || fc === 4) && pdu[1] % 2)) return null;
+          return [['Byte count', pdu[1]]];
+        case 5: case 6: case 15: case 16:
+          if (pdu.length !== 5) return null;
+          return [['Echo of address', u16(1)], [fc === 15 || fc === 16 ? 'Quantity written' : 'Value written',
+            fc === 5 ? (u16(3) === 0xff00 ? 'ON (FF 00)' : u16(3) === 0 ? 'OFF (00 00)' : 'Invalid (' + hex2(pdu[3]) + ' ' + hex2(pdu[4]) + ')') : u16(3)]];
+      }
+      return null;
+    }
+    var f = null;
+    if (kind === 'response') f = asResponse(); else if (kind === 'request') f = asRequest();
+    else {
+      var rq = asRequest(), rs = asResponse();
+      /* A read PDU of exactly 5 bytes is ambiguous only when byte count fits; prefer the one that parses uniquely. */
+      if (rq && rs) {
+        f = ((fc <= 4) ? rq : rs); out.kind = (fc <= 4) ? 'request (probably)' : 'request or response (identical)';
+        if (fc <= 4) f = f.concat([['Warning', 'These bytes also fit a response carrying ' + pdu[1] + ' data byte(s). Pick Request or Response above if you know which it is.']]);
+      }
+      else f = rq || rs, out.kind = rq ? 'request' : 'response';
+    }
+    if (kind) out.kind = kind;
+    if (!f) { out.kind = out.kind || 'unknown'; out.fields.push(['Warning', 'Length does not fit a ' + (kind || 'standard') + ' ' + out.fcName + ' PDU.']); return out; }
+    out.fields = f;
+    if (out.kind === 'response' && fc >= 1 && fc <= 4) {
+      var data = pdu.slice(2);
+      if (fc <= 2) { var bits = []; data.forEach(function (b) { for (var k = 0; k < 8; k++) bits.push((b >> k) & 1); }); out.values = { bits: bits }; }
+      else { var words = []; for (var i = 0; i + 1 < data.length; i += 2) words.push((data[i] << 8) | data[i + 1]); out.values = { words: words }; if (data.length % 2) out.fields.push(['Warning', 'Odd byte count for a register response.']); }
+    }
+    if (out.kind === 'request' && (fc === 15 || fc === 16)) {
+      var d2 = pdu.slice(6);
+      if (fc === 16) { var w2 = []; for (var j = 0; j + 1 < d2.length; j += 2) w2.push((d2[j] << 8) | d2[j + 1]); out.values = { words: w2 }; }
+      else { var b2 = []; d2.forEach(function (b) { for (var k = 0; k < 8; k++) b2.push((b >> k) & 1); }); out.values = { bits: b2.slice(0, u16(3)) }; }
+    }
+    return out;
+  }
+
+  /* ---------- poll-time (RTU) ---------- */
+  /* o: baud, dataBits(8), parity('N'|'E'|'O'), stopBits, devices, requestsPerDevice, registersPerRequest,
+     turnaroundMs (device think time), fc (3/4 default; 1/2 coils), masterGapMs. */
+  function pollTime(o) {
+    var dataBits = o.dataBits || 8, par = (o.parity || 'N') !== 'N' ? 1 : 0, stop = o.stopBits || (par ? 1 : 2);
+    var bitsPerChar = 1 + dataBits + par + stop;
+    var charMs = bitsPerChar * 1000 / o.baud;
+    /* Modbus RTU: 3.5 character silent interval, fixed at 1.75 ms above 19200 baud. */
+    var t35 = o.baud > 19200 ? 1.75 : 3.5 * charMs, t15 = o.baud > 19200 ? 0.75 : 1.5 * charMs;
+    var qty = o.registersPerRequest, bitsRead = (o.fc === 1 || o.fc === 2);
+    var reqBytes = 8, respBytes = 5 + (bitsRead ? Math.ceil(qty / 8) : 2 * qty);
+    var reqMs = reqBytes * charMs, respMs = respBytes * charMs;
+    var turn = o.turnaroundMs === undefined ? 10 : o.turnaroundMs;
+    var per = reqMs + t35 + turn + respMs + t35;
+    var total = per * o.requestsPerDevice * o.devices;
+    return { bitsPerChar: bitsPerChar, charMs: charMs, t35Ms: t35, t15Ms: t15, requestBytes: reqBytes, responseBytes: respBytes,
+      requestMs: reqMs, responseMs: respMs, perRequestMs: per, perDeviceMs: per * o.requestsPerDevice, cycleMs: total,
+      registersPerSecond: total > 0 ? (qty * o.requestsPerDevice * o.devices) / (total / 1000) : 0,
+      efficiency: per > 0 ? (respMs + reqMs) / per : 0 };
+  }
+
+  /* ---------- read grouping ---------- */
+  /* items: [{address, length}] (0-based). max: largest quantity per request. maxGap: biggest unrequested gap (in
+     registers/bits) a request may swallow. Returns [{start, count, items:n, wasted}] using the greedy cover, which is
+     optimal for the request count under those two limits. */
+  function groupReads(items, max, maxGap) {
+    var s = items.map(function (x) { return { a: x.address, e: x.address + (x.length || 1) }; })
+      .sort(function (x, y) { return x.a - y.a || x.e - y.e; });
+    var out = [], i = 0;
+    while (i < s.length) {
+      var start = s[i].a, end = s[i].e, n = 1, used = s[i].e - s[i].a, j = i + 1;
+      if (end - start > max) throw new Error('A single item (' + (end - start) + ' registers at ' + start + ') is larger than the maximum read of ' + max + '.');
+      while (j < s.length) {
+        var gap = Math.max(0, s[j].a - end), newEnd = Math.max(end, s[j].e);
+        if (gap > maxGap || newEnd - start > max) break;
+        used += Math.max(0, newEnd - Math.max(end, s[j].a));
+        end = newEnd; n++; j++;
+      }
+      out.push({ start: start, count: end - start, items: n, wasted: (end - start) - used });
+      i = j;
+    }
+    return out;
+  }
+
+  /* ---------- word-order / scale finder ---------- */
+  /* words: 1-4 register values; expected: the number you believe it should read; tol: relative tolerance (0.01 = 1%).
+     Returns candidate interpretations that land within tolerance, best first. */
+  function findInterpretation(words, expected, tol) {
+    tol = tol === undefined ? 0.01 : tol;
+    var out = [], scales = [1, 0.1, 0.01, 0.001, 10, 100, 1000, 0.0001];
+    var ORD = ['ABCD', 'CDAB', 'BADC', 'DCBA'];
+    function consider(label, type, order, raw) {
+      if (!isFinite(raw)) return;
+      scales.forEach(function (sc) {
+        var v = raw * sc, err = expected === 0 ? Math.abs(v) : Math.abs(v - expected) / Math.abs(expected);
+        if (err <= tol) out.push({ type: type, order: order, scale: sc, raw: raw, value: v, error: err, label: label });
+      });
+    }
+    var f = function (t, ws, o) { try { return decodeValue(ws, t, o); } catch (e) { return NaN; } };
+    words.forEach(function (w, i) {
+      consider('register ' + (i + 1) + ' as unsigned 16-bit', 'UINT16', null, f('UINT16', [w]));
+      consider('register ' + (i + 1) + ' as signed 16-bit', 'INT16', null, f('INT16', [w]));
+    });
+    var ts2 = ['FLOAT32', 'UINT32', 'INT32'];
+    for (var i = 0; i + 1 < words.length; i++) {
+      ts2.forEach(function (t) {
+        ORD.forEach(function (o) {
+          consider('registers ' + (i + 1) + '-' + (i + 2) + ' as ' + t + ' ' + o, t, o, f(t, [words[i], words[i + 1]], o));
+        });
+      });
+    }
+    if (words.length >= 4) {
+      ['FLOAT64', 'UINT64', 'INT64'].forEach(function (t) {
+        ORD.forEach(function (o) { consider('registers 1-4 as ' + t + ' ' + o, t, o, f(t, words.slice(0, 4), o)); });
+      });
+    }
+    /* Prefer scale 1, float32/16-bit, ABCD, then smaller error. */
+    out.sort(function (a, b) { return (a.error - b.error) || (Math.abs(Math.log10(a.scale)) - Math.abs(Math.log10(b.scale))); });
+    return out;
+  }
+
+  var api = {
+    SIZE: SIZE, regLen: regLen, isBitTable: isBitTable, isWritable: isWritable,
+    wordsToBytes: wordsToBytes, bytesToWords: bytesToWords, decodeValue: decodeValue, encodeValue: encodeValue,
+    decimals: decimals, plain: plain, engineering: engineering, uniqueNames: uniqueNames, starterRegisters: starterRegisters,
+    toHomeAssistant: toHomeAssistant, toTelegraf: toTelegraf, toPython: toPython, toVirtualDevice: toVirtualDevice,
+    buildImage: buildImage, sampleRaw: sampleRaw, parseCSV: parseCSV, registersFromCSV: registersFromCSV,
+    crc16: crc16, lrc: lrc, hex2: hex2, toHex: toHex, parseHex: parseHex, buildPDU: buildPDU, frame: frame,
+    unframe: unframe, describePDU: describePDU, FC_NAMES: FC_NAMES, EXC: EXC,
+    pollTime: pollTime, groupReads: groupReads, findInterpretation: findInterpretation
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MI = api;
+})(typeof window !== 'undefined' ? window : this);
