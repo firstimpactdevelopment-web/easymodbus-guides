@@ -840,7 +840,7 @@ with the table, 0-based wire address, data type, word order, scale, units and ac
 <div class="dl">
   <a class="btn primary" href="%(base)s.csv" download>Download CSV <small>all columns</small></a>
   <a class="btn" href="%(base)s.json">JSON</a>
-  <a class="btn" href="/modbus-config-generator.html?m=%(mfr_slug)s/%(model_slug)s">Home Assistant, Python, virtual device</a>
+  <a class="btn" href="/modbus-config-generator.html?m=%(mfr_slug)s/%(model_slug)s">Home Assistant file</a>
   <a class="btn" href="%(src)s" rel="nofollow noopener" target="_blank">Manufacturer PDF &#8599;</a>
 </div>
 %(integ)s

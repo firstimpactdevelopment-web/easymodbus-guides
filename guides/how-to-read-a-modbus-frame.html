@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google Analytics 4 (Consent Mode v2) — analytics cookies gated by the banner -->
+<script>
+(function(){
+  var ID="G-C75X0X538C", KEY="ga-consent", P="https://easymodbus.com/privacy.html";
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
+  var v=null;try{v=localStorage.getItem(KEY);}catch(e){}
+  function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);gtag('config',ID,{anonymize_ip:true});}
+  function grant(){gtag('consent','update',{analytics_storage:'granted'});load();}
+  if(v==='granted'){grant();}
+  function banner(){
+    if(v==='granted'||v==='denied')return;
+    var d=document.createElement('div');d.className='cookie-consent';
+    d.innerHTML='<p>We use Google Analytics to understand which guides help. No ads, no cross-site tracking. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+  }
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
+})();
+</script>
+<style>
+.cookie-consent{position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:660px;margin:0 auto;z-index:9999;background:#1d2227;color:#f3f5f6;border:1px solid #2f363d;border-radius:12px;padding:1rem 1.15rem;box-shadow:0 14px 44px rgba(0,0,0,.55);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.92rem;line-height:1.5}
+.cookie-consent p{margin:0 0 .8rem}
+.cookie-consent a{color:#ff9a1f}
+.cookie-consent .cc-row{display:flex;gap:.6rem;justify-content:flex-end}
+.cookie-consent button{font:inherit;font-weight:700;padding:.5rem 1.15rem;border-radius:8px;border:1px solid #3a424c;background:transparent;color:#f3f5f6;cursor:pointer}
+.cookie-consent #cc-yes{background:#ff9a1f;border-color:#ff9a1f;color:#0d0f11}
+</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<title>How to build and read a Modbus frame (RTU, TCP, ASCII) | Easy Modbus</title>
+<meta name="description" content="Step-by-step with screenshots: build a Modbus request with the CRC filled in, or paste bytes from a capture and see what each one means and whether the checksum is right.">
+<link rel="canonical" href="https://easymodbus.com/guides/how-to-read-a-modbus-frame">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#14171a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Easy Modbus">
+<meta property="og:title" content="How to build and read a Modbus frame (RTU, TCP, ASCII) | Easy Modbus">
+<meta property="og:description" content="Step-by-step with screenshots: build a Modbus request with the CRC filled in, or paste bytes from a capture and see what each one means and whether the checksum is right.">
+<meta property="og:url" content="https://easymodbus.com/guides/how-to-read-a-modbus-frame">
+<meta property="og:image" content="https://easymodbus.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to build and read a Modbus frame (RTU, TCP, ASCII) | Easy Modbus">
+<meta name="twitter:description" content="Step-by-step with screenshots: build a Modbus request with the CRC filled in, or paste bytes from a capture and see what each one means and whether the checksum is right.">
+<meta name="twitter:image" content="https://easymodbus.com/img/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --fg:#f3f5f6; --bg:#14171a; --muted:#9aa4ad;
+          --accent:#2dd4bf; --box:#1d2227; --line:#2f363d; --code:#101418; --ink:#0d0f11; }
+  * { box-sizing: border-box; }
+  img { max-width:100%; height:auto; }
+  body{overflow-wrap:break-word; max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 5rem;
+         font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         font-size:17px; line-height:1.7; color:var(--fg); background:var(--bg);
+         -webkit-font-smoothing:antialiased; }
+  header.site { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+                padding-bottom:1.25rem; border-bottom:1px solid var(--line); margin-bottom:2.25rem; }
+  header.site a { color:var(--fg); text-decoration:none; }
+  header.site a span, header.site a b { font-family:"Archivo",sans-serif; font-weight:900;
+                       text-transform:uppercase; letter-spacing:.02em; font-size:1.05rem; }
+  header.site .muted { margin-left:auto; font-family:"IBM Plex Mono",ui-monospace,monospace;
+                       font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; }
+  h1, h2, h3 { font-family:"Archivo",sans-serif; letter-spacing:-.01em; line-height:1.12; }
+  h1 { font-weight:900; text-transform:uppercase; font-size:clamp(1.7rem,4.5vw,2.5rem);
+       margin:0 0 .6rem; }
+  .updated { color:var(--muted); font-size:.8rem; margin:0 0 1.5rem;
+             font-family:"IBM Plex Mono",ui-monospace,monospace; letter-spacing:.06em; }
+  h2 { font-weight:800; font-size:1.35rem; margin:2.6rem 0 .6rem; }
+  h3 { font-weight:800; font-size:1.06rem; margin:1.8rem 0 .4rem; }
+  a { color:var(--accent); }
+  strong { color:#fff; }
+  .answer { background:var(--box); border:1px solid var(--line); border-left:3px solid var(--accent);
+            border-radius:12px; padding:1.1rem 1.3rem; margin:1.5rem 0 2rem; }
+  .answer > strong { display:block; margin-bottom:.5rem; text-transform:uppercase;
+                   font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:600;
+                   font-size:.72rem; letter-spacing:.18em; color:var(--accent); }
+  .answer p { margin:.6rem 0; }
+  .answer p:last-child { margin-bottom:0; }
+  .answer p strong { color:#fff; font-weight:700; }
+  code { background:var(--code); padding:.1rem .4rem; border-radius:4px; font-size:.9em;
+         font-family:"IBM Plex Mono",ui-monospace,monospace; }
+  pre { background:var(--code); padding:1rem; border-radius:10px; overflow-x:auto;
+        border:1px solid var(--line); }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:1.25rem 0; display:block; overflow-x:auto; }
+  th, td { text-align:left; padding:.55rem .75rem; border-bottom:1px solid var(--line);
+           vertical-align:top; }
+  th { font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.72rem;
+       text-transform:uppercase; letter-spacing:.1em; color:var(--accent); font-weight:600; }
+  ul, ol { padding-left:1.3rem; }
+  li { margin:.45rem 0; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .callout { border-left:3px solid var(--accent); background:var(--box);
+             border-radius:0 10px 10px 0; padding:.75rem 1rem; margin:1.5rem 0; }
+  nav.more { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line); }
+  nav.more h2 { margin-top:0; }
+  nav.more ul { list-style:none; padding:0; }
+  nav.more li { margin:0; border-bottom:1px solid var(--line); padding:.85rem 0; }
+  nav.more li:last-child { border-bottom:none; }
+  nav.more a { font-family:"Archivo",sans-serif; font-weight:600; }
+  footer { margin-top:3.5rem; padding-top:1.5rem; border-top:1px solid var(--line);
+           color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--accent); }
+  figure.shot { margin:1.75rem 0; text-align:center; }
+  figure.shot img { max-width:300px; width:100%; height:auto; border:1px solid var(--line);
+                    border-radius:16px; background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  figure.shot figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  figure.wide { margin:1.5rem 0; text-align:center; }
+  figure.wide img { max-width:100%; width:auto; height:auto; border:1px solid var(--line); border-radius:12px;
+                    background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  figure.wide figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  .dot { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; border-radius:50%;
+         color:#101418; font-weight:800; font-size:.85em; margin-right:.35em; vertical-align:middle; }
+  ol.circles { list-style:none; padding-left:0; }
+  ol.circles li { margin:.7rem 0; }
+  .shots { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center;
+           align-items:flex-start; margin:1.75rem 0; }
+  .shots figure.shot { margin:0; flex:0 1 300px; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "datePublished": "2026-11-10",
+      "dateModified": "2026-11-10",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "How do I build or read a raw Modbus message?",
+        "acceptedAnswer": { "@type": "Answer", "text": "A Modbus message is a short run of bytes: who it is for, what to do, which register, how many, and a checksum. The free frame builder and decoder builds a request for you with the checksum filled in, and takes bytes you paste from a serial monitor or Wireshark and explains each one." }
+      }]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://easymodbus.com/" },
+        { "@type": "ListItem", "position": 2, "name": "How do I build or read a raw Modbus message?", "item": "https://easymodbus.com/guides/how-to-read-a-modbus-frame" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site">
+  <a href="../" style="display:inline-flex;align-items:center;gap:.5rem;text-decoration:none"><img src="icon.svg" alt="" width="26" height="26" style="border-radius:6px"><span>Easy Modbus</span></a>
+  <a class="muted" href="/modbus-register-maps/">Register maps &rarr;</a>
+</header>
+
+<article>
+  <h1>How do I build or read a raw Modbus message?</h1>
+  <p class="updated">Updated 10 November 2026</p>
+
+  <div class="answer">
+    <strong>Short answer</strong>
+    <p>A Modbus message is a short run of bytes: who it is for, what to do, which register, how many, and a
+    checksum. The free <a href="../modbus-frame-builder-decoder">frame builder and decoder</a> builds a request for you with the
+    checksum filled in, and takes bytes you paste from a serial monitor or Wireshark and explains each one.</p>
+  </div>
+
+
+  <p>Use it when a device won't answer and you want to see exactly what is on the wire, or to check a request by hand
+  before you send it. In the pictures, each numbered coloured circle matches a numbered step.</p>
+
+  <h2>Build a request</h2>
+  <figure class="wide"><img src="/img/guides/frame-1-build.png" alt="The frame builder showing a read of ten holding registers" loading="lazy"><figcaption>Building a read of 10 holding registers from address 0 on unit 1.</figcaption></figure><ol class="circles">
+    <li><span class="dot" style="background:#ff8a00">1</span> <strong>(orange circle)</strong> <strong>Framing.</strong> RTU is serial (RS-485) with a CRC. TCP is Ethernet with a 7-byte header. ASCII is the rare readable serial form with a colon and an LRC.</li>
+    <li><span class="dot" style="background:#2f9bff">2</span> <strong>(blue circle)</strong> <strong>Unit id.</strong> Which device the message is for.</li>
+    <li><span class="dot" style="background:#22c55e">3</span> <strong>(green circle)</strong> <strong>Function.</strong> What to do: 03 reads holding registers, 04 reads input registers, 01 and 02 read coils and discrete inputs, 05, 06, 15 and 16 write.</li>
+    <li><span class="dot" style="background:#ff4fa3">4</span> <strong>(pink circle)</strong> <strong>Start address.</strong> The 0-based <em>wire</em> address. If your manual says 40001, the wire address is 0; the <a href="../modbus-address-converter">address converter</a> does the sum.</li>
+    <li><span class="dot" style="background:#a855f7">5</span> <strong>(purple circle)</strong> <strong>Quantity.</strong> How many registers (up to 125) or coils (up to 2000).</li>
+    <li><span class="dot" style="background:#ef4444">6</span> <strong>(red circle)</strong> <strong>The bytes.</strong> Copy these into your tool.</li>
+  </ol>
+  <p>The example gives <code>01 03 00 00 00 0A C5 CD</code>:</p>
+  <table>
+    <tr><th>Bytes</th><th>Meaning</th></tr>
+    <tr><td><code>01</code></td><td>Unit id 1</td></tr>
+    <tr><td><code>03</code></td><td>Function 3, read holding registers</td></tr>
+    <tr><td><code>00 00</code></td><td>Start address 0</td></tr>
+    <tr><td><code>00 0A</code></td><td>Quantity 10</td></tr>
+    <tr><td><code>C5 CD</code></td><td>CRC-16, sent <em>low byte first</em></td></tr>
+  </table>
+
+  <h2>Decode bytes you captured</h2>
+  <figure class="wide"><img src="/img/guides/frame-2-decode.png" alt="The decoder explaining a response frame and checking its CRC" loading="lazy"><figcaption>Decoding a reply that carries two register values.</figcaption></figure><ol class="circles">
+    <li><span class="dot" style="background:#ff8a00">1</span> <strong>(orange circle)</strong> Paste the bytes. Spaces, commas, <code>0x</code> prefixes and line breaks are all fine. Only hex digits are accepted, so stray text is rejected rather than guessed at.</li>
+    <li><span class="dot" style="background:#2f9bff">2</span> <strong>(blue circle)</strong> If you know whether it is a request or a response, say so. The tool tells you when it can't be sure.</li>
+    <li><span class="dot" style="background:#22c55e">3</span> <strong>(green circle)</strong> The table explains the frame: framing type, unit, function and the fields that follow.</li>
+    <li><span class="dot" style="background:#ff4fa3">4</span> <strong>(pink circle)</strong> The checksum result. <strong>OK</strong> means the bytes arrived intact. <strong>PROBLEM</strong> shows the CRC it expected, which is the quickest way to spot a noisy line or a wrong baud rate.</li>
+    <li><span class="dot" style="background:#a855f7">5</span> <strong>(purple circle)</strong> For a read reply, the register values are shown as unsigned, signed and hex, with 32-bit readings of each pair underneath.</li>
+  </ol>
+  <p>In the example, <code>01 03 04 02 2B 00 64 8A 68</code> is a reply carrying 4 bytes of data: register values
+  <code>0x022B</code> (555) and <code>0x0064</code> (100).</p>
+
+  <h2>Reading the result</h2>
+  <ul>
+    <li><strong>An exception reply</strong> has the function code plus 0x80 and a one-byte code. The decoder spells it out; see
+      <a href="modbus-exception-codes">what the exception codes mean</a>.</li>
+    <li><strong>A wrong CRC</strong> usually means electrical noise, the wrong baud rate or parity, or bytes lost in your capture.
+      See <a href="modbus-crc-error">Modbus CRC errors</a>.</li>
+    <li><strong>Some frames fit two readings.</strong> A frame can sometimes be read as RTU or as TCP. When the RTU checksum is correct, the tool shows RTU and says the other reading exists; use the Framing list to switch.</li>
+    <li>Only functions 1 to 6, 15 and 16 are explained. Other valid functions are shown as raw bytes.</li>
+  </ul>
+
+</article>
+  <nav class="more">
+    <h2>Related</h2>
+    <ul>
+      <li><a href="../guides/modbus-crc-error">What is a Modbus CRC error?</a></li>
+      <li><a href="../guides/modbus-exception-codes">What do Modbus exception codes mean?</a></li>
+      <li><a href="../guides/modbus-function-codes-explained">What are Modbus function codes?</a></li>
+      <li><a href="../guides/modbus-address-off-by-one">Why is my Modbus address off by one?</a></li>
+    </ul>
+  </nav>
+
+<footer>
+  <p>Need a device&rsquo;s registers? Browse the free
+  <a href="/modbus-register-maps/">Modbus register-map library</a> &mdash; verified addresses, data types,
+  word order and scaling by manufacturer and model.</p>
+  <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
+  short guides and browser calculators. Corrections and questions:
+  <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
+  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
+</footer>
+
+</body>
+</html>

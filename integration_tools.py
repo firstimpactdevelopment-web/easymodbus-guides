@@ -47,7 +47,7 @@ SCRIPTS = '<script src="js/modbus-integrations.js"></script>\n<script src="js/%s
 CONFIG_TOOL = EXTRA_CSS + """
 <div class="tool" id="cg">
   <h2 style="margin-top:0">1. Pick a device</h2>
-  <div class="seg">
+  <div class="seg" id="cg-seg" hidden>
     <button type="button" id="cg-source-lib">Register-map library</button>
     <button type="button" id="cg-source-csv" class="alt">My own table (CSV)</button>
   </div>
@@ -107,8 +107,8 @@ Holding register,0,Supply temperature,INT16,1,,0.1,0,&deg;C,Read"></textarea>
     <h2>4. Your file</h2>
     <div class="tabs" role="tablist">
       <button type="button" class="cg-tab" data-tab="ha" aria-selected="true">Home Assistant</button>
-      <button type="button" class="cg-tab" data-tab="py" aria-selected="false">Python reader</button>
-      <button type="button" class="cg-tab" data-tab="sim" aria-selected="false">Virtual device</button>
+      <button type="button" class="cg-tab" data-tab="py" id="cg-tab-py" aria-selected="false" hidden>Python reader</button>
+      <button type="button" class="cg-tab" data-tab="sim" id="cg-tab-sim" aria-selected="false" hidden>Virtual device</button>
       <button type="button" class="cg-tab" data-tab="tg" id="cg-tab-tg" aria-selected="false" hidden>Telegraf (alpha)</button>
     </div>
     <label for="cg-out" style="margin-top:0">Output</label>
@@ -153,27 +153,6 @@ FRAME_TOOL = EXTRA_CSS + """
   <div class="btns"><button type="button" class="alt" id="fd-use">Use the frame built above</button></div>
   <div class="err" id="fd-err"></div>
   <div id="fd-out"></div>
-</div>
-""" + SCRIPTS % "mi-calc-ui"
-
-POLL_TOOL = EXTRA_CSS + """
-<div class="tool">
-  <div class="row">
-    <div><label for="pt-baud">Baud rate</label><input id="pt-baud" type="number" value="9600" min="300"></div>
-    <div><label for="pt-parity">Parity</label><select id="pt-parity"><option value="N">None</option><option value="E">Even</option><option value="O">Odd</option></select></div>
-    <div><label for="pt-stop">Stop bits</label><select id="pt-stop"><option value="1">1</option><option value="2" selected>2</option></select></div>
-  </div>
-  <div class="row">
-    <div><label for="pt-dev">Devices on the bus</label><input id="pt-dev" type="number" value="1" min="1" max="247"></div>
-    <div><label for="pt-req">Requests per device</label><input id="pt-req" type="number" value="1" min="1"></div>
-    <div><label for="pt-qty">Registers per request</label><input id="pt-qty" type="number" value="10" min="1"></div>
-  </div>
-  <div class="row">
-    <div><label for="pt-fc">Read type</label><select id="pt-fc"><option value="3">Registers (03/04)</option><option value="1">Coils / inputs (01/02)</option></select></div>
-    <div><label for="pt-turn">Device turnaround (ms)</label><input id="pt-turn" type="number" value="10" min="0"></div>
-  </div>
-  <div class="err" id="pt-err"></div>
-  <div id="pt-out"></div>
 </div>
 """ + SCRIPTS % "mi-calc-ui"
 
@@ -238,23 +217,20 @@ def register(TOOLS):
     TOOLS.extend([
         dict(
             slug="modbus-config-generator",
-            title="Modbus register map to Home Assistant, Python and virtual device | Easy Modbus",
-            question="Modbus register map to Home Assistant YAML, Python reader and virtual device",
-            description="Pick a device from the register-map library (or load your own CSV) and get a Home Assistant Modbus configuration, a pymodbus reader script, or a virtual Modbus TCP device to test with. Free, runs in your browser.",
-            intro_html="""<p>Typing a register map into another system by hand is where the mistakes come from: one wrong
-    word order and a voltage reads as nonsense. This page takes a verified map from the library, or your own CSV,
-    and writes the file for you. <span class="badge-beta">Beta</span></p>
-    <ul>
-      <li><strong>Home Assistant:</strong> a ready <code>modbus:</code> block with address, data type, scale, units and word order for each register you tick.</li>
-      <li><strong>Python reader:</strong> a short pymodbus script that reads every ticked register and prints the real values.</li>
-      <li><strong>Virtual device:</strong> a Modbus TCP server (standard-library Python, nothing to install) that answers from the map, so you can build and test a gateway, BMS or dashboard before the real unit arrives.</li>
-    </ul>
-    <p>Nothing is uploaded: the map is read in your browser and the file is built there. Test any generated file on a spare system before you rely on it.</p>""",
+            title="Modbus register map to Home Assistant YAML generator | Easy Modbus",
+            question="Modbus register map to Home Assistant YAML generator",
+            description="Pick a device from the register-map library and get a ready Home Assistant Modbus configuration with the right addresses, data types, word order, scale and units. Free, runs in your browser.",
+            intro_html="""<p>Typing a register map into Home Assistant by hand is where the mistakes come from: one wrong
+    word order and a voltage reads as nonsense. Pick a device from the library, tick the registers you want, and this page writes the
+    <code>modbus:</code> block for you: address, data type, scale, units and word order for every register. <span class="badge-beta">Beta</span></p>
+    <p>Nothing is uploaded: the map is read in your browser and the file is built there. Try the file on a spare Home Assistant before you rely on it.
+    New to this? Follow the <a href="guides/modbus-to-home-assistant.html">step-by-step guide with screenshots</a>.</p>"""
+            ,
             tool_html=CONFIG_TOOL,
             related=[
+                ("guides/modbus-to-home-assistant", "Guide: add a Modbus device to Home Assistant"),
                 ("modbus-address-converter", "Modbus address converter (40001 &harr; 0)"),
                 ("modbus-float-decoder", "Modbus float and byte-order decoder"),
-                ("modbus-read-grouping-optimizer", "Modbus read-grouping optimizer"),
                 ("modbus-register-maps/index", "Modbus register-map library"),
             ],
         ),
@@ -266,29 +242,14 @@ def register(TOOLS):
             intro_html="""<p>Build any common request and get the exact bytes with the CRC (RTU), MBAP header (TCP) or LRC (ASCII)
     already worked out, or paste a frame from a serial monitor or Wireshark and see what it says: unit, function,
     address, quantity, exception codes, whether the checksum is right, and the register values with 32-bit readings
-    beside them. <span class="badge-beta">Beta</span></p>""",
+    beside them. <span class="badge-beta">Beta</span></p>
+    <p>New to this? Follow the <a href="guides/how-to-read-a-modbus-frame.html">step-by-step guide with screenshots</a>.</p>""",
             tool_html=FRAME_TOOL,
             related=[
+                ("guides/how-to-read-a-modbus-frame", "Guide: build or read a raw Modbus message"),
                 ("guides/modbus-exception-codes", "What do Modbus exception codes mean?"),
                 ("guides/modbus-function-codes-explained", "What are Modbus function codes?"),
                 ("modbus-float-decoder", "Modbus float and byte-order decoder"),
-                ("modbus-poll-time-calculator", "Modbus poll-time calculator"),
-            ],
-        ),
-        dict(
-            slug="modbus-poll-time-calculator",
-            title="Modbus RTU poll-time calculator (baud, devices, registers) | Easy Modbus",
-            question="Modbus RTU poll-time calculator",
-            description="Work out how long one full poll of an RS-485 Modbus RTU bus takes from baud rate, parity, number of devices, registers per request and device turnaround. Free, in your browser.",
-            intro_html="""<p>How often can a serial Modbus bus really be polled? The answer comes from character time, the silent gap
-    between frames, the size of each request and reply, and how long the devices take to answer. Enter your numbers
-    and get the time for one pass over every device, the fastest scan rate, and how much of that time the wire
-    actually carries data. <span class="badge-beta">Beta</span></p>""",
-            tool_html=POLL_TOOL,
-            related=[
-                ("modbus-read-grouping-optimizer", "Modbus read-grouping optimizer"),
-                ("guides/find-modbus-baud-rate-parity", "How do I find a Modbus device's baud rate and parity?"),
-                ("modbus-frame-builder-decoder", "Modbus frame builder and decoder"),
             ],
         ),
         dict(
@@ -299,10 +260,11 @@ def register(TOOLS):
             intro_html="""<p>Reading 40 registers one at a time can be several times slower than reading them in a handful of blocks, but a block
     that crosses an unmapped address makes some devices answer with an error. Paste what you need; this finds the
     smallest number of requests, reads through small gaps only where that is cheaper than a new request at your baud
-    rate, and shows the time saved. <span class="badge-beta">Beta</span></p>""",
+    rate, and shows the time saved. <span class="badge-beta">Beta</span></p>
+    <p>New to this? Follow the <a href="guides/speed-up-modbus-polling.html">step-by-step guide with screenshots</a>.</p>""",
             tool_html=GROUP_TOOL,
             related=[
-                ("modbus-poll-time-calculator", "Modbus poll-time calculator"),
+                ("guides/speed-up-modbus-polling", "Guide: make Modbus polling faster"),
                 ("modbus-address-converter", "Modbus address converter (40001 &harr; 0)"),
                 ("guides/modbus-function-codes-explained", "What are Modbus function codes?"),
             ],
@@ -311,12 +273,15 @@ def register(TOOLS):
             slug="modbus-word-order-finder",
             title="Modbus word-order and scale finder (ABCD, CDAB) | Easy Modbus",
             question="Modbus word-order and scale finder",
-            description="Enter the raw register values and the number the device display shows, and find which data type, word order (ABCD, CDAB, BADC, DCBA) and scale gives that number. Free, in your browser.",
+            description="Enter the raw register values and the number the device display shows, and find which data type, word order (ABCD, CDAB, BADC, DCBA) and scale gives that number. Also has a slope and intercept calculator for sensor calibration. Free, in your browser.",
             intro_html="""<p>You can read the registers but not the manual. If you know roughly what the value should be (the number on the
     device's display, say), enter the raw registers and it tries 16-bit, 32-bit and 64-bit integers and floats in all
-    four word orders and common scales, and lists the readings that land on your number. <span class="badge-beta">Beta</span></p>""",
+    four word orders and common scales, and lists the readings that land on your number. <span class="badge-beta">Beta</span></p>
+    <p>New to this? Follow the <a href="guides/modbus-value-wrong-word-order-and-scale.html">step-by-step guide with screenshots</a>. Further down this page is a <a href="#si">slope and intercept calculator</a> for calibrating sensors (<a href="guides/calibrate-sensor-slope-intercept.html">guide</a>).</p>""",
             tool_html=FIND_TOOL,
             related=[
+                ("guides/modbus-value-wrong-word-order-and-scale", "Guide: find the word order and scale"),
+                ("guides/calibrate-sensor-slope-intercept", "Guide: calibrate a sensor with slope and intercept"),
                 ("modbus-float-decoder", "Modbus float and byte-order decoder"),
                 ("modbus-address-converter", "Modbus address converter (40001 &harr; 0)"),
                 ("guides/modbus-address-off-by-one", "Why is my Modbus address off by one?"),

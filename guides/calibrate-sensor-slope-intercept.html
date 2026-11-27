@@ -35,18 +35,21 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<title>Modbus RTU poll-time calculator (baud, devices, registers) | Easy Modbus</title>
-<meta name="description" content="Work out how long one full poll of an RS-485 Modbus RTU bus takes from baud rate, parity, number of devices, registers per request and device turnaround. Free, in your browser.">
-<link rel="canonical" href="https://easymodbus.com/modbus-poll-time-calculator">
+<title>Calibrate a sensor: slope and intercept from two points | Easy Modbus</title>
+<meta name="description" content="Step-by-step with a screenshot: measure two known points, enter them, and get the slope and intercept that turn a raw sensor reading into the real value.">
+<link rel="canonical" href="https://easymodbus.com/guides/calibrate-sensor-slope-intercept">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#14171a">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="Easy Modbus">
-<meta property="og:title" content="Modbus RTU poll-time calculator (baud, devices, registers) | Easy Modbus">
-<meta property="og:description" content="Work out how long one full poll of an RS-485 Modbus RTU bus takes from baud rate, parity, number of devices, registers per request and device turnaround. Free, in your browser.">
-<meta property="og:url" content="https://easymodbus.com/modbus-poll-time-calculator">
+<meta property="og:title" content="Calibrate a sensor: slope and intercept from two points | Easy Modbus">
+<meta property="og:description" content="Step-by-step with a screenshot: measure two known points, enter them, and get the slope and intercept that turn a raw sensor reading into the real value.">
+<meta property="og:url" content="https://easymodbus.com/guides/calibrate-sensor-slope-intercept">
 <meta property="og:image" content="https://easymodbus.com/img/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calibrate a sensor: slope and intercept from two points | Easy Modbus">
+<meta name="twitter:description" content="Step-by-step with a screenshot: measure two known points, enter them, and get the slope and intercept that turn a raw sensor reading into the real value.">
+<meta name="twitter:image" content="https://easymodbus.com/img/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -111,112 +114,115 @@
   figure.shot img { max-width:300px; width:100%; height:auto; border:1px solid var(--line);
                     border-radius:16px; background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
   figure.shot figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  figure.wide { margin:1.5rem 0; text-align:center; }
+  figure.wide img { max-width:100%; width:auto; height:auto; border:1px solid var(--line); border-radius:12px;
+                    background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  figure.wide figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  .dot { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; border-radius:50%;
+         color:#101418; font-weight:800; font-size:.85em; margin-right:.35em; vertical-align:middle; }
+  ol.circles { list-style:none; padding-left:0; }
+  ol.circles li { margin:.7rem 0; }
   .shots { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center;
            align-items:flex-start; margin:1.75rem 0; }
   .shots figure.shot { margin:0; flex:0 1 300px; }
-
-  .tool { background:var(--box); border:1px solid var(--line); border-radius:14px;
-          padding:1.3rem 1.4rem; margin:1.75rem 0; }
-  .tool label { display:block; font-family:"IBM Plex Mono",ui-monospace,monospace;
-                font-size:.72rem; text-transform:uppercase; letter-spacing:.12em;
-                color:var(--accent); margin:.9rem 0 .3rem; }
-  .tool input, .tool select { width:100%; padding:.6rem .7rem; font-size:1rem;
-                font-family:"IBM Plex Mono",ui-monospace,monospace; color:var(--fg);
-                background:var(--code); border:1px solid var(--line); border-radius:8px; }
-  .tool .row { display:flex; gap:1rem; flex-wrap:wrap; }
-  .tool .row > div { flex:1 1 160px; }
-  .tool button { margin-top:1.1rem; padding:.6rem 1.2rem; font-family:"Archivo",sans-serif;
-                font-weight:700; text-transform:uppercase; letter-spacing:.03em; font-size:.85rem;
-                color:var(--ink); background:var(--accent); border:none; border-radius:8px;
-                cursor:pointer; }
-  .tool table { margin:1.3rem 0 0; }
-  .tool .best { color:var(--accent); font-weight:700; }
-  .tool .out-note { color:var(--muted); font-size:.85rem; margin-top:.8rem; }
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Modbus RTU poll-time calculator","isAccessibleForFree":true,"description":"Work out how long one full poll of an RS-485 Modbus RTU bus takes from baud rate, parity, number of devices, registers per request and device turnaround. Free, in your browser."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://easymodbus.com/"},{"@type":"ListItem","position":2,"name":"Modbus RTU poll-time calculator","item":"https://easymodbus.com/modbus-poll-time-calculator"}]}]}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "datePublished": "2026-11-10",
+      "dateModified": "2026-11-10",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "How do I calibrate a sensor with slope and intercept?",
+        "acceptedAnswer": { "@type": "Answer", "text": "A sensor's raw reading usually relates to the real value by a straight line: real = raw × slope + intercept. Measure two points you know to be true, enter them in the free slope and intercept calculator, and it gives you the slope and intercept. In Home Assistant and many other tools, the slope is the scale and the intercept is the offset." }
+      }]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://easymodbus.com/" },
+        { "@type": "ListItem", "position": 2, "name": "How do I calibrate a sensor with slope and intercept?", "item": "https://easymodbus.com/guides/calibrate-sensor-slope-intercept" }
+      ]
+    }
+  ]
+}
 </script>
 </head>
 <body>
 
 <header class="site">
-  <a href="/" style="display:inline-flex;align-items:center;gap:.5rem;text-decoration:none"><img src="icon.svg" alt="" width="26" height="26" style="border-radius:6px"><span>Easy Modbus</span></a>
-  <span class="muted">&middot; free Modbus tools</span>
+  <a href="../" style="display:inline-flex;align-items:center;gap:.5rem;text-decoration:none"><img src="icon.svg" alt="" width="26" height="26" style="border-radius:6px"><span>Easy Modbus</span></a>
+  <a class="muted" href="/modbus-register-maps/">Register maps &rarr;</a>
 </header>
 
 <article>
-  <h1>Modbus RTU poll-time calculator</h1>
-  <p class="updated">Free browser tool &middot; nothing is uploaded &middot; updated 10 November 2026</p>
-  <p>How often can a serial Modbus bus really be polled? The answer comes from character time, the silent gap
-    between frames, the size of each request and reply, and how long the devices take to answer. Enter your numbers
-    and get the time for one pass over every device, the fastest scan rate, and how much of that time the wire
-    actually carries data. <span class="badge-beta">Beta</span></p>
-  <style>
-  [hidden]{display:none!important}
-  .tool textarea{width:100%;min-height:9rem;padding:.6rem .7rem;font-size:.9rem;font-family:"IBM Plex Mono",ui-monospace,monospace;
-    color:var(--fg);background:var(--code);border:1px solid var(--line);border-radius:8px;resize:vertical}
-  .tool textarea.out{min-height:22rem;font-size:.8rem;white-space:pre;overflow:auto}
-  .tool h3{margin:1.4rem 0 .4rem;font-size:1rem}
-  .tool .btns{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
-  .tool .btns button{margin-top:0}
-  .tool button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-  .tool .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 .8rem}
-  .tool .tabs button{margin-top:0;background:transparent;color:var(--muted);border:1px solid var(--line)}
-  .tool .tabs button[aria-selected="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
-  .tool .cg-msg{min-height:1.2rem;margin:.6rem 0 0;color:var(--muted)}
-  .tool .cg-msg.bad,.tool .err{color:#ff8a7a}
-  .tool .err{min-height:1.1rem;margin:.6rem 0 0;font-size:.9rem}
-  .tool .scroll{max-height:24rem;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:.6rem}
-  .tool .scroll table{margin:0;width:100%}
-  .tool .scroll td,.tool .scroll th{padding:.3rem .55rem;font-size:.82rem;text-align:left}
-  .tool ul.notes{margin:.8rem 0 0;padding-left:1.1rem;color:var(--muted);font-size:.9rem}
-  .tool .fb-hex{display:block;font-size:1.05rem;padding:.8rem 1rem;margin:1rem 0 .4rem;word-break:break-all;background:var(--code);border-radius:8px;color:var(--accent)}
-  .tool .pt-big{font-size:1.1rem;font-weight:700;color:#fff;margin:1.2rem 0 .2rem}
-  .tool .fd-checks{list-style:none;padding:0;margin:.8rem 0}
-  .tool .fd-checks .ok{color:#7fd99a}.tool .fd-checks .bad{color:#ff8a7a}
-  .tool .hint{color:var(--muted);font-size:.8rem;margin:.25rem 0 0}
-  .tool .seg{display:flex;gap:.5rem;margin:.2rem 0 .8rem}
-  .tool .seg button{margin-top:0}
-  .badge-beta{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:.1rem .4rem;vertical-align:middle;margin-left:.4rem}
-</style>
+  <h1>How do I calibrate a sensor with slope and intercept?</h1>
+  <p class="updated">Updated 10 November 2026</p>
 
-<div class="tool">
-  <div class="row">
-    <div><label for="pt-baud">Baud rate</label><input id="pt-baud" type="number" value="9600" min="300"></div>
-    <div><label for="pt-parity">Parity</label><select id="pt-parity"><option value="N">None</option><option value="E">Even</option><option value="O">Odd</option></select></div>
-    <div><label for="pt-stop">Stop bits</label><select id="pt-stop"><option value="1">1</option><option value="2" selected>2</option></select></div>
+  <div class="answer">
+    <strong>Short answer</strong>
+    <p>A sensor's raw reading usually relates to the real value by a straight line:
+    <code>real = raw &times; slope + intercept</code>. Measure two points you know to be true, enter them in the free
+    <a href="../modbus-word-order-finder">slope and intercept calculator</a>, and it gives you the slope and intercept. In Home
+    Assistant and many other tools, the slope is the <em>scale</em> and the intercept is the <em>offset</em>.</p>
   </div>
-  <div class="row">
-    <div><label for="pt-dev">Devices on the bus</label><input id="pt-dev" type="number" value="1" min="1" max="247"></div>
-    <div><label for="pt-req">Requests per device</label><input id="pt-req" type="number" value="1" min="1"></div>
-    <div><label for="pt-qty">Registers per request</label><input id="pt-qty" type="number" value="10" min="1"></div>
-  </div>
-  <div class="row">
-    <div><label for="pt-fc">Read type</label><select id="pt-fc"><option value="3">Registers (03/04)</option><option value="1">Coils / inputs (01/02)</option></select></div>
-    <div><label for="pt-turn">Device turnaround (ms)</label><input id="pt-turn" type="number" value="10" min="0"></div>
-  </div>
-  <div class="err" id="pt-err"></div>
-  <div id="pt-out"></div>
-</div>
-<script src="js/modbus-integrations.js"></script>
-<script src="js/mi-calc-ui.js"></script>
+
+
+  <p>In the picture, each numbered coloured circle matches a numbered step. The calculator is at the bottom of the
+  <a href="../modbus-word-order-finder">word-order finder</a> page.</p>
+
+  <h2>Steps</h2>
+  <figure class="wide"><img src="/img/guides/slope-1.png" alt="The slope and intercept calculator for a 4 to 20 milliamp sensor" loading="lazy"><figcaption>A 4 to 20 mA sensor that should read 0 to 100.</figcaption></figure><ol class="circles">
+    <li><span class="dot" style="background:#ff8a00">1</span> <strong>(orange circle)</strong> <strong>Point 1: raw reading.</strong> What the sensor reports with the first known condition. Here, 4 (mA).</li>
+    <li><span class="dot" style="background:#2f9bff">2</span> <strong>(blue circle)</strong> <strong>Point 1: real value.</strong> What it really is at that moment, from a reference you trust. Here, 0.</li>
+    <li><span class="dot" style="background:#22c55e">3</span> <strong>(green circle)</strong> <strong>Point 2: raw reading.</strong> The reading at a second condition. Here, 20.</li>
+    <li><span class="dot" style="background:#ff4fa3">4</span> <strong>(pink circle)</strong> <strong>Point 2: real value.</strong> What it really is then. Here, 100.</li>
+    <li><span class="dot" style="background:#a855f7">5</span> <strong>(purple circle)</strong> Optional: type any raw reading to see what it means. 12 means 50.</li>
+    <li><span class="dot" style="background:#ef4444">6</span> <strong>(red circle)</strong> The answer: slope 6.25 and intercept &minus;25, so <code>real = raw &times; 6.25 &minus; 25</code>.</li>
+  </ol>
+
+  <h2>Choosing your two points</h2>
+  <ul>
+    <li>Pick points <strong>far apart</strong>, near the bottom and top of the range you use. Points close together magnify any measuring error.</li>
+    <li>Use a reference that is more accurate than the sensor: an ice bath (0 &deg;C), a calibrated meter, a known weight or pressure.</li>
+    <li>Let both readings settle before you write them down.</li>
+  </ul>
+
+  <h2>Another example: a temperature probe</h2>
+  <p>A probe reads 2.0 in an ice bath (really 0) and 98.0 in boiling water (really 100). Enter 2.0 &rarr; 0 and 98.0 &rarr; 100.
+  The calculator gives slope 1.04166667 and intercept &minus;2.08333333. A raw reading of 50 then means 50 &times; 1.04166667 &minus; 2.08333333 = 50.</p>
+
+  <h2>Where to put the two numbers</h2>
+  <ul>
+    <li><strong>Home Assistant:</strong> on the sensor, <code>scale:</code> is the slope and <code>offset:</code> is the intercept. The
+      <a href="modbus-to-home-assistant">Home Assistant guide</a> shows where the sensor lines live.</li>
+    <li><strong>Other systems:</strong> look for gain/offset, scale/bias or slope/intercept fields. The formula is the same, but check whether the system applies
+      the offset before or after the scale.</li>
+  </ul>
+  <p>If the value is off by a huge factor or looks random rather than slightly wrong, the problem is probably not calibration.
+  See <a href="modbus-value-wrong-word-order-and-scale">the word-order and scale guide</a>.</p>
 
 </article>
   <nav class="more">
     <h2>Related</h2>
     <ul>
-      <li><a href="modbus-read-grouping-optimizer">Modbus read-grouping optimizer</a></li>
-      <li><a href="guides/find-modbus-baud-rate-parity">How do I find a Modbus device's baud rate and parity?</a></li>
-      <li><a href="modbus-frame-builder-decoder">Modbus frame builder and decoder</a></li>
+      <li><a href="../guides/modbus-value-wrong-word-order-and-scale">My Modbus value is wrong: word order and scale</a></li>
+      <li><a href="../guides/modbus-to-home-assistant">How do I add a Modbus device to Home Assistant?</a></li>
+      <li><a href="../guides/how-to-find-modbus-register-map">How do I find a Modbus register map?</a></li>
     </ul>
   </nav>
 
 <footer>
-  <p>This tool runs entirely in your browser. Need a device&rsquo;s registers? Browse the free
-  <a href="modbus-register-maps/">Modbus register-map library</a> &mdash; verified addresses,
-  data types, word order and scaling by manufacturer and model.</p>
-  <p><a href="terms">Terms of use</a> &middot; <a href="privacy">Privacy policy</a></p>
+  <p>Need a device&rsquo;s registers? Browse the free
+  <a href="/modbus-register-maps/">Modbus register-map library</a> &mdash; verified addresses, data types,
+  word order and scaling by manufacturer and model.</p>
+  <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
+  short guides and browser calculators. Corrections and questions:
+  <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
+  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
 </footer>
 
 </body>

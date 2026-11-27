@@ -147,6 +147,14 @@ CSS = """
   figure.shot img { max-width:300px; width:100%; height:auto; border:1px solid var(--line);
                     border-radius:16px; background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
   figure.shot figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  figure.wide { margin:1.5rem 0; text-align:center; }
+  figure.wide img { max-width:100%; width:auto; height:auto; border:1px solid var(--line); border-radius:12px;
+                    background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  figure.wide figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  .dot { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; border-radius:50%;
+         color:#101418; font-weight:800; font-size:.85em; margin-right:.35em; vertical-align:middle; }
+  ol.circles { list-style:none; padding-left:0; }
+  ol.circles li { margin:.7rem 0; }
   .shots { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center;
            align-items:flex-start; margin:1.75rem 0; }
   .shots figure.shot { margin:0; flex:0 1 300px; }
@@ -2455,6 +2463,8 @@ window.addEventListener('DOMContentLoaded',convAddr);
 
 import integration_tools
 integration_tools.register(TOOLS)
+import integration_guides
+integration_guides.register(GUIDES)
 
 INDEX = """<!doctype html>
 <html lang="en">
@@ -3021,6 +3031,8 @@ REDIRECTS = "".join("/%s %s 301\n/%s.html %s 301\n" % (old, new, old, new)
 # Equipment categories that were split up (round 8): send the old page to the hub.
 REDIRECTS += "/modbus-register-maps/equipment/other-equipment/ /modbus-register-maps/ 301\n"
 REDIRECTS += "/modbus-register-maps/equipment/other-equipment /modbus-register-maps/ 301\n"
+# The poll-time calculator was withdrawn the day after launch: send it to the closest tool.
+REDIRECTS += "/modbus-poll-time-calculator /modbus-read-grouping-optimizer 301\n/modbus-poll-time-calculator.html /modbus-read-grouping-optimizer 301\n"
 
 
 def ping_indexnow(urls):

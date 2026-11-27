@@ -107,43 +107,6 @@
     show(); build();
   }
 
-  /* ================= poll time ================= */
-  function pollTool() {
-    function run() {
-      var err = $('pt-err'); err.textContent = ''; var out = $('pt-out'); clear(out);
-      var o = { baud: num('pt-baud', 9600), parity: $('pt-parity').value, stopBits: num('pt-stop', 1), devices: num('pt-dev', 1),
-        requestsPerDevice: num('pt-req', 1), registersPerRequest: num('pt-qty', 10), turnaroundMs: num('pt-turn', 10), fc: num('pt-fc', 3) };
-      if (!(o.baud >= 50) || !(o.devices >= 1) || !(o.requestsPerDevice >= 1) || !(o.registersPerRequest >= 1)) { err.textContent = 'Baud rate (at least 50), devices, requests and registers must all be at least 1.'; return; }
-      if ([o.devices, o.requestsPerDevice, o.registersPerRequest].some(function (x) { return x !== Math.floor(x); })) { err.textContent = 'Devices, requests and registers must be whole numbers.'; return; }
-      if (!(o.turnaroundMs >= 0)) { err.textContent = 'Turnaround cannot be negative.'; return; }
-      var max = (o.fc === 1 || o.fc === 2) ? 2000 : 125;
-      if (o.registersPerRequest > max) { err.textContent = 'A single read can return at most ' + max + ' ' + (max === 125 ? 'registers' : 'coils') + '.'; return; }
-      if (o.devices > 247) { err.textContent = 'Modbus allows at most 247 devices on a bus.'; return; }
-      var p = MI.pollTime(o);
-      var big = document.createElement('p'); big.className = 'pt-big';
-      big.textContent = 'One full poll of every device takes about ' + fmt(p.cycleMs, 1) + ' ms (' + fmt(p.cycleMs / 1000, 2) + ' s). Fastest scan rate: ' + fmt(1000 / p.cycleMs, 2) + ' times per second.';
-      out.appendChild(big);
-      out.appendChild(table(['Item', 'Value'], [
-        ['Bits per character', String(p.bitsPerChar) + ' (start + ' + 8 + ' data + parity + stop)'],
-        ['One character', fmt(p.charMs, 3) + ' ms'],
-        ['Silent gap between frames (3.5 characters, 1.75 ms above 19200 baud)', fmt(p.t35Ms, 3) + ' ms'],
-        ['Request frame', p.requestBytes + ' bytes = ' + fmt(p.requestMs, 2) + ' ms'],
-        ['Response frame', p.responseBytes + ' bytes = ' + fmt(p.responseMs, 2) + ' ms'],
-        ['Device turnaround (your figure)', fmt(o.turnaroundMs, 1) + ' ms'],
-        ['One request, start to start', fmt(p.perRequestMs, 2) + ' ms'],
-        ['One device (' + o.requestsPerDevice + ' requests)', fmt(p.perDeviceMs, 1) + ' ms'],
-        ['Registers per second', fmt(p.registersPerSecond, 0)],
-        ['Share of the time the wire carries data', fmt(p.efficiency * 100, 0) + '%']
-      ]));
-      var tip = document.createElement('p'); tip.className = 'out-note';
-      tip.textContent = 'Turnaround is how long the device takes to answer; check its manual, 5-50 ms is common. Timeouts and retries on a missing device are not included, and each dead device adds one full timeout per poll.';
-      out.appendChild(tip);
-    }
-    ['pt-baud', 'pt-parity', 'pt-stop', 'pt-dev', 'pt-req', 'pt-qty', 'pt-turn', 'pt-fc'].forEach(function (id) { $(id).addEventListener('input', run); $(id).addEventListener('change', run); });
-    $('pt-parity').addEventListener('change', function () { $('pt-stop').value = this.value === 'N' ? 2 : 1; run(); });
-    run();
-  }
-
   /* ================= read grouping ================= */
   var TYPE_LEN = { uint16: 1, int16: 1, bool: 1, bit: 1, uint32: 2, int32: 2, float32: 2, float: 2, uint64: 4, int64: 4, float64: 4, double: 4 };
   var TABLE_LABEL = { holding_register: 'Holding registers (FC03)', input_register: 'Input registers (FC04)', coil: 'Coils (FC01)', discrete_input: 'Discrete inputs (FC02)' };
@@ -294,7 +257,6 @@
   function boot() {
     if ($('si-x1')) slopeTool();
     if ($('fb-fc')) frameTool();
-    if ($('pt-baud')) pollTool();
     if ($('rg-in')) groupTool();
     if ($('wf-regs')) findTool();
   }

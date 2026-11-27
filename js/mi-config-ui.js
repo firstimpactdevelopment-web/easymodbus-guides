@@ -161,7 +161,8 @@
   }
 
   function init() {
-    if (ALPHA) { var tg = $('cg-tab-tg'); tg.hidden = false; }
+    /* Shelved features (Python reader, virtual device, own CSV, Telegraf) stay in the code but are hidden unless ?alpha=1. */
+    if (ALPHA) ['cg-tab-tg', 'cg-tab-py', 'cg-tab-sim', 'cg-seg'].forEach(function (id) { $(id).hidden = false; });
     $('cg-source-lib').addEventListener('click', function () { $('cg-lib').hidden = false; $('cg-csvbox').hidden = true; });
     $('cg-source-csv').addEventListener('click', function () { $('cg-lib').hidden = true; $('cg-csvbox').hidden = false; });
     $('cg-mfr').addEventListener('change', function () { fillModels(this.value); });
