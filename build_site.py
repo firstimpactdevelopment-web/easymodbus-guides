@@ -49,26 +49,34 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # tim.bruhn89 "Default Account for Firebase", created 2026-09-20).
 GA_MEASUREMENT_ID = "G-C75X0X538C"
 
+# Google AdSense (web ads) publisher -- firstimpactdevelopment@gmail.com, same
+# account as xivprofitability.com and easybacnet.com. Auto ads: placement is
+# chosen in the AdSense console, so pages only need the loader. EEA/UK/CH ad
+# consent is handled by Google's own certified CMP (AdSense > Privacy & messaging).
+ADSENSE_CLIENT = "ca-pub-8667608030467156"
+
 # GA4 with Consent Mode v2. Analytics storage defaults to DENIED and only
 # loads gtag/config after the visitor accepts the cookie banner (GDPR/ePrivacy).
 # Self-contained (own <style>, own banner DOM) so it can be dropped into any
 # page after the <meta charset> line. IP anonymisation is on; no ad signals.
 ANALYTICS = ("""
+<meta name="google-adsense-account" content="%(ads)s">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%(ads)s" crossorigin="anonymous"></script>
 <!-- Google Analytics 4 (Consent Mode v2) — analytics cookies gated by the banner -->
 <script>
 (function(){
   var ID="%(ga)s", KEY="ga-consent", P="%(privacy)s";
   window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
   gtag('js',new Date());
-  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
+  gtag('consent','default',{analytics_storage:'denied',wait_for_update:500});
   var v=null;try{v=localStorage.getItem(KEY);}catch(e){}
-  function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);gtag('config',ID,{anonymize_ip:true});}
+  function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);gtag('config',ID,{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});}
   function grant(){gtag('consent','update',{analytics_storage:'granted'});load();}
   if(v==='granted'){grant();}
   function banner(){
     if(v==='granted'||v==='denied')return;
     var d=document.createElement('div');d.className='cookie-consent';
-    d.innerHTML='<p>We use Google Analytics to understand which guides help. No ads, no cross-site tracking. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
+    d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
     d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
     d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
@@ -84,7 +92,7 @@ ANALYTICS = ("""
 .cookie-consent button{font:inherit;font-weight:700;padding:.5rem 1.15rem;border-radius:8px;border:1px solid #3a424c;background:transparent;color:#f3f5f6;cursor:pointer}
 .cookie-consent #cc-yes{background:#ff9a1f;border-color:#ff9a1f;color:#0d0f11}
 </style>
-""" % {"ga": GA_MEASUREMENT_ID, "privacy": BASE_URL + "/privacy.html"})
+""" % {"ga": GA_MEASUREMENT_ID, "privacy": BASE_URL + "/privacy.html", "ads": ADSENSE_CLIENT})
 
 CSS = """
   :root { color-scheme: dark; --fg:#f3f5f6; --bg:#14171a; --muted:#9aa4ad;
@@ -2721,7 +2729,8 @@ PRIVACY = """<!doctype html>
   <p>easymodbus.com is a static website: register maps, guides and browser tools. There
   are no accounts, no sign-up and no forms, and nothing you type into the tools leaves
   your browser. The site uses <strong>Google Analytics</strong>, but only after you accept
-  the cookie banner &mdash; see <a href="#website-analytics">Website analytics</a>.</p>
+  the cookie banner &mdash; see <a href="#website-analytics">Website analytics</a>. It also
+  shows <strong>Google AdSense</strong> ads &mdash; see <a href="#website-ads">Advertising</a>.</p>
 </div>
 
 <h2 id="website-analytics">Website analytics</h2>
@@ -2741,6 +2750,21 @@ browser's user-agent &mdash; to deliver the page and protect the site from abuse
 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>. Page
 fonts are loaded from Google Fonts, which receives your IP address when it serves them.</p>
 
+<h2 id="website-ads">Advertising</h2>
+<p>easymodbus.com shows ads served by <strong>Google AdSense</strong>, which keep the
+register maps free. Google and its partners use cookies and similar identifiers to serve
+ads based on your visits to this and other websites, to limit how often you see an ad,
+and to measure ads and detect fraud. You can turn off personalised ads in
+<a href="https://adssettings.google.com/">Google&rsquo;s Ad Settings</a>, opt out of some
+third-party vendors at <a href="https://www.aboutads.info/choices/">aboutads.info</a>, and
+read how Google uses data at
+<a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.
+If you visit from the European Economic Area, the UK or Switzerland, Google&rsquo;s consent
+message asks for your choice before any personalised ads or ad cookies are used, and you
+can change that choice at any time from the &ldquo;Privacy and cookie settings&rdquo; link
+it places on the page. Our own cookie banner controls Google Analytics only. The ads.txt
+file at easymodbus.com/ads.txt lists the authorised seller.</p>
+
 <h2>The browser tools</h2>
 <p>The float decoder, the address converter and the register filters on each map run
 entirely in your browser. The values you type are not sent anywhere.</p>
@@ -2756,7 +2780,6 @@ only to reply. We do not add you to any list.</p>
 <h2>What the site does not do</h2>
 <ul>
   <li>No accounts, sign-in or registration.</li>
-  <li>No advertising or cross-site tracking.</li>
   <li>No selling or sharing of your data.</li>
 </ul>
 
@@ -3107,7 +3130,7 @@ def main(ping=False):
         PRIVACY % {
             "base": BASE_URL,
             "css": CSS,
-            "updated": "10 November 2026",
+            "updated": "2 December 2026",
             "contact": '<a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>',
         },
     )
@@ -3140,6 +3163,9 @@ def main(ping=False):
     # AdMob app-ads.txt (app publisher pub-6721099502169382). Must sit at the
     # root of the developer-website domain entered on the Play store listing.
     write("app-ads.txt", "google.com, pub-6721099502169382, DIRECT, f08c47fec0942fa0\n")
+
+    # AdSense ads.txt (web publisher pub-8667608030467156).
+    write("ads.txt", "google.com, %s, DIRECT, f08c47fec0942fa0\n" % ADSENSE_CLIENT.replace("ca-", ""))
 
     # llms.txt: the same enumeration, for assistants that look for it.
     llm_links = "\n".join(
