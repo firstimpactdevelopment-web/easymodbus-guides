@@ -179,84 +179,167 @@
       lines.push('    port: ' + intIn(o.port, 1, 65535, 502));
     }
   }
-  /* Returns {text, skipped:[{reg,why}], warnings:[]}.  o.slaveKey: 'slave' (default) or 'device_address'. */
+  /* SunSpec marks a register it does not implement with a fixed raw value. sunssf (scale factors) use 0x8000. */
+  var SUNSPEC_NAN = { INT16: -32768, UINT16: 65535, BITMAP16: 65535, INT32: -2147483648, UINT32: 4294967295 };
+  function isSunSpecModel(model) {
+    if ((model.registers || []).some(function (r) { return !!r.scale_factor_ref; })) return true;
+    return /sunspec/i.test([model.model, model.model_slug, model.summary].join(' '));
+  }
+  /* Same result as Home Assistant's slugify() for ASCII names: the entity_id HA gives a YAML Modbus entity. */
+  function haSlug(s) {
+    var t = String(s);
+    if (t.normalize) t = t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    return t.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'unknown';
+  }
+  /* SunSpec unit spellings -> what Home Assistant's device classes accept. */
+  var SUNSPEC_UNIT = { 'C': '°C', 'Pct': '%', 'Secs': 's', 'Tmp': '°C', 'W': 'W', 'Wh': 'Wh', 'VAh': 'VAh', 'varh': 'varh' };
+  function templateDecimals(sf) { return sf < 0 ? -sf : 0; }
+
+  /* Returns {text, skipped:[{reg,why}], warnings:[]}.  o.slaveKey: 'slave' (default) or 'device_address'.
+     o.includeWrites: false (default) = read-only file: writable registers and coils (setpoints, power limits, battery
+     commands) are left out and only listed in a comment. true = they are read as sensors and writable coils become switches.
+     SunSpec value x 10^SF registers: the raw register and its scale-factor register are read as plain Modbus sensors
+     and a template sensor applies the scale factor; SunSpec "not implemented" values become unknown, not numbers. */
   function toHomeAssistant(model, regs, o) {
     o = o || {};
     var slaveKey = o.slaveKey || 'slave', slave = intIn(o.unitId, 0, 255, 1), scan = intIn(o.scanInterval, 1, 86400, 30);
+    var allowWrites = !!o.includeWrites, sunspec = isSunSpecModel(model);
+    var hub = o.hubName || slug(model.model_slug);
     var skipped = [], warnings = [];
-    var names = uniqueNames(regs), used = {};
-    var sensors = [], bins = [], switches = [], writable = [];
+    var names = uniqueNames(regs), used = {}, usedNames = {};
+    names.forEach(function (n) { usedNames[n.toLowerCase()] = 1; });
+    var sensors = [], bins = [], switches = [], writable = [], templates = [], sfSensors = {}, sfOrder = [];
+    function uidFor(r, i) {
+      var u = (o.hubName ? slug(o.hubName) + '_' : '') + slug(model.manufacturer_slug + '_' + model.model_slug) + '_' + r.table.slice(0, 2) + '_' + r.address;
+      if (used[u]) u += '_' + i; used[u] = 1;
+      return u;
+    }
+    function helperName(base) {          /* a name for a helper sensor that no other entity in this file uses */
+      var n = hub + ' ' + base, k = 2, p = n;
+      while (usedNames[p.toLowerCase()]) p = n + ' ' + (k++);
+      usedNames[p.toLowerCase()] = 1;
+      return p;
+    }
+    function nanLine(type) { return SUNSPEC_NAN[type] !== undefined ? '        nan_value: ' + SUNSPEC_NAN[type] : null; }
+    function sfSensor(ref) {
+      var k = ref.table + ':' + ref.address;
+      if (sfSensors[k]) return sfSensors[k];
+      var src = (model.registers || []).filter(function (x) { return x.table === ref.table && x.address === ref.address; })[0];
+      var nm = helperName((src && src.name ? src.name : 'SF ' + ref.address) + ' scale factor');
+      var uid = slug(model.manufacturer_slug + '_' + model.model_slug) + '_sf_' + ref.table.slice(0, 2) + '_' + ref.address;
+      if (o.hubName) uid = slug(o.hubName) + '_' + uid;
+      if (used[uid]) uid += '_x'; used[uid] = 1;
+      sfSensors[k] = { entity: 'sensor.' + haSlug(nm), text: ['      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + ref.address,
+        '        input_type: ' + (ref.table === 'input_register' ? 'input' : 'holding'), '        ' + slaveKey + ': ' + slave,
+        '        data_type: int16', '        nan_value: -32768', '        precision: 0', '        scan_interval: ' + scan].join('\n') };
+      sfOrder.push(k);
+      return sfSensors[k];
+    }
+    var sfRefd = {};                     /* SF registers some selected register needs: read once, as the helper sensor */
+    regs.forEach(function (r) { if (r.scale_factor_ref) sfRefd[r.scale_factor_ref.table + ':' + r.scale_factor_ref.address] = 1; });
     regs.forEach(function (r, i) {
-      var nm = names[i], uid = (o.hubName ? slug(o.hubName) + '_' : '') + slug(model.manufacturer_slug + '_' + model.model_slug) + '_' + r.table.slice(0, 2) + '_' + r.address;
-      if (used[uid]) uid += '_' + i; used[uid] = 1;
+      var nm = names[i], uid = uidFor(r, i);
+      if (sfRefd[keyOf(r)] && !r.scale_factor_ref) return;
+      var tlabel = { coil: 'coil', discrete_input: 'discrete input', input_register: 'input', holding_register: 'holding' }[r.table];
+      if (isWritable(r) && !allowWrites) { writable.push(nm + ' (' + tlabel + ' ' + r.address + (r.access === 'W' ? ', write-only' : '') + ')'); return; }
       if (r.table === 'coil' || r.table === 'discrete_input') {
-        var b = ['      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + r.address,
-          '        ' + slaveKey + ': ' + slave];
-        if (r.table === 'coil' && isWritable(r)) {
+        if (r.table === 'coil' && isWritable(r) && allowWrites) {
           switches.push(['      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + r.address,
             '        write_type: coil', '        ' + slaveKey + ': ' + slave, '        scan_interval: ' + scan].join('\n'));
-        } else {
-          b.splice(3, 0, '        input_type: ' + (r.table === 'coil' ? 'coil' : 'discrete_input'));
-          b.push('        scan_interval: ' + scan);
-          bins.push(b.join('\n'));
+          return;
         }
+        if (r.access === 'W') { writable.push(nm + ' (coil ' + r.address + ', write-only)'); return; }
+        bins.push(['      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + r.address,
+          '        input_type: ' + (r.table === 'coil' ? 'coil' : 'discrete_input'), '        ' + slaveKey + ': ' + slave,
+          '        scan_interval: ' + scan].join('\n'));
         return;
       }
       if (r.access === 'W') { writable.push(nm + ' (' + (r.table === 'input_register' ? 'input' : 'holding') + ' ' + r.address + ', write-only)'); return; }
-      var len = regLen(r), s = [];
+      var len = regLen(r), s = [], typeLine;
+      if (r.data_type === 'STRING') typeLine = ['        data_type: string', '        count: ' + len];
+      else if (HA_TYPE[r.data_type]) {
+        typeLine = ['        data_type: ' + HA_TYPE[r.data_type]];
+        if (len > 1) {
+          var sw = HA_SWAP[r.word_order || model.default_word_order || 'ABCD'];
+          if (sw && sw !== 'none') typeLine.push('        swap: ' + sw);
+        }
+      } else { skipped.push({ reg: r, why: 'data type ' + r.data_type + ' has no Home Assistant equivalent' }); return; }
+      var units = r.units ? (sunspec && SUNSPEC_UNIT[r.units] ? SUNSPEC_UNIT[r.units] : r.units) : '';
+      if (sunspec && /^%\s/.test(units)) units = '%';      /* SunSpec "% WMax", "% AhrRtg": a plain percentage */
+      var dc = units ? HA_CLASS[units] : null;
+      if (units === '%' && /\bsoc\b|state of charge|chastate|soc_/i.test(r.name + ' ' + (r.description || ''))) dc = 'battery';
+      var energy = /^(kWh|Wh|MWh)$/.test(units);
+      if (r.scale_factor_ref) {
+        /* 1) raw register, 2) its scale-factor register, 3) a template sensor = raw x 10^SF */
+        var rawNm = helperName(nm + ' raw'), sfs = sfSensor(r.scale_factor_ref), rawEnt = 'sensor.' + haSlug(rawNm);
+        s.push('      - name: ' + q(rawNm), '        unique_id: ' + q(uid + '_raw'), '        address: ' + r.address,
+          '        input_type: ' + (r.table === 'input_register' ? 'input' : 'holding'), '        ' + slaveKey + ': ' + slave);
+        s = s.concat(typeLine);
+        var nl = nanLine(r.data_type); if (nl) s.push(nl);
+        s.push('        precision: 0', '        scan_interval: ' + scan);
+        sensors.push(s.join('\n'));
+        var avail = "{{ has_value('" + rawEnt + "') and has_value('" + sfs.entity + "') and -10 <= (states('" + sfs.entity + "') | int(99)) <= 10 }}";
+        var state = "{% set sf = states('" + sfs.entity + "') | int %}{{ ((states('" + rawEnt + "') | float) * 10 ** sf) | round(sf * -1 if sf < 0 else 0) }}";
+        var t = ['      - name: ' + q(nm), '        unique_id: ' + q(uid)];
+        if (units) t.push('        unit_of_measurement: ' + q(units));
+        if (dc) t.push('        device_class: ' + dc);
+        if (dc || units) t.push('        state_class: ' + (energy ? 'total_increasing' : 'measurement'));
+        t.push('        availability: ' + q(avail), '        state: ' + q(state));
+        templates.push(t.join('\n'));
+        if (isWritable(r)) writable.push(nm + ' (' + (r.table === 'input_register' ? 'input' : 'holding') + ' ' + r.address + ', read here; the value you write is also x 10^SF)');
+        return;
+      }
       s.push('      - name: ' + q(nm), '        unique_id: ' + q(uid), '        address: ' + r.address,
         '        input_type: ' + (r.table === 'input_register' ? 'input' : 'holding'),
         '        ' + slaveKey + ': ' + slave);
-      if (r.data_type === 'STRING') {
-        s.push('        data_type: string', '        count: ' + len);
-      } else if (HA_TYPE[r.data_type]) {
-        s.push('        data_type: ' + HA_TYPE[r.data_type]);
-        if (len > 1) {
-          var sw = HA_SWAP[r.word_order || model.default_word_order || 'ABCD'];
-          if (sw && sw !== 'none') s.push('        swap: ' + sw);
-        }
-      } else { skipped.push({ reg: r, why: 'data type ' + r.data_type + ' has no Home Assistant equivalent' }); return; }
-      var cmt = '';
-      if (r.scale_factor_ref) {
-        cmt = '        # Raw value: the real value is this x 10^(signed value of ' + (r.scale_factor_ref.address != null ? 'register ' + r.scale_factor_ref.address : 'its scale-factor register') + ').';
-        warnings.push(nm + ': scaled by a scale-factor register; left unscaled in the file.');
-      } else {
+      s = s.concat(typeLine);
+      if (sunspec && r.data_type !== 'STRING') { var nl2 = nanLine(r.data_type); if (nl2) s.push(nl2); }
+      if (r.data_type !== 'STRING') {
         var sc = r.scale === undefined || r.scale === null ? 1 : r.scale;
         if (sc !== 1) s.push('        scale: ' + plain(sc));
         if (r.offset) s.push('        offset: ' + plain(r.offset));
         var isFloat = r.data_type === 'FLOAT32' || r.data_type === 'FLOAT64';
         s.push('        precision: ' + Math.min(Math.max(decimals(sc), decimals(r.offset || 0), isFloat ? 2 : 0), 6));
       }
-      if (r.units) {
-        s.push('        unit_of_measurement: ' + q(r.units));
-        var dc = HA_CLASS[r.units];
-        if (dc && !r.scale_factor_ref) s.push('        device_class: ' + dc);
-        var energy = /^(kWh|Wh|MWh)$/.test(r.units);
-        if (!r.scale_factor_ref && (dc || r.data_type !== 'BITMAP16')) s.push('        state_class: ' + (energy ? 'total_increasing' : 'measurement'));
+      if (units) {
+        s.push('        unit_of_measurement: ' + q(units));
+        if (dc) s.push('        device_class: ' + dc);
+        if (dc || r.data_type !== 'BITMAP16') s.push('        state_class: ' + (energy ? 'total_increasing' : 'measurement'));
       }
       s.push('        scan_interval: ' + scan);
-      if (cmt) s.splice(5, 0, cmt);
       if (r.data_type === 'BITMAP16' && r.bits) warnings.push(nm + ': packed status bits are shown as one number; split bits with a template sensor.');
       sensors.push(s.join('\n'));
       if (isWritable(r)) writable.push(nm + ' (' + (r.table === 'input_register' ? 'input' : 'holding') + ' ' + r.address + ')');
     });
+    if (templates.length) warnings.push(templates.length + ' SunSpec value(s) use a scale-factor register: the file reads the raw value and the scale factor, and a template sensor shows value x 10^SF.');
     var L = [];
     L.push('# Home Assistant Modbus configuration for ' + modelTitle(model));
     L.push('# Generated by easymodbus.com. Paste under your configuration.yaml (or a packages file), then restart Home Assistant.');
     L.push('# Addresses are 0-based wire addresses, exactly what Home Assistant expects.');
+    if (!allowWrites) L.push('# Read-only: nothing in this file can write to the device.');
+    else L.push('# WRITES INCLUDED: the switches below change the device. Check every one before you restart Home Assistant.');
+    if (templates.length) {
+      L.push('# SunSpec scale factors: each "raw" sensor is the register as read, each "scale factor" sensor is its SunSpec SF');
+      L.push('# register, and the template sensors at the bottom show the real value (raw x 10^SF). "Not implemented" values');
+      L.push('# (0x8000, 0xFFFF, ...) show as unknown instead of a wrong number. If configuration.yaml already has a');
+      L.push('# template: section, move the template sensors into it (or save this whole file as a package).');
+    }
     L.push('modbus:');
-    L.push('  - name: ' + q(o.hubName || slug(model.model_slug)));
+    L.push('  - name: ' + q(hub));
     haConn(o, L);
-    if (sensors.length) { L.push('    sensors:'); L.push(sensors.join('\n')); }
+    var sfText = sfOrder.map(function (k) { return sfSensors[k].text; });
+    if (sensors.length || sfText.length) { L.push('    sensors:'); L.push(sensors.concat(sfText).join('\n')); }
     if (bins.length) { L.push('    binary_sensors:'); L.push(bins.join('\n')); }
     if (switches.length) { L.push('    switches:'); L.push(switches.join('\n')); }
+    if (templates.length) { L.push(''); L.push('template:'); L.push('  - sensor:'); L.push(templates.join('\n')); }
     if (writable.length) {
       L.push('');
-      L.push('# Writable numeric registers are not created here (Home Assistant has no plain number writer):');
+      L.push(allowWrites ? '# Writable registers, read above (write them with the modbus.write_register action; check the value first):'
+        : '# Writable control registers left out on purpose (read-only file). Power limits and battery commands can damage');
+      if (!allowWrites) L.push('# equipment or break grid rules. Tick "Include writable registers" in the generator only if you need them:');
       writable.forEach(function (w) { L.push('#   ' + w); });
-      L.push('# Use the modbus.write_register action for those.');
     }
-    if (!sensors.length && !bins.length && !switches.length) {
+    if (!sensors.length && !bins.length && !switches.length && !sfText.length) {
       L.push('    # No registers were selected.');
     }
     return { text: L.join('\n') + '\n', skipped: skipped, warnings: warnings };
@@ -944,6 +1027,7 @@
     SIZE: SIZE, regLen: regLen, isBitTable: isBitTable, isWritable: isWritable,
     wordsToBytes: wordsToBytes, bytesToWords: bytesToWords, decodeValue: decodeValue, encodeValue: encodeValue,
     decimals: decimals, plain: plain, engineering: engineering, uniqueNames: uniqueNames, starterRegisters: starterRegisters,
+    haSlug: haSlug, isSunSpecModel: isSunSpecModel, SUNSPEC_NAN: SUNSPEC_NAN,
     toHomeAssistant: toHomeAssistant, toTelegraf: toTelegraf, toPython: toPython, toVirtualDevice: toVirtualDevice,
     buildImage: buildImage, sampleRaw: sampleRaw, parseCSV: parseCSV, registersFromCSV: registersFromCSV,
     crc16: crc16, lrc: lrc, hex2: hex2, toHex: toHex, parseHex: parseHex, buildPDU: buildPDU, frame: frame,
