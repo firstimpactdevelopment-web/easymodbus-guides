@@ -153,6 +153,71 @@
     return pick;
   }
 
+  /* ---------- SunSpec model chain -> register map ----------
+     defs: SUNSPEC_MODELS (js/sunspec-models.js). blocks: [{id, start, repeats}] where start is the 0-based wire address
+     of the block's ID register (the register that reads 1, 103, 802 ...). Returns a library-style model object whose
+     registers carry scale_factor_ref, ready for toHomeAssistant. */
+  var SS_TYPE = { int16: 'INT16', uint16: 'UINT16', count: 'UINT16', acc16: 'UINT16', enum16: 'UINT16', bitfield16: 'BITMAP16',
+    sunssf: 'INT16', int32: 'INT32', uint32: 'UINT32', acc32: 'UINT32', enum32: 'UINT32', bitfield32: 'UINT32',
+    float32: 'FLOAT32', int64: 'INT64', uint64: 'UINT64', acc64: 'UINT64', float64: 'FLOAT64', string: 'STRING' };
+  function sunspecBlockLength(def, repeats) {
+    var n = 0;
+    def.points.forEach(function (p) { n += p[2]; });
+    if (def.repeat) def.repeat.points.forEach(function (p) { n += p[2] * (repeats || 0); });
+    return n;                                   /* includes the ID and L registers */
+  }
+  function sunspecChain(defs, blocks, o) {
+    o = o || {};
+    var regs = [], errors = [], seen = {};
+    blocks.forEach(function (b) {
+      var def = defs[String(b.id)];
+      if (!def) { errors.push('Unknown SunSpec model ' + b.id + '.'); return; }
+      var start = intIn(b.start, 0, 65535, -1);
+      if (start < 0) { errors.push('Model ' + b.id + ': start address must be 0-65535.'); return; }
+      var reps = def.repeat ? intIn(b.repeats, 0, 50, 1) : 0;
+      /* L as the device reports it (register start+1). Older devices report fewer registers than the current spec
+         (Common model: 65 instead of 66); points past start + 2 + L are not read. */
+      var specL = sunspecBlockLength(def, reps) - 2, L = intIn(b.length, 0, 65535, specL);
+      var limit = start + 2 + L;
+      if (limit > 65536) { errors.push('Model ' + b.id + ' runs past address 65535.'); return; }
+      var prefix = String(b.id) + (seen[b.id] ? '#' + (seen[b.id] + 1) : '') + ' ';
+      seen[b.id] = (seen[b.id] || 0) + 1;
+      var addr = start, sfAddr = {}, pending = [];
+      function add(p, suffix) {
+        var name = p[0], type = SS_TYPE[p[1]], size = p[2], a = addr;
+        addr += size;
+        if (a + size > limit) return;
+        if (p[1] === 'sunssf') sfAddr[p[3] === undefined ? name : name] = a;
+        if (!type || p[1] === 'pad') return;
+        var r = { table: 'holding_register', address: a, documented: String(a + 40001 - 40000), name: prefix + name + (suffix || ''),
+          description: (p[6] ? p[6] + (p[7] && p[7] !== p[6] ? ': ' + p[7] : '') : p[7] || '').slice(0, 140),
+          data_type: type, length: type === 'STRING' ? size : (SIZE[type] || 1), word_order: (type === 'STRING' || size === 1) ? null : 'ABCD',
+          scale: 1, scale_factor_ref: null, units: p[4] || '', access: p[5] === 'RW' ? 'RW' : 'R', values: p[8] || null, bits: null };
+        if (p[3] !== null && p[3] !== undefined) {
+          if (/^-?\d+$/.test(String(p[3]))) r.scale = Math.pow(10, Number(p[3]));
+          else pending.push([r, String(p[3])]);
+        }
+        regs.push(r);
+      }
+      def.points.forEach(function (p) { add(p); });
+      for (var k = 1; k <= reps; k++) def.repeat.points.forEach(function (p) { add(p, ' (' + def.repeat.name + ' ' + k + ')'); });
+      pending.forEach(function (x) {
+        if (sfAddr[x[1]] === undefined) { errors.push(x[0].name + ': scale factor ' + x[1] + ' not found in model ' + b.id + '.'); return; }
+        x[0].scale_factor_ref = { table: 'holding_register', address: sfAddr[x[1]] };
+      });
+    });
+    var ids = blocks.map(function (b) { return b.id; }).join('-');
+    return { model: { manufacturer: 'SunSpec', manufacturer_slug: 'sunspec', model: 'SunSpec device (models ' + blocks.map(function (b) { return b.id; }).join(', ') + ')',
+      model_slug: 'sunspec-' + ids, summary: 'SunSpec model chain', default_word_order: 'ABCD', registers: regs }, errors: errors };
+  }
+  /* Next block's start = this start + 2 + L. */
+  function sunspecNextStart(defs, block) {
+    var def = defs[String(block.id)];
+    if (!def) return null;
+    var specL = sunspecBlockLength(def, def.repeat ? intIn(block.repeats, 0, 50, 1) : 0) - 2;
+    return Number(block.start) + 2 + intIn(block.length, 0, 65535, specL);
+  }
+
   /* ---------- Home Assistant ---------- */
   var HA_CLASS = {
     'V': 'voltage', 'mV': 'voltage', 'A': 'current', 'mA': 'current', 'W': 'power', 'kW': 'power',
@@ -180,7 +245,8 @@
     }
   }
   /* SunSpec marks a register it does not implement with a fixed raw value. sunssf (scale factors) use 0x8000. */
-  var SUNSPEC_NAN = { INT16: -32768, UINT16: 65535, BITMAP16: 65535, INT32: -2147483648, UINT32: 4294967295 };
+  var SUNSPEC_NAN = { INT16: -32768, UINT16: 65535, BITMAP16: 65535, INT32: -2147483648, UINT32: 4294967295,
+    INT64: '-0x8000000000000000', UINT64: '0xFFFFFFFFFFFFFFFF' };   /* 64-bit as hex text: too big for a JS number */
   function isSunSpecModel(model) {
     if ((model.registers || []).some(function (r) { return !!r.scale_factor_ref; })) return true;
     return /sunspec/i.test([model.model, model.model_slug, model.summary].join(' '));
@@ -220,7 +286,10 @@
       usedNames[p.toLowerCase()] = 1;
       return p;
     }
-    function nanLine(type) { return SUNSPEC_NAN[type] !== undefined ? '        nan_value: ' + SUNSPEC_NAN[type] : null; }
+    function nanLine(type) {
+      var v = SUNSPEC_NAN[type];
+      return v === undefined ? null : '        nan_value: ' + (typeof v === 'string' ? q(v) : v);
+    }
     function sfSensor(ref) {
       var k = ref.table + ':' + ref.address;
       if (sfSensors[k]) return sfSensors[k];
@@ -265,7 +334,7 @@
         }
       } else { skipped.push({ reg: r, why: 'data type ' + r.data_type + ' has no Home Assistant equivalent' }); return; }
       var units = r.units ? (sunspec && SUNSPEC_UNIT[r.units] ? SUNSPEC_UNIT[r.units] : r.units) : '';
-      if (sunspec && /^%\s/.test(units)) units = '%';      /* SunSpec "% WMax", "% AhrRtg": a plain percentage */
+      if (sunspec && /^%/.test(units)) units = '%';        /* SunSpec "% WMax", "%WHRtg": a plain percentage */
       var dc = units ? HA_CLASS[units] : null;
       if (units === '%' && /\bsoc\b|state of charge|chastate|soc_/i.test(r.name + ' ' + (r.description || ''))) dc = 'battery';
       var energy = /^(kWh|Wh|MWh)$/.test(units);
@@ -1027,7 +1096,8 @@
     SIZE: SIZE, regLen: regLen, isBitTable: isBitTable, isWritable: isWritable,
     wordsToBytes: wordsToBytes, bytesToWords: bytesToWords, decodeValue: decodeValue, encodeValue: encodeValue,
     decimals: decimals, plain: plain, engineering: engineering, uniqueNames: uniqueNames, starterRegisters: starterRegisters,
-    haSlug: haSlug, isSunSpecModel: isSunSpecModel, SUNSPEC_NAN: SUNSPEC_NAN,
+    haSlug: haSlug, isSunSpecModel: isSunSpecModel, SUNSPEC_NAN: SUNSPEC_NAN, sunspecChain: sunspecChain,
+    sunspecNextStart: sunspecNextStart, sunspecBlockLength: sunspecBlockLength,
     toHomeAssistant: toHomeAssistant, toTelegraf: toTelegraf, toPython: toPython, toVirtualDevice: toVirtualDevice,
     buildImage: buildImage, sampleRaw: sampleRaw, parseCSV: parseCSV, registersFromCSV: registersFromCSV,
     crc16: crc16, lrc: lrc, hex2: hex2, toHex: toHex, parseHex: parseHex, buildPDU: buildPDU, frame: frame,

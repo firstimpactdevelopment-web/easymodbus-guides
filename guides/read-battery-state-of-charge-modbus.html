@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-8667608030467156">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8667608030467156" crossorigin="anonymous"></script>
+<!-- Google Analytics 4 (Consent Mode v2) — analytics cookies gated by the banner -->
+<script>
+(function(){
+  var ID="G-C75X0X538C", KEY="ga-consent", P="https://easymodbus.com/privacy.html";
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('consent','default',{analytics_storage:'denied',wait_for_update:500});
+  var v=null;try{v=localStorage.getItem(KEY);}catch(e){}
+  function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);gtag('config',ID,{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});}
+  function grant(){gtag('consent','update',{analytics_storage:'granted'});load();}
+  if(v==='granted'){grant();}
+  function banner(){
+    if(v==='granted'||v==='denied')return;
+    var d=document.createElement('div');d.className='cookie-consent';
+    d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+  }
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
+})();
+</script>
+<style>
+.cookie-consent{position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:660px;margin:0 auto;z-index:9999;background:#1d2227;color:#f3f5f6;border:1px solid #2f363d;border-radius:12px;padding:1rem 1.15rem;box-shadow:0 14px 44px rgba(0,0,0,.55);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.92rem;line-height:1.5}
+.cookie-consent p{margin:0 0 .8rem}
+.cookie-consent a{color:#ff9a1f}
+.cookie-consent .cc-row{display:flex;gap:.6rem;justify-content:flex-end}
+.cookie-consent button{font:inherit;font-weight:700;padding:.5rem 1.15rem;border-radius:8px;border:1px solid #3a424c;background:transparent;color:#f3f5f6;cursor:pointer}
+.cookie-consent #cc-yes{background:#ff9a1f;border-color:#ff9a1f;color:#0d0f11}
+</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<title>How to read home battery state of charge over Modbus | Easy Modbus</title>
+<meta name="description" content="Where battery state of charge lives in SunSpec (models 124 and 802) and in maker-specific maps, how scale factors change the number, and how to show it in Home Assistant as a battery sensor.">
+<link rel="canonical" href="https://easymodbus.com/guides/read-battery-state-of-charge-modbus">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#14171a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Easy Modbus">
+<meta property="og:title" content="How to read home battery state of charge over Modbus | Easy Modbus">
+<meta property="og:description" content="Where battery state of charge lives in SunSpec (models 124 and 802) and in maker-specific maps, how scale factors change the number, and how to show it in Home Assistant as a battery sensor.">
+<meta property="og:url" content="https://easymodbus.com/guides/read-battery-state-of-charge-modbus">
+<meta property="og:image" content="https://easymodbus.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to read home battery state of charge over Modbus | Easy Modbus">
+<meta name="twitter:description" content="Where battery state of charge lives in SunSpec (models 124 and 802) and in maker-specific maps, how scale factors change the number, and how to show it in Home Assistant as a battery sensor.">
+<meta name="twitter:image" content="https://easymodbus.com/img/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --fg:#f3f5f6; --bg:#14171a; --muted:#9aa4ad;
+          --accent:#2dd4bf; --box:#1d2227; --line:#2f363d; --code:#101418; --ink:#0d0f11; }
+  * { box-sizing: border-box; }
+  img { max-width:100%; height:auto; }
+  body{overflow-wrap:break-word; max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 5rem;
+         font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         font-size:17px; line-height:1.7; color:var(--fg); background:var(--bg);
+         -webkit-font-smoothing:antialiased; }
+  header.site { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+                padding-bottom:1.25rem; border-bottom:1px solid var(--line); margin-bottom:2.25rem; }
+  header.site a { color:var(--fg); text-decoration:none; }
+  header.site a span, header.site a b { font-family:"Archivo",sans-serif; font-weight:900;
+                       text-transform:uppercase; letter-spacing:.02em; font-size:1.05rem; }
+  header.site .muted { margin-left:auto; font-family:"IBM Plex Mono",ui-monospace,monospace;
+                       font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; }
+  h1, h2, h3 { font-family:"Archivo",sans-serif; letter-spacing:-.01em; line-height:1.12; }
+  h1 { font-weight:900; text-transform:uppercase; font-size:clamp(1.7rem,4.5vw,2.5rem);
+       margin:0 0 .6rem; }
+  .updated { color:var(--muted); font-size:.8rem; margin:0 0 1.5rem;
+             font-family:"IBM Plex Mono",ui-monospace,monospace; letter-spacing:.06em; }
+  h2 { font-weight:800; font-size:1.35rem; margin:2.6rem 0 .6rem; }
+  h3 { font-weight:800; font-size:1.06rem; margin:1.8rem 0 .4rem; }
+  a { color:var(--accent); }
+  strong { color:#fff; }
+  .answer { background:var(--box); border:1px solid var(--line); border-left:3px solid var(--accent);
+            border-radius:12px; padding:1.1rem 1.3rem; margin:1.5rem 0 2rem; }
+  .answer > strong { display:block; margin-bottom:.5rem; text-transform:uppercase;
+                   font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:600;
+                   font-size:.72rem; letter-spacing:.18em; color:var(--accent); }
+  .answer p { margin:.6rem 0; }
+  .answer p:last-child { margin-bottom:0; }
+  .answer p strong { color:#fff; font-weight:700; }
+  code { background:var(--code); padding:.1rem .4rem; border-radius:4px; font-size:.9em;
+         font-family:"IBM Plex Mono",ui-monospace,monospace; }
+  pre { background:var(--code); padding:1rem; border-radius:10px; overflow-x:auto;
+        border:1px solid var(--line); }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:1.25rem 0; display:block; overflow-x:auto; }
+  th, td { text-align:left; padding:.55rem .75rem; border-bottom:1px solid var(--line);
+           vertical-align:top; }
+  th { font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.72rem;
+       text-transform:uppercase; letter-spacing:.1em; color:var(--accent); font-weight:600; }
+  ul, ol { padding-left:1.3rem; }
+  li { margin:.45rem 0; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .callout { border-left:3px solid var(--accent); background:var(--box);
+             border-radius:0 10px 10px 0; padding:.75rem 1rem; margin:1.5rem 0; }
+  nav.more { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line); }
+  nav.more h2 { margin-top:0; }
+  nav.more ul { list-style:none; padding:0; }
+  nav.more li { margin:0; border-bottom:1px solid var(--line); padding:.85rem 0; }
+  nav.more li:last-child { border-bottom:none; }
+  nav.more a { font-family:"Archivo",sans-serif; font-weight:600; }
+  footer { margin-top:3.5rem; padding-top:1.5rem; border-top:1px solid var(--line);
+           color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--accent); }
+  figure.shot { margin:1.75rem 0; text-align:center; }
+  figure.shot img { max-width:300px; width:100%; height:auto; border:1px solid var(--line);
+                    border-radius:16px; background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  figure.shot figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  figure.wide { margin:1.5rem 0; text-align:center; }
+  figure.wide img { max-width:100%; width:auto; height:auto; border:1px solid var(--line); border-radius:12px;
+                    background:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  figure.wide figcaption { color:var(--muted); font-size:.85rem; margin-top:.55rem; }
+  .dot { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; border-radius:50%;
+         color:#101418; font-weight:800; font-size:.85em; margin-right:.35em; vertical-align:middle; }
+  ol.circles { list-style:none; padding-left:0; }
+  ol.circles li { margin:.7rem 0; }
+  .shots { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center;
+           align-items:flex-start; margin:1.75rem 0; }
+  .shots figure.shot { margin:0; flex:0 1 300px; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "datePublished": "2026-11-10",
+      "dateModified": "2026-11-10",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "How do I read my battery's state of charge over Modbus?",
+        "acceptedAnswer": { "@type": "Answer", "text": "State of charge (SoC) is almost always a single 16-bit register holding a percentage. On SunSpec devices it is ChaState in the storage model 124 or SoC in the battery model 802, and you must multiply it by ten to the power of its scale-factor register (ChaState_SF or SoC_SF). On maker-specific maps the document gives a fixed scale such as 1 or 0.1. Find the register on your model's map page, then let the generator write the Home Assistant sensor." }
+      }]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://easymodbus.com/" },
+        { "@type": "ListItem", "position": 2, "name": "How do I read my battery's state of charge over Modbus?", "item": "https://easymodbus.com/guides/read-battery-state-of-charge-modbus" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site">
+  <a href="../" style="display:inline-flex;align-items:center;gap:.5rem;text-decoration:none"><img src="../icon.svg" alt="" width="26" height="26" style="border-radius:6px"><span>Easy Modbus</span></a>
+  <a class="muted" href="/modbus-register-maps/">Register maps &rarr;</a>
+</header>
+
+<article>
+  <h1>How do I read my battery's state of charge over Modbus?</h1>
+  <p class="updated">Updated 10 November 2026</p>
+
+  <div class="answer">
+    <strong>Short answer</strong>
+    <p>State of charge (SoC) is almost always a single 16-bit register holding a percentage. On SunSpec devices it is
+    <code>ChaState</code> in the storage model 124 or <code>SoC</code> in the battery model 802, and you must multiply it by ten to the power of
+    its scale-factor register (<code>ChaState_SF</code> or <code>SoC_SF</code>). On maker-specific maps the document gives a fixed scale such as
+    1 or 0.1. Find the register on your model's map page, then let the generator write the Home Assistant sensor.</p>
+  </div>
+
+
+  <h2>SunSpec devices</h2>
+  <ol>
+    <li>Find where model 124 or 802 starts on your device (the map page lists it, or read the model chain from the base address).</li>
+    <li>Read <code>ChaState</code> (124) or <code>SoC</code> (802) and its scale factor. A raw 5000 with a scale factor of -2 is 50.00 %.</li>
+    <li>A raw value of 0xFFFF (65535) means "not implemented": the device does not report it. Do not show it as 655 %.</li>
+  </ol>
+  <p>The <a href="../sunspec-home-assistant-generator">SunSpec generator</a> does all three for you and marks the sensor
+  as a battery sensor, so Home Assistant shows the battery icon and keeps statistics.</p>
+
+  <h2>Maker-specific maps</h2>
+  <p>Hybrid inverters that do not use SunSpec list SoC in their own map, usually with a fixed scale. Open your model in the
+  <a href="../solar/">solar map list</a> and search the register table for "SOC" or "state of charge". The Home Assistant
+  button on the map page writes the sensor with the right scale and unit.</p>
+
+  <h2>Reading is safe; writing the reserve is not</h2>
+  <p>Next to SoC you will often find writable registers: minimum reserve, charge limits, forced charge. Our files leave those out
+  unless you tick "Include writable registers". Changing them can stop the battery covering a power cut or break your tariff or grid rules.</p>
+
+</article>
+  <nav class="more">
+    <h2>Related</h2>
+    <ul>
+      <li><a href="../solar/">Solar inverter and battery hub</a></li>
+      <li><a href="../sunspec-home-assistant-generator">SunSpec to Home Assistant generator</a></li>
+      <li><a href="../guides/modbus-solar-home-assistant-energy-dashboard">Modbus solar data in the Energy dashboard</a></li>
+    </ul>
+  </nav>
+
+<footer>
+  <p>Need a device&rsquo;s registers? Browse the free
+  <a href="/modbus-register-maps/">Modbus register-map library</a> &mdash; verified addresses, data types,
+  word order and scaling by manufacturer and model.</p>
+  <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
+  short guides and browser calculators. Corrections and questions:
+  <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
+  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
+</footer>
+
+</body>
+</html>

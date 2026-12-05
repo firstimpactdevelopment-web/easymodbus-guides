@@ -103,6 +103,9 @@ Holding register,0,Supply temperature,INT16,1,,0.1,0,&deg;C,Read"></textarea>
     <div class="row">
       <div><label for="cg-slavekey">Home Assistant unit-id key</label><select id="cg-slavekey"><option value="slave">slave (works on every version)</option><option value="device_address">device_address (newer versions)</option></select></div>
     </div>
+    <div class="row">
+      <div style="flex:1 1 100%"><label for="cg-writes" style="display:flex;gap:.5em;align-items:flex-start;font-weight:normal"><input id="cg-writes" type="checkbox" style="width:auto;margin-top:.25em"> <span>Include writable registers (setpoints, power limits, battery commands). Off by default: the file is read-only and these are only listed in a comment. Turn on only if you know what each one does; writable coils become switches that change the device.</span></label></div>
+    </div>
 
     <h2>4. Your file</h2>
     <div class="tabs" role="tablist">
@@ -213,8 +216,79 @@ FIND_TOOL = EXTRA_CSS + """
 """ + SCRIPTS % "mi-calc-ui"
 
 
+SUNSPEC_TOOL = EXTRA_CSS + """
+<div class="tool" id="ss">
+  <h2 style="margin-top:0">1. Which SunSpec models does your device have?</h2>
+  <p class="hint">Start from a preset, then match the list to your device. Most inverters: Common (1) then one inverter model.</p>
+  <div class="btns">
+    <button type="button" class="alt" data-preset="inverter">Three-phase inverter (1, 103)</button>
+    <button type="button" class="alt" data-preset="inverter1">Single-phase inverter (1, 101)</button>
+    <button type="button" class="alt" data-preset="hybrid">Hybrid with battery (1, 103, 160, 124, 802)</button>
+    <button type="button" class="alt" data-preset="meter">Three-phase meter (1, 203)</button>
+    <button type="button" class="alt" data-preset="fl">Float inverter (1, 113)</button>
+  </div>
+  <div class="row" style="margin-top:1rem">
+    <div><label for="ss-base">Base address ("SunS" marker)</label><input id="ss-base" type="number" min="0" max="65535" value="40000"></div>
+    <div style="flex:2 1 260px"><label for="ss-auto" style="display:flex;gap:.5em;align-items:center;font-weight:normal;margin-top:1.6rem"><input id="ss-auto" type="checkbox" checked style="width:auto"> Work out each start address from the one before</label></div>
+  </div>
+  <p class="hint">Addresses are 0-based wire addresses, the numbers Home Assistant wants. A device that documents "40001" for the marker means base 40000.
+    L is the block length your device reports in the register after the model ID. Older devices report 65 for the Common model instead of 66, which moves every later block by one.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Model</th><th>Start (ID register)</th><th>L</th><th>Repeats</th><th></th></tr></thead>
+    <tbody id="ss-rows"></tbody>
+  </table></div>
+  <div class="btns"><button type="button" class="alt" id="ss-add">Add a model</button></div>
+  <p class="err" id="ss-err" role="alert"></p>
+
+  <h2>2. Connection</h2>
+  <div class="row">
+    <div style="flex:2 1 240px"><label for="ss-host">Device IP address</label><input id="ss-host" value="192.168.1.50"></div>
+    <div><label for="ss-port">TCP port</label><input id="ss-port" type="number" value="502"></div>
+    <div><label for="ss-unit">Unit id</label><input id="ss-unit" type="number" min="0" max="255" value="1"></div>
+    <div><label for="ss-scan">Poll every (s)</label><input id="ss-scan" type="number" min="1" value="30"></div>
+  </div>
+  <div class="row">
+    <div><label for="ss-slavekey">Home Assistant unit-id key</label><select id="ss-slavekey"><option value="slave">slave (works on every version)</option><option value="device_address">device_address (newer versions)</option></select></div>
+  </div>
+  <div class="row">
+    <div style="flex:1 1 100%"><label for="ss-all" style="display:flex;gap:.5em;align-items:flex-start;font-weight:normal"><input id="ss-all" type="checkbox" style="width:auto;margin-top:.25em"> <span>Every point in the chosen models (off = the key values most people want)</span></label></div>
+    <div style="flex:1 1 100%"><label for="ss-writes" style="display:flex;gap:.5em;align-items:flex-start;font-weight:normal"><input id="ss-writes" type="checkbox" style="width:auto;margin-top:.25em"> <span>Include writable control registers (power limits, battery charge commands). Off by default: the file is read-only and these are only listed in a comment.</span></label></div>
+  </div>
+
+  <h2>3. Your file</h2>
+  <label for="ss-out" style="margin-top:0">Home Assistant YAML</label>
+  <textarea id="ss-out" class="out" readonly spellcheck="false"></textarea>
+  <div class="btns"><button type="button" id="ss-copy">Copy</button><button type="button" class="alt" id="ss-dl">Download .yaml</button></div>
+  <ul class="notes" id="ss-notes"></ul>
+  <p class="hint">Model definitions: SunSpec Alliance, <a href="https://github.com/sunspec/models">github.com/sunspec/models</a>, Apache License 2.0 (<a href="js/sunspec-models-LICENSE.txt">licence text</a>). Reduced to the fields this page needs.</p>
+</div>
+<script src="js/modbus-integrations.js"></script>
+<script src="js/sunspec-models.js"></script>
+<script src="js/mi-sunspec-ui.js"></script>
+"""
+
+
 def register(TOOLS):
     TOOLS.extend([
+        dict(
+            slug="sunspec-home-assistant-generator",
+            title="SunSpec to Home Assistant generator (scale factors applied) | Easy Modbus",
+            question="SunSpec to Home Assistant YAML generator",
+            description="Pick the SunSpec models your inverter, meter or battery has (1, 101-103, 111-113, 120-124, 160, 201-204, 802), set the base address and unit ID, and get Home Assistant YAML that applies every scale factor and hides not-implemented values. Free, in your browser.",
+            intro_html="""<p>SunSpec inverters (SMA, Fronius, SolarEdge, Kostal and many more) send most values as a whole number plus a separate
+    scale-factor register: the real value is the number times ten to the power of the scale factor. Home Assistant's Modbus integration cannot do
+    that on its own. This page writes a file that reads both registers and adds a template sensor that does the sum. <span class="badge-beta">Beta</span></p>
+    <p>Values the device marks as "not implemented" (0x8000, 0xFFFF and friends) show as unknown instead of a wild number. Power, energy and
+    battery sensors get the right device and state classes for the Energy dashboard. The file is read-only unless you ask for writes.
+    Nothing is uploaded. Try the file on a spare Home Assistant first.</p>"""
+            ,
+            tool_html=SUNSPEC_TOOL,
+            related=[
+                ("solar/index", "Solar inverter and home battery Modbus hub"),
+                ("modbus-config-generator", "Home Assistant generator for any library device"),
+                ("modbus-address-converter", "Modbus address converter (40001 &harr; 0)"),
+            ],
+        ),
         dict(
             slug="modbus-config-generator",
             title="Modbus register map to Home Assistant YAML generator | Easy Modbus",

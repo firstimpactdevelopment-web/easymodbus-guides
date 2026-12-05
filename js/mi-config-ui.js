@@ -118,7 +118,7 @@
     var tr = $('cg-transport').value;
     return { transport: tr, host: $('cg-host').value.trim() || '192.168.1.50', port: n('cg-port', 502), unitId: n('cg-unit', 1),
       serialPort: $('cg-serial').value.trim() || 'COM3', baud: n('cg-baud', 9600), parity: $('cg-parity').value, stopBits: $('cg-parity').value === 'N' ? 2 : 1,
-      scanInterval: n('cg-scan', 30), slaveKey: $('cg-slavekey').value };
+      scanInterval: n('cg-scan', 30), slaveKey: $('cg-slavekey').value, includeWrites: !!($('cg-writes') && $('cg-writes').checked) };
   }
   function toggleTransport() {
     var s = $('cg-transport').value === 'serial';
@@ -142,7 +142,7 @@
     var list = (res.warnings || []).slice(0, 8).concat((res.skipped || []).map(function (s) { return s.reg.name + ': skipped, ' + s.why; }));
     if (state.tab === 'sim') list.unshift('Run it with: python virtual_device.py  (listens on port 5020; use --port 502 for the standard port). Standard library only.');
     if (state.tab === 'py') list.unshift('Needs: pip install pymodbus   Then: python read_device.py');
-    if (state.tab === 'ha') list.unshift('Add this to configuration.yaml and restart Home Assistant. Read-only sensors; writes are left out.');
+    if (state.tab === 'ha') list.unshift(o.includeWrites ? 'Add this to configuration.yaml and restart Home Assistant. Writable registers are INCLUDED: check every switch before you restart.' : 'Add this to configuration.yaml and restart Home Assistant. Read-only: writable registers are left out (listed in a comment at the end).');
     list.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; notes.appendChild(li); });
     document.querySelectorAll('.cg-tab').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === state.tab ? 'true' : 'false'); });
   }
@@ -179,7 +179,7 @@
     $('cg-starter').addEventListener('click', function () { var s = {}; MI.starterRegisters(state.model).forEach(function (r) { s[key(r)] = 1; }); setSel(function (r) { return s[key(r)]; }); });
     $('cg-ro').addEventListener('click', function () { setSel(function (r) { return r.access !== 'W'; }); });
     ['cg-transport'].forEach(function (id) { $(id).addEventListener('change', function () { toggleTransport(); render(); }); });
-    ['cg-host', 'cg-port', 'cg-unit', 'cg-serial', 'cg-baud', 'cg-parity', 'cg-scan', 'cg-slavekey'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+    ['cg-host', 'cg-port', 'cg-unit', 'cg-serial', 'cg-baud', 'cg-parity', 'cg-scan', 'cg-slavekey', 'cg-writes'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
     document.querySelectorAll('.cg-tab').forEach(function (b) { b.addEventListener('click', function () { state.tab = b.getAttribute('data-tab'); render(); }); });
     $('cg-copy').addEventListener('click', copy);
     $('cg-download').addEventListener('click', download);

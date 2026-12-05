@@ -171,7 +171,7 @@ CSS = """
 
 def page(slug, title, question, answer_html, body_html, related, description):
     """One guide page: semantic HTML plus FAQPage JSON-LD."""
-    prefix = "../" if slug.startswith("guides/") else ""
+    prefix = "../" * slug.count("/")
     rel = ""
     if related:
         items = "\n".join(
@@ -217,7 +217,7 @@ def page(slug, title, question, answer_html, body_html, related, description):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="%(prefix)sicon.svg">
 <title>%(title)s</title>
 <meta name="description" content="%(description)s">
 <link rel="canonical" href="%(base)s/%(slug)s.html">
@@ -244,7 +244,7 @@ def page(slug, title, question, answer_html, body_html, related, description):
 <body>
 
 <header class="site">
-  <a href="%(prefix)sindex.html" style="display:inline-flex;align-items:center;gap:.5rem;text-decoration:none"><img src="icon.svg" alt="" width="26" height="26" style="border-radius:6px"><span>Easy Modbus</span></a>
+  <a href="%(prefix)sindex.html" style="display:inline-flex;align-items:center;gap:.5rem;text-decoration:none"><img src="%(prefix)sicon.svg" alt="" width="26" height="26" style="border-radius:6px"><span>Easy Modbus</span></a>
   <a class="muted" href="/modbus-register-maps/index.html">Register maps &rarr;</a>
 </header>
 
@@ -2472,7 +2472,9 @@ window.addEventListener('DOMContentLoaded',convAddr);
 import integration_tools
 integration_tools.register(TOOLS)
 import integration_guides
+import solar_section
 integration_guides.register(GUIDES)
+solar_section.register(GUIDES)
 
 INDEX = """<!doctype html>
 <html lang="en">
@@ -2628,6 +2630,7 @@ footer a{color:var(--mut); text-decoration:underline}
         <h1><label for="mfr-pick">Find a register map</label></h1>
         <select id="mfr-pick"><option value="">Choose a manufacturer&hellip;</option>{{MFR_OPTIONS}}</select>
         <a class="go" href="modbus-register-maps/index.html">Browse the whole library &rarr;</a>
+        <a class="go" href="solar/index.html">Solar inverters &amp; home batteries for Home Assistant &rarr;</a>
       </form>
     </div>
   </div>
