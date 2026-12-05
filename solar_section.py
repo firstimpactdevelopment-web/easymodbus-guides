@@ -77,6 +77,9 @@ def register(GUIDES):
   <ul>
     <li><a href="../sunspec-home-assistant-generator.html">SunSpec to Home Assistant generator</a>: pick the SunSpec models your
     inverter, meter or battery has and get YAML that applies the scale factors. <span class="badge-beta">Beta</span></li>
+    <li><a href="../sunspec-register-dump-reader.html">SunSpec register dump reader</a>: paste registers read from your device,
+    see which SunSpec models it has and every value decoded. <span class="badge-beta">Beta</span></li>
+    <li><a href="../sunspec/index.html">Every SunSpec model, point by point</a>: all %(nss)d official models with offsets, scale factors and downloads.</li>
     <li><a href="../modbus-config-generator.html">Home Assistant file for any device in the library</a>. <span class="badge-beta">Beta</span></li>
   </ul>
 
@@ -99,7 +102,7 @@ def register(GUIDES):
   the word order; several big brands only share theirs privately or under terms that forbid reposting. The <a href="../modbus-register-maps/index.html">full library</a>
   has meters, drives and building equipment too.</p>
 %(maps)s
-""" % {"n": n, "maps": maps_html},
+""" % {"n": n, "maps": maps_html, "nss": len(glob.glob(os.path.join(HERE, "tools_data", "sunspec_json", "model_*.json")))},
         related=[
             ("sunspec-home-assistant-generator", "SunSpec to Home Assistant generator"),
             ("modbus-register-maps/index", "The whole register-map library"),

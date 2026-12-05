@@ -37,6 +37,9 @@ EXTRA_CSS = """<style>
   .tool .hint{color:var(--muted);font-size:.8rem;margin:.25rem 0 0}
   .tool .seg{display:flex;gap:.5rem;margin:.2rem 0 .8rem}
   .tool .seg button{margin-top:0}
+  .tool .sd-t td{vertical-align:top}
+  .tool .ss-cnt{display:inline-flex;gap:.3em;align-items:center;font-weight:normal;margin:0 .4em 0 0}.tool .ss-cnt input{width:4.5em}
+  .tool a.button{display:inline-block;padding:.55rem 1rem;border-radius:8px;background:var(--accent);color:var(--ink);font-weight:600;text-decoration:none}
   .badge-beta{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
     color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:.1rem .4rem;vertical-align:middle;margin-left:.4rem}
 </style>
@@ -226,15 +229,18 @@ SUNSPEC_TOOL = EXTRA_CSS + """
     <button type="button" class="alt" data-preset="hybrid">Hybrid with battery (1, 103, 160, 124, 802)</button>
     <button type="button" class="alt" data-preset="meter">Three-phase meter (1, 203)</button>
     <button type="button" class="alt" data-preset="fl">Float inverter (1, 113)</button>
+    <button type="button" class="alt" data-preset="der">Newer DER models (1, 701, 702, 713, 714)</button>
   </div>
+  <p class="hint">Not sure which models your device has? Paste a register read into the <a href="sunspec-register-dump-reader">SunSpec register dump reader</a>: it lists the chain and sends it here with every start address filled in. Every model has its own reference page: <a href="sunspec/">all SunSpec models</a>.</p>
   <div class="row" style="margin-top:1rem">
     <div><label for="ss-base">Base address ("SunS" marker)</label><input id="ss-base" type="number" min="0" max="65535" value="40000"></div>
     <div style="flex:2 1 260px"><label for="ss-auto" style="display:flex;gap:.5em;align-items:center;font-weight:normal;margin-top:1.6rem"><input id="ss-auto" type="checkbox" checked style="width:auto"> Work out each start address from the one before</label></div>
   </div>
   <p class="hint">Addresses are 0-based wire addresses, the numbers Home Assistant wants. A device that documents "40001" for the marker means base 40000.
-    L is the block length your device reports in the register after the model ID. Older devices report 65 for the Common model instead of 66, which moves every later block by one.</p>
+    L is the block length your device reports in the register after the model ID. Older devices report 65 for the Common model instead of 66, which moves every later block by one.
+    Some models repeat a block: MPPT inputs (160), DC ports (714, count NPrt), battery strings (803, NStr), curves and their points (705, NCrv and NPt). Set the counts your device reports.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Model</th><th>Start (ID register)</th><th>L</th><th>Repeats</th><th></th></tr></thead>
+    <thead><tr><th>Model</th><th>Start (ID register)</th><th>L</th><th>Repeats / counts</th><th></th></tr></thead>
     <tbody id="ss-rows"></tbody>
   </table></div>
   <div class="btns"><button type="button" class="alt" id="ss-add">Add a model</button></div>
@@ -267,6 +273,34 @@ SUNSPEC_TOOL = EXTRA_CSS + """
 <script src="js/mi-sunspec-ui.js"></script>
 """
 
+SUNSPEC_DUMP_TOOL = EXTRA_CSS + """
+<div class="tool" id="sd">
+  <h2 style="margin-top:0">1. Paste the registers</h2>
+  <p class="hint">Read holding registers from the device with any Modbus tool, starting at the "SunS" marker (usually 40001 in the manual,
+    wire address 40000), and paste the result. A few hundred registers cover most inverters; read more for batteries and meters.
+    These formats work: modpoll or mbpoll output (<code>[40001]: 21365</code>), <code>address,value</code> lines, or a plain list of values
+    (set the first address below). Nothing is uploaded: the page runs in your browser.</p>
+  <label for="sd-in">Registers</label>
+  <textarea id="sd-in" class="out" spellcheck="false" style="min-height:12rem" placeholder="[40001]: 21365&#10;[40002]: 28243&#10;[40003]: 1&#10;..."></textarea>
+  <div class="btns"><button type="button" class="alt" id="sd-example">Load an example</button><button type="button" class="alt" id="sd-clear">Clear</button></div>
+  <div class="row">
+    <div><label for="sd-addr">Addresses in my paste</label><select id="sd-addr"><option value="auto">Work it out</option><option value="wire">0-based wire addresses</option><option value="one">1-based (modpoll, mbpoll)</option></select></div>
+    <div><label for="sd-first">First address of a plain list</label><input id="sd-first" type="number" min="0" max="65535" value="40000"></div>
+    <div><label for="sd-base">"SunS" marker address (blank = search)</label><input id="sd-base" type="number" min="0" max="65535" placeholder="search"></div>
+  </div>
+  <div class="row"><div style="flex:1 1 100%"><label for="sd-hex" style="display:flex;gap:.5em;align-items:center;font-weight:normal"><input id="sd-hex" type="checkbox" style="width:auto"> Values are 4-digit hex words (5375 6E53 ...)</label></div></div>
+  <h2>2. What the device says</h2>
+  <ul class="notes" id="sd-msg" aria-live="polite"></ul>
+  <div class="btns"><a class="button" id="sd-gen" href="sunspec-home-assistant-generator" hidden>Make Home Assistant YAML for this chain</a><button type="button" class="alt" id="sd-csv" hidden>Download decoded values (.csv)</button></div>
+  <div id="sd-out"></div>
+  <p class="hint">Model definitions: SunSpec Alliance, <a href="https://github.com/sunspec/models">github.com/sunspec/models</a>, Apache License 2.0 (<a href="js/sunspec-models-LICENSE.txt">licence text</a>).
+    Decoding was cross-checked against the SunSpec Alliance's own Python library (pysunspec2).</p>
+</div>
+<script src="js/modbus-integrations.js"></script>
+<script src="js/sunspec-models.js"></script>
+<script src="js/mi-sunspec-dump-ui.js"></script>
+"""
+
 
 def register(TOOLS):
     TOOLS.extend([
@@ -274,19 +308,38 @@ def register(TOOLS):
             slug="sunspec-home-assistant-generator",
             title="SunSpec to Home Assistant generator (scale factors applied) | Easy Modbus",
             question="SunSpec to Home Assistant YAML generator",
-            description="Pick the SunSpec models your inverter, meter or battery has (1, 101-103, 111-113, 120-124, 160, 201-204, 802), set the base address and unit ID, and get Home Assistant YAML that applies every scale factor and hides not-implemented values. Free, in your browser.",
+            description="Pick the SunSpec models your inverter, meter or battery has (any official model: 1, 101-103, 160, 201-214, 701-715, 802-805 and more), set the base address and unit ID, and get Home Assistant YAML that applies every scale factor and hides not-implemented values. Free, in your browser.",
             intro_html="""<p>SunSpec inverters (SMA, Fronius, SolarEdge, Kostal and many more) send most values as a whole number plus a separate
     scale-factor register: the real value is the number times ten to the power of the scale factor. Home Assistant's Modbus integration cannot do
     that on its own. This page writes a file that reads both registers and adds a template sensor that does the sum. <span class="badge-beta">Beta</span></p>
-    <p>Values the device marks as "not implemented" (0x8000, 0xFFFF and friends) show as unknown instead of a wild number. Power, energy and
+    <p>Values the device marks as "not implemented" (0x8000, 0xFFFF and friends, and 0 for energy totals) show as unknown instead of a wild number. Power, energy and
     battery sensors get the right device and state classes for the Energy dashboard. The file is read-only unless you ask for writes.
     Nothing is uploaded. Try the file on a spare Home Assistant first.</p>"""
             ,
             tool_html=SUNSPEC_TOOL,
             related=[
                 ("solar/index", "Solar inverter and home battery Modbus hub"),
+                ("sunspec-register-dump-reader", "SunSpec register dump reader"),
+                ("sunspec/index", "Every SunSpec model, point by point"),
                 ("modbus-config-generator", "Home Assistant generator for any library device"),
                 ("modbus-address-converter", "Modbus address converter (40001 &harr; 0)"),
+            ],
+        ),
+        dict(
+            slug="sunspec-register-dump-reader",
+            title="SunSpec register dump reader: find the models and decode the values | Easy Modbus",
+            question="SunSpec register dump reader",
+            description="Paste holding registers read from a SunSpec inverter, meter or battery. The page finds the SunS marker, lists every model in the chain and decodes each value with its scale factor. Free, in your browser.",
+            intro_html="""<p>Not sure which SunSpec models your inverter, meter or battery has, or where they start? Read a block of registers
+    with any Modbus tool and paste it here. The page finds the "SunS" marker, walks the model chain (ID, length, ID, length ...) to the end
+    marker, and decodes every point: scale factors applied, enums and bit fields named, not-implemented values marked. <span class="badge-beta">Beta</span></p>
+    <p>Then one click sends the chain, with every start address, length and count, to the <a href="sunspec-home-assistant-generator">SunSpec to Home Assistant generator</a>.</p>"""
+            ,
+            tool_html=SUNSPEC_DUMP_TOOL,
+            related=[
+                ("sunspec-home-assistant-generator", "SunSpec to Home Assistant generator"),
+                ("sunspec/index", "Every SunSpec model, point by point"),
+                ("solar/index", "Solar inverter and home battery Modbus hub"),
             ],
         ),
         dict(

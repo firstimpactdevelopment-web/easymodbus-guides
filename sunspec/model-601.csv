@@ -1,0 +1,23 @@
+group,offset,offset_in_group,name,label,type,size,units,scale_factor,access,mandatory,static,not_implemented,description,values
+,0,0,ID,Model ID,uint16,1,,,R,M,S,0xFFFF,Model identifier,
+,1,1,L,Model Length,uint16,1,,,R,M,S,0xFFFF,Model length,
+,2,2,Nam,Controller,string,8,,,R,O,D,all zeros (empty),Descriptive name for this control unit,
+,10,10,Typ,Type,enum16,1,,,R,M,D,0xFFFF,Type of tracker,0=Unknown; 1=Fixed; 2=Horizontal; 3=Tilted; 4=Azimuth; 5=Dual; 99=Other
+,11,11,DtLoc,Date,string,5,YYYYMMDD,,R,O,D,all zeros (empty),Local date in YYYYMMDD format,
+,16,16,TmLoc,Time,string,3,hhmmss,,R,O,D,all zeros (empty),24 hour local time stamp to second,
+,19,19,Day,Day,uint16,1,,,R,O,D,0xFFFF,Number of the day in the year (1-366),
+,20,20,GlblElCtl,Manual Elevation,int32,2,Degrees,Dgr_SF,RW,O,D,0x80000000,Global manual override target position of elevation in degrees from horizontal. Unimplemented for single axis azimuth tracker type,
+,22,22,GlblAzCtl,Manual Azimuth,int32,2,Degrees,Dgr_SF,RW,O,D,0x80000000,Global manual override target position of azimuth in degrees from true north towards east. Unimplemented for single axis azimuth tracker type,
+,24,24,GlblCtl,Global Mode,enum16,1,,,RW,O,D,0xFFFF,"Global Control register operates on all trackers. Normal operation is automatic. Operator can override the position by setting the ElCtl, AzCtl and enabling Manual operation. Entering calibration mode will revert to automatic operation after calibration is complete.",0=Automatic; 1=Manual; 2=Calibrate
+,25,25,GlblAlm,Global Alarm,bitfield16,1,,,R,O,D,0xFFFF,Global tracker alarm conditions,0=SetPoint; 1=ObsEl; 2=ObsAz
+,26,26,Dgr_SF,SF,sunssf,1,,,R,M,D,0x8000 (-32768),Scale Factor for targets and position measurements in degrees,
+,27,27,N,Trackers,uint16,1,,,R,M,D,0xFFFF,Number of trackers being controlled. Size of repeating block.,
+tracker,28,0,Id,Tracker,string,8,,,R,O,D,all zeros (empty),Descriptive name for this tracker unit,
+tracker,36,8,ElTrgt,Target Elevation,int32,2,Degrees,Dgr_SF,R,O,D,0x80000000,Auto target elevation in degrees from horizontal. Unimplemented for single axis azimuth tracker type,
+tracker,38,10,AzTrgt,Target Azimuth,int32,2,Degrees,Dgr_SF,R,O,D,0x80000000,Auto target azimuth in degrees from true north towards east. Unimplemented for single axis horizontal tracker type,
+tracker,40,12,ElPos,Elevation,int32,2,Degrees,Dgr_SF,R,O,D,0x80000000,Actual elevation position in degrees from horizontal. Unimplemented for single axis azimuth tracker type,
+tracker,42,14,AzPos,Azimuth,int32,2,Degrees,Dgr_SF,R,O,D,0x80000000,Actual azimuth position in degrees from true north towards east. Unimplemented for single axis horizontal tracker type,
+tracker,44,16,ElCtl,Manual Elevation,int32,2,Degrees,Dgr_SF,RW,O,D,0x80000000,Manual override target position of elevation in degrees from horizontal. Unimplemented for single axis azimuth tracker type,
+tracker,46,18,AzCtl,Manual Azimuth,int32,2,Degrees,Dgr_SF,RW,O,D,0x80000000,Manual override target position of azimuth in degrees from true north towards east. Unimplemented for single axis azimuth tracker type,
+tracker,48,20,Ctl,Mode,enum16,1,,,RW,O,D,0xFFFF,"Control register. Normal operation is automatic. Operator can override the position by setting the ElCtl, AzCtl and enabling Manual operation. Entering calibration mode will revert to automatic operation after calibration is complete.",0=Automatic; 1=Manual; 2=Calibrate
+tracker,49,21,Alm,Alarm,bitfield16,1,,,R,O,D,0xFFFF,Tracker alarm conditions,0=SetPoint; 1=ObsEl; 2=ObsAz

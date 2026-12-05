@@ -2473,6 +2473,7 @@ import integration_tools
 integration_tools.register(TOOLS)
 import integration_guides
 import solar_section
+import sunspec_pages
 integration_guides.register(GUIDES)
 solar_section.register(GUIDES)
 
@@ -3085,6 +3086,11 @@ def ping_indexnow(urls):
 def main(ping=False):
     # Modbus register-map library (register_library.py, data in register_data/).
     lib_paths, lib_llms = register_library.build(write)
+    ss_paths, ss_llms = sunspec_pages.build(write, page)
+    lib_paths = lib_paths + ss_paths
+    for _p in ss_paths:
+        register_library.LASTMOD[_p] = "2026-12-05"
+    lib_llms = lib_llms + ["", "## SunSpec model reference", ""] + ss_llms
     integration_tools.write_index(write)
 
     for g in GUIDES:
