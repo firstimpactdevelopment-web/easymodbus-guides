@@ -802,9 +802,11 @@ def model_page(m, siblings):
 
     notes = m.get("notes") or []
     notes_html = ""
-    if notes:
-        notes_html = '<h2>Notes on this map</h2><ul class="notes">%s</ul>' % "".join(
-            "<li>%s</li>" % esc(x) for x in notes)
+    rl = m.get("related_link")  # the same product documented for another protocol on a sister reference site
+    rl_html = ('<li>%s <a href="%s">%s</a> %s</li>' % (esc(rl["before"]), esc(rl["url"]), esc(rl["anchor"]), esc(rl["after"]))) if rl else ""
+    if notes or rl_html:
+        notes_html = '<h2>Notes on this map</h2><ul class="notes">%s%s</ul>' % ("".join(
+            "<li>%s</li>" % esc(x) for x in notes), rl_html)
 
     sib = [x for x in siblings if x is not m]
     sib_html = ""
@@ -1148,7 +1150,7 @@ def easymodbus_csv(m):
 
 
 def json_text(m):
-    out = {k: v for k, v in m.items() if not k.startswith("_") and k != "verified"}
+    out = {k: v for k, v in m.items() if not k.startswith("_") and k not in ("verified", "related_link")}
     out["page"] = clean(model_path(m))
     out["address_note"] = "address = 0-based Modbus wire (PDU) address; documented = as printed in the source."
     out["note"] = ("Re-typed from the manufacturer's public documentation (see source) and verified against it. "
