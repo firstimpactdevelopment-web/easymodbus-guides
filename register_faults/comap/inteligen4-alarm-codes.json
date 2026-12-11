@@ -1,0 +1,1961 @@
+{
+  "slug": "inteligen4-alarm-codes",
+  "title": "ComAp InteliGen4 200 alarm list messages",
+  "short_title": "InteliGen4 200 alarms",
+  "controller": "ComAp InteliGen4 200 (MINT and SPtM), firmware 2.2.0",
+  "applies_to": [
+    "inteligen4-200"
+  ],
+  "summary": "ComAp alarms have no numbers. Each one is a text with a prefix that tells its type: Wrn, Al, ALI, AHI and Hst are level 1 (yellow), Sd, BOC and Stp are level 2 (red), and MP marks mains protections. Over Modbus the controller gives the alarm list itself: a count and up to 16 records, each with level, status and the alarm text. Faults are cleared with the fault reset command.",
+  "reading": [
+    "Read 4214 for the number of entries in the alarm list, then read the records: record 1 is 4215-4241, record 2 is 4242-4268 and so on in steps of 27 up to record 16 at 4620-4646. Read each record as one block; reading into the middle of it returns exception 02.",
+    "In a record the 2nd register holds the level in its high byte (1 = yellow, 2 = red, 3 = sensor fail) and the status in its low byte (bit 0 = active, bit 1 = confirmed). From the 3rd register on, the alarm text follows as UTF-8, two bytes per register.",
+    "The text uses the language index in 4204; set it once so the BMS always gets the same language.",
+    "Reset faults over Modbus by writing argument 0x08F70000 to 4207-4208 and command code 1 to 4209 (or all three registers in one FC16 write). 0x000008F8 read back from 4207-4208 means done. Horn reset is argument 0x04FB0000.",
+    "Reset makes active alarms confirmed. Confirmed alarms leave the list when their cause clears; an alarm whose cause cleared before the reset stays as inactive until reset.",
+    "Protection states can also be mapped to binary outputs or read as configuration-dependent binaries from the InteliConfig export."
+  ],
+  "registers": [
+    {
+      "model": "inteligen4-200",
+      "table": "holding_register",
+      "address": 4214,
+      "use": "Number of entries in the alarm list"
+    },
+    {
+      "model": "inteligen4-200",
+      "table": "holding_register",
+      "address": 4204,
+      "use": "Language index for alarm texts"
+    },
+    {
+      "model": "inteligen4-200",
+      "table": "holding_register",
+      "address": 4207,
+      "use": "Command argument / result (fault reset 0x08F70000)"
+    },
+    {
+      "model": "inteligen4-200",
+      "table": "holding_register",
+      "address": 4209,
+      "use": "Command code (1 for fault and horn reset)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Alarm type prefixes",
+      "codes": [
+        {
+          "code": "Wrn",
+          "name": "Warning",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "Al",
+          "name": "Alarm only",
+          "action": "Alarm list entry with horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "ALI",
+          "name": "Alarm list indication",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AHI",
+          "name": "Alarm list indication + history record",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "Hst",
+          "name": "History record only",
+          "action": "History record only",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "Sd",
+          "name": "Shutdown",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "BOC",
+          "name": "Breaker open and cool down",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "Stp",
+          "name": "Slow stop",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Level 1 alarms (yellow)",
+      "codes": [
+        {
+          "code": "AL Fuel Transfer Failed",
+          "name": "Fuel Transfer Failed",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Fuel level did not rise during the fuel transfer warning delay"
+        },
+        {
+          "code": "AHI DPF Regen With Protections Off",
+          "name": "DPF Regen With Protections Off",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU reports a DPF regeneration with protections off"
+        },
+        {
+          "code": "AL Transferring Fuel",
+          "name": "Transferring Fuel",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Fuel pump output is on"
+        },
+        {
+          "code": "Wrn Alarm Email 1 Fail",
+          "name": "Alarm Email 1 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm e-mail to address 1 could not be sent"
+        },
+        {
+          "code": "Wrn Alarm Email 2 Fail",
+          "name": "Alarm Email 2 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm e-mail to address 2 could not be sent"
+        },
+        {
+          "code": "Wrn Alarm Email 3 Fail",
+          "name": "Alarm Email 3 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm e-mail to address 3 could not be sent"
+        },
+        {
+          "code": "Wrn Alarm Email 4 Fail",
+          "name": "Alarm Email 4 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm e-mail to address 4 could not be sent"
+        },
+        {
+          "code": "Wrn Alarm SMS 1 Fail",
+          "name": "Alarm SMS 1 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm SMS to phone number 1 could not be sent"
+        },
+        {
+          "code": "Wrn Alarm SMS 2 Fail",
+          "name": "Alarm SMS 2 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm SMS to phone number 2 could not be sent"
+        },
+        {
+          "code": "Wrn Alarm SMS 3 Fail",
+          "name": "Alarm SMS 3 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm SMS to phone number 3 could not be sent"
+        },
+        {
+          "code": "Wrn Alarm SMS 4 Fail",
+          "name": "Alarm SMS 4 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Alarm SMS to phone number 4 could not be sent"
+        },
+        {
+          "code": "Wrn CAN 2 Units Missing",
+          "name": "CAN 2 Units Missing",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Fewer units on CAN2 than set, with the check enabled and protection set to warning"
+        },
+        {
+          "code": "Wrn ATT DEF Level Lamp",
+          "name": "ATT DEF Level Lamp",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU aftertreatment DEF Level lamp on; clears with the lamp"
+        },
+        {
+          "code": "Wrn ATT DPF Lamp",
+          "name": "ATT DPF Lamp",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU aftertreatment DPF lamp on; clears with the lamp"
+        },
+        {
+          "code": "Hst ATT Force Regen Active",
+          "name": "ATT Force Regen Active",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "Force-regeneration input is active"
+        },
+        {
+          "code": "Wrn ATT HEST Lamp",
+          "name": "ATT HEST Lamp",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU aftertreatment HEST lamp on; clears with the lamp"
+        },
+        {
+          "code": "Hst ATT Inhib Regen Active",
+          "name": "ATT Inhib Regen Active",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "Inhibit-regeneration input is active"
+        },
+        {
+          "code": "Wrn ATT Inhibited Lamp",
+          "name": "ATT Inhibited Lamp",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU aftertreatment Inhibited lamp on; clears with the lamp"
+        },
+        {
+          "code": "Wrn ATT Interlock Active",
+          "name": "ATT Interlock Active",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "Aftertreatment interlock input is active"
+        },
+        {
+          "code": "Wrn ATT SCR Error Lamp",
+          "name": "ATT SCR Error Lamp",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU aftertreatment SCR Error lamp on; clears with the lamp"
+        },
+        {
+          "code": "Wrn Battery Charger Fail",
+          "name": "Battery Charger Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Battery charger fail input is active"
+        },
+        {
+          "code": "Wrn Battery Overvoltage",
+          "name": "Battery Overvoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Controller supply voltage above the overvoltage setpoint for the delay"
+        },
+        {
+          "code": "Wrn Battery Undervoltage",
+          "name": "Battery Undervoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Controller supply voltage below the undervoltage setpoint for the delay"
+        },
+        {
+          "code": "Wrn Brute Force Protection Active",
+          "name": "Brute Force Protection Active",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Too many failed logins; at least one account is blocked"
+        },
+        {
+          "code": "ALI Bus Ph L1 Inverted",
+          "name": "Bus Ph L1 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Bus phase L1 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Bus Ph L2 Inverted",
+          "name": "Bus Ph L2 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Bus phase L2 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Bus Ph L3 Inverted",
+          "name": "Bus Ph L3 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Bus phase L3 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Bus Ph Rotation Opposite",
+          "name": "Bus Ph Rotation Opposite",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Bus phases wired in the wrong order"
+        },
+        {
+          "code": "ALI Dead Bus GCB blocked",
+          "name": "Dead Bus GCB blocked",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "GCB cannot close to a dead bus because this controller is not master (for example in droop)"
+        },
+        {
+          "code": "Wrn Default Password",
+          "name": "Default Password",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Factory password and access code (0) are still set"
+        },
+        {
+          "code": "Wrn Display Fail",
+          "name": "Display Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Link to the display lost"
+        },
+        {
+          "code": "Wrn ECU 1 Comm Fail",
+          "name": "ECU 1 Comm Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 1 configured but not communicating"
+        },
+        {
+          "code": "Wrn ECU 2 Comm Fail",
+          "name": "ECU 2 Comm Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 2 configured but not communicating"
+        },
+        {
+          "code": "Wrn ECU 3 Comm Fail",
+          "name": "ECU 3 Comm Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 3 configured but not communicating"
+        },
+        {
+          "code": "Wrn ECU 4 Comm Fail",
+          "name": "ECU 4 Comm Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 4 configured but not communicating"
+        },
+        {
+          "code": "Wrn ECU Red Lamp",
+          "name": "ECU Red Lamp",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU red lamp on; clears with the lamp"
+        },
+        {
+          "code": "Wrn ECU Wait To Start",
+          "name": "ECU Wait To Start",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU wait-to-start lamp on; clears with the lamp"
+        },
+        {
+          "code": "Wrn ECU Yellow Lamp",
+          "name": "ECU Yellow Lamp",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "ECU yellow lamp on; clears with the lamp"
+        },
+        {
+          "code": "Wrn ECU Communication Fail",
+          "name": "ECU Communication Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU configured but no communication"
+        },
+        {
+          "code": "Wrn ECUDiagBlocked",
+          "name": "ECUDiagBlocked",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "ECU diagnostics blocked"
+        },
+        {
+          "code": "Wrn EM(A) - a message lost",
+          "name": "EM(A) - a message lost",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: messages lost between controller and module"
+        },
+        {
+          "code": "Wrn EM(A) - configuration mistake",
+          "name": "EM(A) - configuration mistake",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: binary I/O configuration problem on the module"
+        },
+        {
+          "code": "Wrn EM(A) - insufficient",
+          "name": "EM(A) - insufficient",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: module lacks features the configuration needs"
+        },
+        {
+          "code": "Wrn EM(A) - missing or damaged",
+          "name": "EM(A) - missing or damaged",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: configured module not heard in the first 5 s"
+        },
+        {
+          "code": "Wrn EM(B) - a message lost",
+          "name": "EM(B) - a message lost",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: messages lost between controller and module"
+        },
+        {
+          "code": "Wrn EM(B) - configuration mistake",
+          "name": "EM(B) - configuration mistake",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: binary I/O configuration problem on the module"
+        },
+        {
+          "code": "Wrn EM(B) - insufficient",
+          "name": "EM(B) - insufficient",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: module lacks features the configuration needs"
+        },
+        {
+          "code": "Wrn EM(B) - missing or damaged",
+          "name": "EM(B) - missing or damaged",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: configured module not heard in the first 5 s"
+        },
+        {
+          "code": "Wrn Emergency Droop Active",
+          "name": "Emergency Droop Active",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Fewer controllers on CAN2 than set; control falls back from isochronous to droop"
+        },
+        {
+          "code": "Wrn Event Email 1 Fail",
+          "name": "Event Email 1 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event e-mail to address 1 could not be sent"
+        },
+        {
+          "code": "Wrn Event Email 2 Fail",
+          "name": "Event Email 2 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event e-mail to address 2 could not be sent"
+        },
+        {
+          "code": "Wrn Event Email 3 Fail",
+          "name": "Event Email 3 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event e-mail to address 3 could not be sent"
+        },
+        {
+          "code": "Wrn Event Email 4 Fail",
+          "name": "Event Email 4 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event e-mail to address 4 could not be sent"
+        },
+        {
+          "code": "Wrn Event SMS 1 Fail",
+          "name": "Event SMS 1 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event SMS to phone number 1 could not be sent"
+        },
+        {
+          "code": "Wrn Event SMS 2 Fail",
+          "name": "Event SMS 2 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event SMS to phone number 2 could not be sent"
+        },
+        {
+          "code": "Wrn Event SMS 3 Fail",
+          "name": "Event SMS 3 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event SMS to phone number 3 could not be sent"
+        },
+        {
+          "code": "Wrn Event SMS 4 Fail",
+          "name": "Event SMS 4 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Event SMS to phone number 4 could not be sent"
+        },
+        {
+          "code": "ALI External Mains Fail",
+          "name": "External Mains Fail",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "External mains fail relay input is active"
+        },
+        {
+          "code": "Wrn Fence 1 Alarm",
+          "name": "Fence 1 Alarm",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GPS position outside geo-fence 1"
+        },
+        {
+          "code": "Wrn Fence 2 Alarm",
+          "name": "Fence 2 Alarm",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GPS position outside geo-fence 2"
+        },
+        {
+          "code": "Wrn Fuel Theft",
+          "name": "Fuel Theft",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Fuel level dropped faster than the maximal fuel drop setpoint"
+        },
+        {
+          "code": "ALI Gen Ph L1 Inverted",
+          "name": "Gen Ph L1 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Generator phase L1 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Gen Ph L2 Inverted",
+          "name": "Gen Ph L2 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Generator phase L2 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Gen Ph L3 Inverted",
+          "name": "Gen Ph L3 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Generator phase L3 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Gen Ph Rotation Opposite",
+          "name": "Gen Ph Rotation Opposite",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Generator phases wired in the wrong order"
+        },
+        {
+          "code": "Wrn Generator L1 Overvoltage",
+          "name": "Generator L1 Overvoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1 voltage above the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L1 Undervoltage",
+          "name": "Generator L1 Undervoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1 voltage below the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L1L2 Overvoltage",
+          "name": "Generator L1L2 Overvoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1L2 voltage above the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L1L2 Undervoltage",
+          "name": "Generator L1L2 Undervoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1L2 voltage below the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L2 Overvoltage",
+          "name": "Generator L2 Overvoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2 voltage above the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L2 Undervoltage",
+          "name": "Generator L2 Undervoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2 voltage below the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L2L3 Overvoltage",
+          "name": "Generator L2L3 Overvoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2L3 voltage above the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L2L3 Undervoltage",
+          "name": "Generator L2L3 Undervoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2L3 voltage below the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L3 Overvoltage",
+          "name": "Generator L3 Overvoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3 voltage above the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L3 Undervoltage",
+          "name": "Generator L3 Undervoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3 voltage below the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L3L1 Overvoltage",
+          "name": "Generator L3L1 Overvoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3L1 voltage above the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator L3L1 Undervoltage",
+          "name": "Generator L3L1 Undervoltage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3L1 voltage below the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator Overfrequency",
+          "name": "Generator Overfrequency",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator frequency (L1) above the warning level for the delay"
+        },
+        {
+          "code": "Wrn Generator Uderfrequency",
+          "name": "Generator Uderfrequency",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator frequency (L1) below the warning level for the delay"
+        },
+        {
+          "code": "Wrn Charging Alternator Fail",
+          "name": "Charging Alternator Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Engine running and D+ voltage below the set share of supply voltage"
+        },
+        {
+          "code": "Wrn Load IMP/EXP Fail",
+          "name": "Load IMP/EXP Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains import measurement is not set up or its value is invalid"
+        },
+        {
+          "code": "ALI Mains Ph L1 Inverted",
+          "name": "Mains Ph L1 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Mains phase L1 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Mains Ph L2 Inverted",
+          "name": "Mains Ph L2 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Mains phase L2 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Mains Ph L3 Inverted",
+          "name": "Mains Ph L3 Inverted",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Mains phase L3 measured inverted; check that phase's wiring"
+        },
+        {
+          "code": "ALI Mains Ph Rotation Opposite",
+          "name": "Mains Ph Rotation Opposite",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Mains phases wired in the wrong order"
+        },
+        {
+          "code": "Mains Voltage Unbalance ph-n",
+          "name": "Mains Voltage Unbalance ph-n",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains phase-neutral voltages differ by more than the unbalance setpoint for the delay"
+        },
+        {
+          "code": "Mains Voltage Unbalance ph-ph",
+          "name": "Mains Voltage Unbalance ph-ph",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains phase-phase voltages differ by more than the unbalance setpoint for the delay"
+        },
+        {
+          "code": "Wrn Maintenance Timer 1 Interval",
+          "name": "Maintenance Timer 1 Interval",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 1 calendar interval ran out"
+        },
+        {
+          "code": "Wrn Maintenance Timer 1 RunHours",
+          "name": "Maintenance Timer 1 RunHours",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 1 run-hours count ran out"
+        },
+        {
+          "code": "Wrn Maintenance Timer 2 Interval",
+          "name": "Maintenance Timer 2 Interval",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 2 calendar interval ran out"
+        },
+        {
+          "code": "Wrn Maintenance Timer 2 RunHours",
+          "name": "Maintenance Timer 2 RunHours",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 2 run-hours count ran out"
+        },
+        {
+          "code": "Wrn Maintenance Timer 3 Interval",
+          "name": "Maintenance Timer 3 Interval",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 3 calendar interval ran out"
+        },
+        {
+          "code": "Wrn Maintenance Timer 3 RunHours",
+          "name": "Maintenance Timer 3 RunHours",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 3 run-hours count ran out"
+        },
+        {
+          "code": "ALI Manual Restore",
+          "name": "Manual Restore",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "In AUTO with manual return from island: load on gen-set and mains is back"
+        },
+        {
+          "code": "Wrn MCB Fail",
+          "name": "MCB Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "MCB feedback does not follow the command, or changed without a command"
+        },
+        {
+          "code": "Wrn MCB Fail To Close",
+          "name": "MCB Fail To Close",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "MCB close command given but feedback did not close within 2 s"
+        },
+        {
+          "code": "Wrn MCB Fail To Open",
+          "name": "MCB Fail To Open",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "MCB open command given but feedback did not open in time"
+        },
+        {
+          "code": "Wrn Module(slotA) - false module",
+          "name": "Module(slotA) - false module",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: wrong module fitted"
+        },
+        {
+          "code": "Wrn Module(slotB) - false module",
+          "name": "Module(slotB) - false module",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: wrong module fitted"
+        },
+        {
+          "code": "Wrn Module(slotA) - unknown module",
+          "name": "Module(slotA) - unknown module",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: unknown module fitted"
+        },
+        {
+          "code": "Wrn Module(slotB) - unknown module",
+          "name": "Module(slotB) - unknown module",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: unknown module fitted"
+        },
+        {
+          "code": "Wrn Module(slotA) - unattended",
+          "name": "Module(slotA) - unattended",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: two identical communication modules; one stays inactive"
+        },
+        {
+          "code": "Wrn Module(slotB) - unattended",
+          "name": "Module(slotB) - unattended",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: two identical communication modules; one stays inactive"
+        },
+        {
+          "code": "Wrn Module(slotA) - comm. outage",
+          "name": "Module(slotA) - comm. outage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: communication with the module lost"
+        },
+        {
+          "code": "Wrn Module(slotB) - comm. outage",
+          "name": "Module(slotB) - comm. outage",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: communication with the module lost"
+        },
+        {
+          "code": "Wrn Module(slotA) - unexpected",
+          "name": "Module(slotA) - unexpected",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: module differs from the configuration or is not configured"
+        },
+        {
+          "code": "Wrn Module(slotB) - unexpected",
+          "name": "Module(slotB) - unexpected",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: module differs from the configuration or is not configured"
+        },
+        {
+          "code": "Wrn Module: Slot 1",
+          "name": "Module: Slot 1",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 1"
+        },
+        {
+          "code": "Wrn Module: Slot 2",
+          "name": "Module: Slot 2",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 2"
+        },
+        {
+          "code": "Wrn Module: Slot 3",
+          "name": "Module: Slot 3",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 3"
+        },
+        {
+          "code": "Wrn Module: Slot 4",
+          "name": "Module: Slot 4",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 4"
+        },
+        {
+          "code": "Wrn Module: Slot 5",
+          "name": "Module: Slot 5",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 5"
+        },
+        {
+          "code": "ALI Not Lubricated",
+          "name": "Not Lubricated",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "First prelubrication cycle still running; start is not possible"
+        },
+        {
+          "code": "Wrn Overload",
+          "name": "Overload",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Gen-set power above the overload warning level for the delay"
+        },
+        {
+          "code": "Wrn Override All Sd",
+          "name": "Override All Sd",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Shutdown override input is active"
+        },
+        {
+          "code": "Wrn PasswEnterBlock",
+          "name": "PasswEnterBlock",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Too many wrong password entries; entry blocked for a time"
+        },
+        {
+          "code": "Wrn Password reset e-mail addr is not set",
+          "name": "Password reset e-mail addr is not set",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Admin password changed but no password-reset e-mail address set"
+        },
+        {
+          "code": "Wrn Production Mode",
+          "name": "Production Mode",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Production mode on: full access without login"
+        },
+        {
+          "code": "Wrn Rental Timer 1",
+          "name": "Rental Timer 1",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Rental timer 1 is close to running out"
+        },
+        {
+          "code": "AHI Rental Timer 1 Elapsed",
+          "name": "Rental Timer 1 Elapsed",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "Rental timer 1 ran out"
+        },
+        {
+          "code": "Wrn Rental Timer 2",
+          "name": "Rental Timer 2",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Rental timer 2 is close to running out"
+        },
+        {
+          "code": "AHI Rental Timer 2 Elapsed",
+          "name": "Rental Timer 2 Elapsed",
+          "action": "Alarm list entry and history record; no control action",
+          "reset": "Fault reset; leaves the list when the cause is gone",
+          "causes": "Rental timer 2 ran out"
+        },
+        {
+          "code": "Wrn Reverse Synchro Fail",
+          "name": "Reverse Synchro Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Synchronizing through the MCB timed out"
+        },
+        {
+          "code": "HST ROCOF",
+          "name": "ROCOF",
+          "action": "History record only",
+          "reset": "",
+          "causes": "ROCOF protection tripped"
+        },
+        {
+          "code": "Wrn RTC Battery Flat",
+          "name": "RTC Battery Flat",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Clock backup battery weak or flat; replace it"
+        },
+        {
+          "code": "Wrn SNMP TRAP 1 Fail",
+          "name": "SNMP TRAP 1 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "SNMP trap 1 could not reach the server"
+        },
+        {
+          "code": "Wrn SNMP TRAP 2 Fail",
+          "name": "SNMP TRAP 2 Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "SNMP trap 2 could not reach the server"
+        },
+        {
+          "code": "Wrn Soft Transfer Fail",
+          "name": "Soft Transfer Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Unloading not done within load ramp time + 10 %"
+        },
+        {
+          "code": "Wrn Speed Regulation Limit",
+          "name": "Speed Regulation Limit",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Speed governor output stuck near a limit for over 2 s"
+        },
+        {
+          "code": "Wrn Stop Fail",
+          "name": "Stop Fail",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Engine does not stop when commanded; start blocked until cleared and reset"
+        },
+        {
+          "code": "Wrn Unsupported PMS Mode",
+          "name": "Unsupported PMS Mode",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Power management set to an option that is not available"
+        },
+        {
+          "code": "HST VectorShift",
+          "name": "VectorShift",
+          "action": "History record only",
+          "reset": "",
+          "causes": "Generator vector shift above the set limit"
+        },
+        {
+          "code": "Wrn Voltage Regulation Limit",
+          "name": "Voltage Regulation Limit",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "AVR output stuck near a limit for over 2 s"
+        },
+        {
+          "code": "Wrn Wrong GCB Control Mode",
+          "name": "Wrong GCB Control Mode",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GCB control mode set to an option not allowed in SPtM"
+        },
+        {
+          "code": "AL Wrong PLC Configuration",
+          "name": "Wrong PLC Configuration",
+          "action": "Alarm list entry with horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "PLC configuration invalid; the whole PLC stops until a fixed archive is written"
+        },
+        {
+          "code": "ALI Wrong Config",
+          "name": "Wrong Config",
+          "action": "Shown in the alarm list only; no horn; clears itself when the cause goes",
+          "reset": "Clears by itself when the cause is gone",
+          "causes": "Hardware does not match the configuration"
+        },
+        {
+          "code": "Wrn Coolant Temp",
+          "name": "Coolant Temp",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Coolant temperature user protection, warning level"
+        },
+        {
+          "code": "Wrn Coolant Temp Low",
+          "name": "Coolant Temp Low",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Coolant temperature low user protection, warning level"
+        },
+        {
+          "code": "Wrn Fuel Level",
+          "name": "Fuel Level",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Fuel level user protection, warning level"
+        },
+        {
+          "code": "Wrn Fuel Transfer Failed",
+          "name": "Fuel Transfer Failed",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Fuel level does not rise while the fuel pump runs"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 1",
+          "name": "Al/Hist.msg. 1",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 1 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 2",
+          "name": "Al/Hist.msg. 2",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 2 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 3",
+          "name": "Al/Hist.msg. 3",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 3 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 4",
+          "name": "Al/Hist.msg. 4",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 4 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 5",
+          "name": "Al/Hist.msg. 5",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 5 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 6",
+          "name": "Al/Hist.msg. 6",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 6 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 7",
+          "name": "Al/Hist.msg. 7",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 7 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 8",
+          "name": "Al/Hist.msg. 8",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 8 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 9",
+          "name": "Al/Hist.msg. 9",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 9 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 10",
+          "name": "Al/Hist.msg. 10",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 10 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 11",
+          "name": "Al/Hist.msg. 11",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 11 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 12",
+          "name": "Al/Hist.msg. 12",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 12 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 13",
+          "name": "Al/Hist.msg. 13",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 13 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 14",
+          "name": "Al/Hist.msg. 14",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 14 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 15",
+          "name": "Al/Hist.msg. 15",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 15 triggered"
+        },
+        {
+          "code": "Wrn Al/Hist.msg. 16",
+          "name": "Al/Hist.msg. 16",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "User alarm / history message 16 triggered"
+        },
+        {
+          "code": "Mains/Bus Overfrequency",
+          "name": "Mains/Bus Overfrequency",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains frequency above the overfrequency setpoint for the delay"
+        },
+        {
+          "code": "Mains Underfrequency",
+          "name": "Mains Underfrequency",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains frequency below the underfrequency setpoint for the delay"
+        },
+        {
+          "code": "Wrn Rental Timer Block Start",
+          "name": "Rental Timer Block Start",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Start requested after a rental timer elapsed"
+        },
+        {
+          "code": "Wrn Oil Pressure",
+          "name": "Oil Pressure",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Oil pressure below its setpoint while running"
+        },
+        {
+          "code": "Wrn Wrong MCB Control Mode",
+          "name": "Wrong MCB Control Mode",
+          "action": "Warning: alarm list and history, horn and alarm outputs; set keeps running",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "MCB control mode set to No Button while in SPtM"
+        }
+      ]
+    },
+    {
+      "name": "Level 2 alarms (red)",
+      "codes": [
+        {
+          "code": "Sd Battery Flat",
+          "name": "Battery Flat",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Controller reset during cranking; battery likely too weak for the starter"
+        },
+        {
+          "code": "Stp Bus Meas Error",
+          "name": "Bus Meas Error",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "MINT: bus voltage out of limits after GCB or MCB closed, longer than the delay"
+        },
+        {
+          "code": "BOC Coolant Temp",
+          "name": "Coolant Temp",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Coolant temperature user protection, BOC level"
+        },
+        {
+          "code": "BOC Current Unbalance",
+          "name": "Current Unbalance",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator phase currents differ by more than the set limit for the delay"
+        },
+        {
+          "code": "Sd CAN 2 Units Missing",
+          "name": "CAN 2 Units Missing",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Fewer units on CAN2 than set, with the check enabled and protection set to shutdown"
+        },
+        {
+          "code": "Sd Current Unbalance",
+          "name": "Current Unbalance",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator current unbalance timer elapsed"
+        },
+        {
+          "code": "Sd Earth Fault Current",
+          "name": "Earth Fault Current",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Earth fault current above the shutdown level for the delay"
+        },
+        {
+          "code": "Sd ECU 1 Communication Fail",
+          "name": "ECU 1 Communication Fail",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 1 configured but not communicating"
+        },
+        {
+          "code": "Sd ECU 2 Communication Fail",
+          "name": "ECU 2 Communication Fail",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 2 configured but not communicating"
+        },
+        {
+          "code": "Sd ECU 3 Communication Fail",
+          "name": "ECU 3 Communication Fail",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 3 configured but not communicating"
+        },
+        {
+          "code": "Sd ECU 4 Communication Fail",
+          "name": "ECU 4 Communication Fail",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "ECU 4 configured but not communicating"
+        },
+        {
+          "code": "Sd EM(A) - a message lost",
+          "name": "EM(A) - a message lost",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: messages lost between controller and module"
+        },
+        {
+          "code": "Sd EM(B) - a message lost",
+          "name": "EM(B) - a message lost",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: messages lost between controller and module"
+        },
+        {
+          "code": "Sd EM(A) - configuration mistake",
+          "name": "EM(A) - configuration mistake",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: binary I/O configuration problem on the module"
+        },
+        {
+          "code": "Sd EM(B) - configuration mistake",
+          "name": "EM(B) - configuration mistake",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: binary I/O configuration problem on the module"
+        },
+        {
+          "code": "Sd EM(A) - insufficient",
+          "name": "EM(A) - insufficient",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: module lacks features the configuration needs"
+        },
+        {
+          "code": "Sd EM(B) - insufficient",
+          "name": "EM(B) - insufficient",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: module lacks features the configuration needs"
+        },
+        {
+          "code": "Sd EM(A) - missing or damaged",
+          "name": "EM(A) - missing or damaged",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot A: configured module not heard in the first 5 s"
+        },
+        {
+          "code": "Sd EM(B) - missing or damaged",
+          "name": "EM(B) - missing or damaged",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Extension module slot B: configured module not heard in the first 5 s"
+        },
+        {
+          "code": "Sd Emergency Stop",
+          "name": "Emergency Stop",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Emergency stop input active (wire the button NC); MCB control is not affected"
+        },
+        {
+          "code": "BOC Excitation Loss",
+          "name": "Excitation Loss",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Negative reactive power below the excitation loss level for the delay"
+        },
+        {
+          "code": "BOC Fence 1 Alarm",
+          "name": "Fence 1 Alarm",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GPS position outside geo-fence 1"
+        },
+        {
+          "code": "Sd Fence 1 Alarm",
+          "name": "Fence 1 Alarm",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GPS position outside geo-fence 1"
+        },
+        {
+          "code": "BOC Fence 2 Alarm",
+          "name": "Fence 2 Alarm",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GPS position outside geo-fence 2"
+        },
+        {
+          "code": "Sd Fence 2 Alarm",
+          "name": "Fence 2 Alarm",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GPS position outside geo-fence 2"
+        },
+        {
+          "code": "BOC Fuel Level",
+          "name": "Fuel Level",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Fuel level user protection, BOC level"
+        },
+        {
+          "code": "Stp GCB Fail",
+          "name": "GCB Fail",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GCB changed state without a command, or did not respond within 5 s"
+        },
+        {
+          "code": "Sd GCB Fail To Close",
+          "name": "GCB Fail To Close",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GCB close command given but feedback did not close"
+        },
+        {
+          "code": "Sd GCB Fail To Open",
+          "name": "GCB Fail To Open",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GCB open command given but feedback did not open"
+        },
+        {
+          "code": "BOC Gen Voltage Unbalance Ph-N",
+          "name": "Gen Voltage Unbalance Ph-N",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator phase-neutral voltages differ by more than the set limit for the delay"
+        },
+        {
+          "code": "BOC Gen Voltage Unbalance Ph-Ph",
+          "name": "Gen Voltage Unbalance Ph-Ph",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator phase-phase voltages differ by more than the set limit for the delay"
+        },
+        {
+          "code": "Sd Generator L1 Overvoltage",
+          "name": "Generator L1 Overvoltage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1 voltage above the shutdown level for the delay"
+        },
+        {
+          "code": "Sd Generator L2 Overvoltage",
+          "name": "Generator L2 Overvoltage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2 voltage above the shutdown level for the delay"
+        },
+        {
+          "code": "Sd Generator L3 Overvoltage",
+          "name": "Generator L3 Overvoltage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3 voltage above the shutdown level for the delay"
+        },
+        {
+          "code": "Sd Generator L1L2 Overvoltage",
+          "name": "Generator L1L2 Overvoltage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1L2 voltage above the shutdown level for the delay"
+        },
+        {
+          "code": "Sd Generator L2L3 Overvoltage",
+          "name": "Generator L2L3 Overvoltage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2L3 voltage above the shutdown level for the delay"
+        },
+        {
+          "code": "Sd Generator L3L1 Overvoltage",
+          "name": "Generator L3L1 Overvoltage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3L1 voltage above the shutdown level for the delay"
+        },
+        {
+          "code": "BOC Generator L1 Undervoltage",
+          "name": "Generator L1 Undervoltage",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1 voltage below the BOC level for the delay"
+        },
+        {
+          "code": "BOC Generator L2 Undervoltage",
+          "name": "Generator L2 Undervoltage",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2 voltage below the BOC level for the delay"
+        },
+        {
+          "code": "BOC Generator L3 Undervoltage",
+          "name": "Generator L3 Undervoltage",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3 voltage below the BOC level for the delay"
+        },
+        {
+          "code": "BOC Generator L1L2 Undervoltage",
+          "name": "Generator L1L2 Undervoltage",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L1L2 voltage below the BOC level for the delay"
+        },
+        {
+          "code": "BOC Generator L2L3 Undervoltage",
+          "name": "Generator L2L3 Undervoltage",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L2L3 voltage below the BOC level for the delay"
+        },
+        {
+          "code": "BOC Generator L3L1 Undervoltage",
+          "name": "Generator L3L1 Undervoltage",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator L3L1 voltage below the BOC level for the delay"
+        },
+        {
+          "code": "BOC Generator Overfrequency",
+          "name": "Generator Overfrequency",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator frequency (L1) above the BOC level for the delay"
+        },
+        {
+          "code": "BOC Generator Underfrequency",
+          "name": "Generator Underfrequency",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator frequency (L1) below the BOC level for the delay"
+        },
+        {
+          "code": "Sd Charging Alternator Fail",
+          "name": "Charging Alternator Fail",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Engine running and D+ voltage well below the threshold"
+        },
+        {
+          "code": "Sd IDMT Earth Fault Current",
+          "name": "IDMT Earth Fault Current",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Earth fault current crossed the IDMT curve"
+        },
+        {
+          "code": "MP Mains L1 Overvoltage",
+          "name": "Mains L1 Overvoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L1 voltage above the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L1 Undervoltage",
+          "name": "Mains L1 Undervoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L1 voltage below the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L1L2 Overvoltage",
+          "name": "Mains L1L2 Overvoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L1L2 voltage above the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L1L2 Undervoltage",
+          "name": "Mains L1L2 Undervoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L1L2 voltage below the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L2 Overvoltage",
+          "name": "Mains L2 Overvoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L2 voltage above the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L2 Undervoltage",
+          "name": "Mains L2 Undervoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L2 voltage below the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L2L3 Overvoltage",
+          "name": "Mains L2L3 Overvoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L2L3 voltage above the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L2L3 Undervoltage",
+          "name": "Mains L2L3 Undervoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L2L3 voltage below the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L3 Overvoltage",
+          "name": "Mains L3 Overvoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L3 voltage above the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L3 Undervoltage",
+          "name": "Mains L3 Undervoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L3 voltage below the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L3L1 Overvoltage",
+          "name": "Mains L3L1 Overvoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L3L1 voltage above the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains L3L1 Undervoltage",
+          "name": "Mains L3L1 Undervoltage",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains L3L1 voltage below the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains Overfrequency",
+          "name": "Mains Overfrequency",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains frequency above the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains Underfrequency",
+          "name": "Mains Underfrequency",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains frequency below the setpoint for the delay"
+        },
+        {
+          "code": "MP Mains Volt Unbal Ph-N",
+          "name": "Mains Volt Unbal Ph-N",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains phase-neutral voltage unbalance above the setpoint"
+        },
+        {
+          "code": "MP Mains Volt Unbal Ph-Ph",
+          "name": "Mains Volt Unbal Ph-Ph",
+          "action": "Mains protection alarm",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Mains phase-phase voltage unbalance above the setpoint"
+        },
+        {
+          "code": "Stp Maintenance Timer 1 Interval",
+          "name": "Maintenance Timer 1 Interval",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 1 calendar interval ran out"
+        },
+        {
+          "code": "Stp Maintenance Timer 1 RunHours",
+          "name": "Maintenance Timer 1 RunHours",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 1 run-hours count ran out"
+        },
+        {
+          "code": "Stp Maintenance Timer 2 Interval",
+          "name": "Maintenance Timer 2 Interval",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 2 calendar interval ran out"
+        },
+        {
+          "code": "Stp Maintenance Timer 2 RunHours",
+          "name": "Maintenance Timer 2 RunHours",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 2 run-hours count ran out"
+        },
+        {
+          "code": "Stp Maintenance Timer 3 Interval",
+          "name": "Maintenance Timer 3 Interval",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 3 calendar interval ran out"
+        },
+        {
+          "code": "Stp Maintenance Timer 3 RunHours",
+          "name": "Maintenance Timer 3 RunHours",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Maintenance timer 3 run-hours count ran out"
+        },
+        {
+          "code": "Sd Module(slotA) - false module",
+          "name": "Module(slotA) - false module",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: wrong module fitted"
+        },
+        {
+          "code": "Sd Module(slotA) - comm. outage",
+          "name": "Module(slotA) - comm. outage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: communication with the module lost"
+        },
+        {
+          "code": "Sd Module(slotA) - unattended",
+          "name": "Module(slotA) - unattended",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: two identical communication modules; one stays inactive"
+        },
+        {
+          "code": "Sd Module(slotA) - unexpected",
+          "name": "Module(slotA) - unexpected",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: module differs from the configuration or is not configured"
+        },
+        {
+          "code": "Sd Module(slotA) - unknown module",
+          "name": "Module(slotA) - unknown module",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot A: unknown module fitted"
+        },
+        {
+          "code": "Sd Module(slotB) - comm. outage",
+          "name": "Module(slotB) - comm. outage",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: communication with the module lost"
+        },
+        {
+          "code": "Sd Module(slotB) - false module",
+          "name": "Module(slotB) - false module",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: wrong module fitted"
+        },
+        {
+          "code": "Sd Module(slotB) - unattended",
+          "name": "Module(slotB) - unattended",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: two identical communication modules; one stays inactive"
+        },
+        {
+          "code": "Sd Module(slotB) - unexpected",
+          "name": "Module(slotB) - unexpected",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: module differs from the configuration or is not configured"
+        },
+        {
+          "code": "Sd Module(slotB) - unknown module",
+          "name": "Module(slotB) - unknown module",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Slot B: unknown module fitted"
+        },
+        {
+          "code": "Sd Module: Slot 1",
+          "name": "Module: Slot 1",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 1"
+        },
+        {
+          "code": "Sd Module: Slot 2",
+          "name": "Module: Slot 2",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 2"
+        },
+        {
+          "code": "Sd Module: Slot 3",
+          "name": "Module: Slot 3",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 3"
+        },
+        {
+          "code": "Sd Module: Slot 4",
+          "name": "Module: Slot 4",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 4"
+        },
+        {
+          "code": "Sd Module: Slot 5",
+          "name": "Module: Slot 5",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "No communication with configured module 5"
+        },
+        {
+          "code": "BOC NCB fail",
+          "name": "NCB fail",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "NCB feedback does not match the NCB output"
+        },
+        {
+          "code": "Sd Oil Pressure",
+          "name": "Oil Pressure",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Oil pressure user protection, shutdown level"
+        },
+        {
+          "code": "BOC Overcurrent IDMT",
+          "name": "Overcurrent IDMT",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator current crossed the IDMT curve (reaction time set at twice nominal current)"
+        },
+        {
+          "code": "BOC Overload",
+          "name": "Overload",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Gen-set power above the overload BOC level for the delay"
+        },
+        {
+          "code": "Sd Overspeed",
+          "name": "Overspeed",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Engine speed above the overspeed limit (no delay)"
+        },
+        {
+          "code": "BOC Rental Timer 1 Exceeded",
+          "name": "Rental Timer 1 Exceeded",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Rental timer 1 ran out"
+        },
+        {
+          "code": "BOC Rental Timer 2 Exceeded",
+          "name": "Rental Timer 2 Exceeded",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Rental timer 2 ran out"
+        },
+        {
+          "code": "BOC Reverse Power",
+          "name": "Reverse Power",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Negative active power below the reverse power level for the delay"
+        },
+        {
+          "code": "Sd RPM Measurement Fail",
+          "name": "RPM Measurement Fail",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Speed never reached starting RPM in the crank time, but other signals say the engine runs"
+        },
+        {
+          "code": "BOC Short Circuit",
+          "name": "Short Circuit",
+          "action": "Breaker open and cool down: GCB opens at once, then normal stop with cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Generator current above the short circuit limit for its short delay"
+        },
+        {
+          "code": "Sd Start Fail",
+          "name": "Start Fail",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "All crank attempts used and the engine did not start"
+        },
+        {
+          "code": "Stp GCB Fail To Close",
+          "name": "GCB Fail To Close",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GCB feedback did not close 2 s (5 s without synchro) after the second close try"
+        },
+        {
+          "code": "Stp GCB Fail To Open",
+          "name": "GCB Fail To Open",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "GCB feedback did not open 2 s (5 s without synchro) after the open command"
+        },
+        {
+          "code": "Stp Synchronisation Fail",
+          "name": "Synchronisation Fail",
+          "action": "Slow stop: unload, cool down and stop; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Forward synchronizing timed out"
+        },
+        {
+          "code": "Sd E-Stop",
+          "name": "E-Stop",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Dedicated E-Stop input active; start blocked until released and reset"
+        },
+        {
+          "code": "Sd Underspeed",
+          "name": "Underspeed",
+          "action": "Shutdown: GCB opens, engine stops at once without cooling; start blocked",
+          "reset": "Fault reset (panel, binary input or Modbus command) after the cause is gone",
+          "causes": "Running engine slowed below the underspeed limit by itself"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Codes are listed as the guide's alarm list names; the text on the display may drop or change the prefix (for example 'Fuel Transfer Failed').",
+    "Alarms on binary and analog inputs, and ECU fault codes, are named by the configuration and are not in this list.",
+    "In AUTO or TEST the gen-set can start by itself after a reset once no red alarm is left.",
+    "The SD OVERRIDE input disables red alarms except emergency stop, overspeed, underspeed and protections set as unoverridable.",
+    "The guide prints some names twice; the second 'MP Mains L3 Overvoltage' uses the undervoltage setpoints and the second 'MP Mains Volt Unbal Ph-N' describes Ph-Ph, so they are listed here as L3 Undervoltage and Ph-Ph. Repeated entries were listed once.",
+    "The guide does not describe what the MP (mains protection) type does to the breakers; check the mains protection setpoints of the unit.",
+    "The same scheme is used in other ComAp InteliGen4 / InteliSys4 guides, but only the InteliGen4 200 guide was checked."
+  ],
+  "source": {
+    "title": "InteliGen4 200 Global Guide (SW version 2.2.0)",
+    "doc_number": "",
+    "url": "https://www.comap-control.com/productfile/4aa6341a-0ba7-4064-8404-3d048728c9bd",
+    "pages": "168-171 (alarm handling and types), 234-237 (alarm record format, reserved registers, commands), 742-812 (alarm lists)"
+  },
+  "extra_sources": [],
+  "updated": "2026-12-10"
+}

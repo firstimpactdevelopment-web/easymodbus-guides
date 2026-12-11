@@ -1,0 +1,220 @@
+{
+  "slug": "modbus-lite-fault-codes",
+  "title": "ebm-papst MODBUS Lite EC fan error and warning bits",
+  "short_title": "MODBUS Lite fault bits",
+  "controller": "ebm-papst EC fans with MODBUS Lite electronics (series 84 / 112 / 150 / 200 Lite, spec V5.01)",
+  "applies_to": [
+    "modbus-lite-ec-fans"
+  ],
+  "summary": "MODBUS Lite fans report faults as bits, not numbers. Motor status D011 holds active errors and Warning D012 holds pre-warnings, both as input registers. The short codes (BLK, HLL, ...) are ebm-papst's own bit names. Errors are cleared through the Reset register D000.",
+  "reading": [
+    "Read input registers D011 and D012 (wire 53265 and 53266) with function 04. More than one bit can be set at once.",
+    "D011 bit 4 'FB' is set with every error: use it as the summary alarm.",
+    "Clear errors by writing 0x0004 (bit 2) to holding register D000 (wire 53248); the fan clears the bit itself.",
+    "The last 13 errors are kept in holding registers D186-D19E with operating-hour stamps (same bit layout as D011); D182 points to the newest."
+  ],
+  "registers": [
+    {
+      "model": "modbus-lite-ec-fans",
+      "table": "input_register",
+      "address": 53265,
+      "use": "Motor status (D011): active errors"
+    },
+    {
+      "model": "modbus-lite-ec-fans",
+      "table": "input_register",
+      "address": 53266,
+      "use": "Warning (D012): pre-warnings"
+    },
+    {
+      "model": "modbus-lite-ec-fans",
+      "table": "holding_register",
+      "address": 53248,
+      "use": "Reset (D000): bit 2 resets errors"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Errors (Motor status D011)",
+      "codes": [
+        {
+          "code": "PHA",
+          "value": "bit 0 (0x0001)",
+          "name": "Phase failure (3-phase) or mains undervoltage (1-phase)",
+          "action": "",
+          "reset": "Write D000 bit 2 'Reset errors' (0x0004) after the cause is gone",
+          "causes": "Not stored in the error history"
+        },
+        {
+          "code": "TFE",
+          "value": "bit 2 (0x0004)",
+          "name": "Power module overheated",
+          "action": "",
+          "reset": "Write D000 bit 2 'Reset errors' (0x0004) after the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "FB",
+          "value": "bit 4 (0x0010)",
+          "name": "Fan bad (general error)",
+          "action": "",
+          "reset": "Write D000 bit 2 'Reset errors' (0x0004) after the cause is gone",
+          "causes": "Set together with every other error; not stored in the error history"
+        },
+        {
+          "code": "TFM",
+          "value": "bit 5 (0x0020)",
+          "name": "Motor overheated",
+          "action": "",
+          "reset": "Write D000 bit 2 'Reset errors' (0x0004) after the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "HLL",
+          "value": "bit 6 (0x0040)",
+          "name": "Hall sensor error",
+          "action": "",
+          "reset": "Write D000 bit 2 'Reset errors' (0x0004) after the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "BLK",
+          "value": "bit 7 (0x0080)",
+          "name": "Locked motor",
+          "action": "",
+          "reset": "Write D000 bit 2 'Reset errors' (0x0004) after the cause is gone",
+          "causes": "Rotor blocked; also raised when the shedding function runs out of start attempts"
+        },
+        {
+          "code": "UzLow",
+          "value": "bit 12 (0x1000)",
+          "name": "DC-link undervoltage",
+          "action": "",
+          "reset": "Write D000 bit 2 'Reset errors' (0x0004) after the cause is gone",
+          "causes": "Not stored in the error history"
+        }
+      ]
+    },
+    {
+      "name": "Warnings (Warning D012)",
+      "codes": [
+        {
+          "code": "I_Limit",
+          "value": "bit 0 (0x0001)",
+          "name": "Current limitation active",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "P_Limit",
+          "value": "bit 2 (0x0004)",
+          "name": "Power limitation active",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "TE_high",
+          "value": "bit 3 (0x0008)",
+          "name": "Output stage temperature high",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "TM_high",
+          "value": "bit 4 (0x0010)",
+          "name": "Motor temperature high",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "TEI_high",
+          "value": "bit 5 (0x0020)",
+          "name": "Interior electronics temperature high",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "UzLow",
+          "value": "bit 6 (0x0040)",
+          "name": "DC-link voltage low",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "Brake",
+          "value": "bit 7 (0x0080)",
+          "name": "Braking: driven hard the wrong way by an outside force for a long time",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "n_Low",
+          "value": "bit 9 (0x0200)",
+          "name": "Speed below the running-monitor limit",
+          "action": "Error relay drops",
+          "reset": "",
+          "causes": "Actual speed under the limit set in D145 (D145 = 0 turns this off)"
+        },
+        {
+          "code": "Cable break",
+          "value": "bit 10 (0x0400)",
+          "name": "Cable break at the analogue set-value input",
+          "action": "",
+          "reset": "",
+          "causes": "Input voltage below the cable-break limit (D15F)"
+        },
+        {
+          "code": "UzHigh",
+          "value": "bit 12 (0x1000)",
+          "name": "DC-link voltage high",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "nGrenz",
+          "value": "bit 13 (0x2000)",
+          "name": "Limiting speed exceeded",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "UeHigh",
+          "value": "bit 14 (0x4000)",
+          "name": "Supply voltage high",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "LRF",
+          "value": "bit 15 (0x8000)",
+          "name": "Shedding function active",
+          "action": "",
+          "reset": "",
+          "causes": "Fan trying to free a stuck impeller (D150)"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Bit positions were read from the column layout of the encoding tables (MSB = bits 15-8, LSB = bits 7-0); the printed text labels in the warning table are shifted by one line, the bit order is not.",
+    "A warning means the limit for the matching error is almost reached."
+  ],
+  "source": {
+    "title": "MODBUS parameters ebm-papst series 84 / 112 / 150 / 200 Lite (MODBUS Lite Basic Functionality V5.01)",
+    "doc_number": "V5.01",
+    "url": "https://www.ebmpapst.com/content/dam/ebm-papst/loc/europe/gb/modbus-parameter-specifications/MODBUS%20Lite%20Basic%20Functionality%20V5_01.pdf",
+    "pages": "2.2 Reset p. 28, 2.42 error history pp. 57-58, 3.9 Motor status p. 65, 3.10 Warning p. 66"
+  },
+  "extra_sources": [],
+  "updated": "2026-12-10"
+}

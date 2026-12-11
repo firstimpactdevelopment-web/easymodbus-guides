@@ -1,0 +1,631 @@
+{
+  "slug": "m4m-error-codes",
+  "title": "ABB M4M 20 / M4M 30 network analyzer error, warning and alarm codes",
+  "short_title": "M4M error codes",
+  "controller": "ABB M4M 20 and M4M 30 network analyzers (Modbus RTU and Modbus TCP versions)",
+  "applies_to": [
+    "m4m-20-30"
+  ],
+  "summary": "The M4M splits its notifications into errors (self-diagnostics), warnings (wiring and settings) and alarms (user-set thresholds). The display lists them by name under Notifications. Over Modbus each one has a numeric event ID, which is what the notification logs return and what the active-flag bits follow.",
+  "reading": [
+    "Active state: read the 64-bit flag blocks with function 3, 4 registers each: errors 0x8A13, warnings 0x8A1F, alarms 0x8A25. 1 = active. The manual's alarm example puts simple alarm 1 at bit 0 and complex alarm 1 at bit 25; for errors and warnings it only says the bits follow the event list.",
+    "History: each log has a header and a 105-register data block of 15 entries (errors 0x6500/0x6510, alarms 0x65B0/0x65C0, warnings 0x6710/0x6720). Write 0 to Entry number (header + 1), 0 to Direction (header + 7), 1 to Get next (header + 0), then read the data block.",
+    "Each entry is a 3-register timestamp (0xYYMMDDHHMMSS), a category word (2 = error, 4 = warning, 8 = alarm), the event ID (the code below) and a 2-register duration in seconds. Unused entries read 0xFFFF.",
+    "Clear the stored logs with Notification reset on the display or by writing 1 to Reset logs (0x8F57).",
+    "These flag and log registers are not in this site's M4M register map; their addresses are from ABB's Modbus manual."
+  ],
+  "registers": [],
+  "groups": [
+    {
+      "name": "Errors (device self-diagnostics)",
+      "codes": [
+        {
+          "code": "40",
+          "value": "40",
+          "name": "Audit log error",
+          "action": "",
+          "reset": "",
+          "causes": "Problem with the internal audit log"
+        },
+        {
+          "code": "41",
+          "value": "41",
+          "name": "Firmware CRC error",
+          "action": "",
+          "reset": "",
+          "causes": "Stored firmware failed its checksum"
+        },
+        {
+          "code": "42",
+          "value": "42",
+          "name": "Persistent storage error",
+          "action": "",
+          "reset": "",
+          "causes": "Non-volatile memory problem"
+        },
+        {
+          "code": "43",
+          "value": "43",
+          "name": "RAM memory CRC error",
+          "action": "",
+          "reset": "",
+          "causes": "RAM check failed"
+        },
+        {
+          "code": "44",
+          "value": "44",
+          "name": "Firmware upgrade: invalid image",
+          "action": "",
+          "reset": "",
+          "causes": "Upgrade file not valid for this meter"
+        },
+        {
+          "code": "45",
+          "value": "45",
+          "name": "Firmware upgrade: maximum count reached",
+          "action": "",
+          "reset": "",
+          "causes": "Too many upgrade attempts"
+        },
+        {
+          "code": "46",
+          "value": "46",
+          "name": "Firmware upgrade error",
+          "action": "",
+          "reset": "",
+          "causes": "Upgrade did not complete"
+        },
+        {
+          "code": "47",
+          "value": "47",
+          "name": "Firmware upgrade: maximum invalid image count",
+          "action": "",
+          "reset": "",
+          "causes": "Repeated attempts with an invalid image"
+        },
+        {
+          "code": "51",
+          "value": "51",
+          "name": "Analog circuit reference error",
+          "action": "",
+          "reset": "",
+          "causes": "Measuring front-end reference fault"
+        },
+        {
+          "code": "52",
+          "value": "52",
+          "name": "Analog circuit temperature error",
+          "action": "",
+          "reset": "",
+          "causes": "Measuring front-end temperature out of range"
+        },
+        {
+          "code": "53",
+          "value": "53",
+          "name": "RTC circuit error",
+          "action": "",
+          "reset": "",
+          "causes": "Real-time clock fault"
+        }
+      ]
+    },
+    {
+      "name": "Warnings (installation and settings)",
+      "codes": [
+        {
+          "code": "1000",
+          "value": "1000",
+          "name": "U1 missing",
+          "action": "",
+          "reset": "",
+          "causes": "No voltage on L1 input"
+        },
+        {
+          "code": "1001",
+          "value": "1001",
+          "name": "U2 missing (not single-phase system)",
+          "action": "",
+          "reset": "",
+          "causes": "No voltage on L2 in a multi-phase network setting"
+        },
+        {
+          "code": "1002",
+          "value": "1002",
+          "name": "U3 missing (not single-phase system)",
+          "action": "",
+          "reset": "",
+          "causes": "No voltage on L3 in a multi-phase network setting"
+        },
+        {
+          "code": "1003",
+          "value": "1003",
+          "name": "Device not locked",
+          "action": "",
+          "reset": "",
+          "causes": "MID version (M4M 30-M) not yet locked; MID energy is not counted"
+        },
+        {
+          "code": "1004",
+          "value": "1004",
+          "name": "Power on line 1 below 0",
+          "action": "",
+          "reset": "",
+          "causes": "Export on L1, or reversed CT / swapped phase on L1"
+        },
+        {
+          "code": "1005",
+          "value": "1005",
+          "name": "Power on line 2 below 0",
+          "action": "",
+          "reset": "",
+          "causes": "Export on L2, or reversed CT / swapped phase on L2"
+        },
+        {
+          "code": "1006",
+          "value": "1006",
+          "name": "Power on line 3 below 0",
+          "action": "",
+          "reset": "",
+          "causes": "Export on L3, or reversed CT / swapped phase on L3"
+        },
+        {
+          "code": "1007",
+          "value": "1007",
+          "name": "Total power below 0",
+          "action": "",
+          "reset": "",
+          "causes": "Net export, or CT orientation errors"
+        },
+        {
+          "code": "1008",
+          "value": "1008",
+          "name": "Frequency out of the metering limit",
+          "action": "",
+          "reset": "",
+          "causes": "Supply frequency outside the measuring range"
+        },
+        {
+          "code": "1010",
+          "value": "1010",
+          "name": "Date not set",
+          "action": "",
+          "reset": "",
+          "causes": "Clock never set; historicals and logs have no timestamp"
+        },
+        {
+          "code": "1011",
+          "value": "1011",
+          "name": "Time not set",
+          "action": "",
+          "reset": "",
+          "causes": "Clock never set; historicals and logs have no timestamp"
+        },
+        {
+          "code": "1012",
+          "value": "1012",
+          "name": "U2 connected in single-phase setup",
+          "action": "",
+          "reset": "",
+          "causes": "Voltage present on L2 while network type is 1-phase"
+        },
+        {
+          "code": "1013",
+          "value": "1013",
+          "name": "U3 connected in single-phase setup",
+          "action": "",
+          "reset": "",
+          "causes": "Voltage present on L3 while network type is 1-phase"
+        },
+        {
+          "code": "1014",
+          "value": "1014",
+          "name": "I1 missing",
+          "action": "",
+          "reset": "",
+          "causes": "No current on CT input 1"
+        },
+        {
+          "code": "1015",
+          "value": "1015",
+          "name": "I2 missing (not single-phase system)",
+          "action": "",
+          "reset": "",
+          "causes": "No current on CT input 2"
+        },
+        {
+          "code": "1016",
+          "value": "1016",
+          "name": "I3 missing (not single-phase system)",
+          "action": "",
+          "reset": "",
+          "causes": "No current on CT input 3"
+        },
+        {
+          "code": "1017",
+          "value": "1017",
+          "name": "I2 connected in single-phase setup",
+          "action": "",
+          "reset": "",
+          "causes": "Current on CT input 2 while network type is 1-phase"
+        },
+        {
+          "code": "1018",
+          "value": "1018",
+          "name": "I3 connected in single-phase setup",
+          "action": "",
+          "reset": "",
+          "causes": "Current on CT input 3 while network type is 1-phase"
+        },
+        {
+          "code": "1019",
+          "value": "1019",
+          "name": "IN missing in 4-wire connection",
+          "action": "",
+          "reset": "",
+          "causes": "Neutral CT selected (4CT) but no neutral current"
+        },
+        {
+          "code": "1020",
+          "value": "1020",
+          "name": "IN connected in non 4-wire connection",
+          "action": "",
+          "reset": "",
+          "causes": "Neutral current measured while network type has no neutral CT"
+        },
+        {
+          "code": "1021",
+          "value": "1021",
+          "name": "Phase 1 connected to neutral",
+          "action": "",
+          "reset": "",
+          "causes": "L1 voltage terminal wired to neutral"
+        },
+        {
+          "code": "1022",
+          "value": "1022",
+          "name": "Phase 2 connected to neutral",
+          "action": "",
+          "reset": "",
+          "causes": "L2 voltage terminal wired to neutral"
+        },
+        {
+          "code": "1023",
+          "value": "1023",
+          "name": "Phase 3 connected to neutral",
+          "action": "",
+          "reset": "",
+          "causes": "L3 voltage terminal wired to neutral"
+        },
+        {
+          "code": "1024",
+          "value": "1024",
+          "name": "Pulse 1 merged",
+          "action": "",
+          "reset": "",
+          "causes": "Pulse output 1 too fast for the set pulse length at the measured power"
+        },
+        {
+          "code": "1025",
+          "value": "1025",
+          "name": "Pulse 2 merged",
+          "action": "",
+          "reset": "",
+          "causes": "Pulse output 2 too fast for the set pulse length at the measured power"
+        },
+        {
+          "code": "1026",
+          "value": "1026",
+          "name": "Pulse 3 merged",
+          "action": "",
+          "reset": "",
+          "causes": "Pulse output 3 too fast for the set pulse length at the measured power"
+        },
+        {
+          "code": "1027",
+          "value": "1027",
+          "name": "Pulse 4 merged",
+          "action": "",
+          "reset": "",
+          "causes": "Pulse output 4 too fast for the set pulse length at the measured power"
+        },
+        {
+          "code": "1028",
+          "value": "1028",
+          "name": "Pulse 5 merged",
+          "action": "",
+          "reset": "",
+          "causes": "Pulse output 5 too fast for the set pulse length at the measured power"
+        },
+        {
+          "code": "1029",
+          "value": "1029",
+          "name": "Pulse 6 merged",
+          "action": "",
+          "reset": "",
+          "causes": "Pulse output 6 too fast for the set pulse length at the measured power"
+        },
+        {
+          "code": "1030",
+          "value": "1030",
+          "name": "Power fail",
+          "action": "",
+          "reset": "",
+          "causes": "Auxiliary supply lost; energy saved to non-volatile memory"
+        }
+      ]
+    },
+    {
+      "name": "Alarms (user-configured)",
+      "codes": [
+        {
+          "code": "2013",
+          "value": "2013",
+          "name": "Simple alarm 1",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2014",
+          "value": "2014",
+          "name": "Simple alarm 2",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2015",
+          "value": "2015",
+          "name": "Simple alarm 3",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2016",
+          "value": "2016",
+          "name": "Simple alarm 4",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2017",
+          "value": "2017",
+          "name": "Simple alarm 5",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2018",
+          "value": "2018",
+          "name": "Simple alarm 6",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2019",
+          "value": "2019",
+          "name": "Simple alarm 7",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2020",
+          "value": "2020",
+          "name": "Simple alarm 8",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2021",
+          "value": "2021",
+          "name": "Simple alarm 9",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2022",
+          "value": "2022",
+          "name": "Simple alarm 10",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2023",
+          "value": "2023",
+          "name": "Simple alarm 11",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2024",
+          "value": "2024",
+          "name": "Simple alarm 12",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2025",
+          "value": "2025",
+          "name": "Simple alarm 13",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2026",
+          "value": "2026",
+          "name": "Simple alarm 14",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2027",
+          "value": "2027",
+          "name": "Simple alarm 15",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2028",
+          "value": "2028",
+          "name": "Simple alarm 16",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2029",
+          "value": "2029",
+          "name": "Simple alarm 17",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2030",
+          "value": "2030",
+          "name": "Simple alarm 18",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2031",
+          "value": "2031",
+          "name": "Simple alarm 19",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2032",
+          "value": "2032",
+          "name": "Simple alarm 20",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2033",
+          "value": "2033",
+          "name": "Simple alarm 21",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2034",
+          "value": "2034",
+          "name": "Simple alarm 22",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2035",
+          "value": "2035",
+          "name": "Simple alarm 23",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2036",
+          "value": "2036",
+          "name": "Simple alarm 24",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2037",
+          "value": "2037",
+          "name": "Simple alarm 25",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Threshold set under I/O > Alarms"
+        },
+        {
+          "code": "2038",
+          "value": "2038",
+          "name": "Complex alarm 1",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Logic set under Complex alarms"
+        },
+        {
+          "code": "2039",
+          "value": "2039",
+          "name": "Complex alarm 2",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Logic set under Complex alarms"
+        },
+        {
+          "code": "2040",
+          "value": "2040",
+          "name": "Complex alarm 3",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Logic set under Complex alarms"
+        },
+        {
+          "code": "2041",
+          "value": "2041",
+          "name": "Complex alarm 4",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Logic set under Complex alarms"
+        },
+        {
+          "code": "2042",
+          "value": "2042",
+          "name": "Complex alarm 5",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Logic set under Complex alarms"
+        },
+        {
+          "code": "2043",
+          "value": "2043",
+          "name": "Complex alarm 6",
+          "action": "Logged; can switch an I/O output if set up that way",
+          "reset": "",
+          "causes": "Logic set under Complex alarms"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Neutral-CT warnings (1019, 1020) and I/O pulses 5-6 only apply to variants with those inputs and outputs.",
+    "Warning 1003 appears only on MID (-M) versions.",
+    "The warnings header Direction register is printed as 6517 in the manual; following the pattern of the other two headers it is most likely 0x6717. Check on a live meter."
+  ],
+  "source": {
+    "title": "Communication protocol - Modbus manual, M4M network analyzers",
+    "doc_number": "2CSG445050D0201 v1.05",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CSG445050D0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+    "pages": "38-44"
+  },
+  "extra_sources": [
+    {
+      "title": "Network Analyzer M4M 30 / M4M 30-M / M4M 32 User manual",
+      "doc_number": "2CSG445042D0201",
+      "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CSG445042D0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+      "pages": "28, 42, 80-82"
+    }
+  ],
+  "updated": "2026-12-10"
+}

@@ -167,7 +167,7 @@ footer a{color:var(--mut);text-decoration:underline}
    "url": "https://easymodbus.com/modbus-register-maps/eastron/sdm630mct",
    "name": "Eastron SDM630MCT Modbus Register List & Map | Easy Modbus",
    "description": "Eastron SDM630MCT Modbus register map: 109 registers with addresses, data types, word order, scaling and units, plus integration notes and a free CSV.",
-   "dateModified": "2026-10-28",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://easymodbus.com/#site"
    },
@@ -202,7 +202,7 @@ footer a{color:var(--mut);text-decoration:underline}
     "name": "Easy Modbus",
     "url": "https://easymodbus.com/"
    },
-   "dateModified": "2026-10-28",
+   "dateModified": "2026-12-10",
    "isBasedOn": {
     "@type": "CreativeWork",
     "name": "Eastron SDM630MCT Smart Meter Modbus Protocol Implementation V1.7",
@@ -340,7 +340,7 @@ footer a{color:var(--mut);text-decoration:underline}
 </div></div>
 <main class="wrap">
 <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/modbus-register-maps/">Modbus register maps</a></li><li><a href="/modbus-register-maps/eastron/">Eastron</a></li><li aria-current="page">SDM630MCT</li></ol>
-<p class="eyebrow">Energy meter &middot; Modbus register map</p><h1><span class="mfr">Eastron</span> SDM630MCT Modbus register map</h1><p class="updated">Updated 28 October 2026</p>
+<p class="eyebrow">Energy meter &middot; Modbus register map</p><h1><span class="mfr">Eastron</span> SDM630MCT Modbus register map</h1><p class="updated">Updated 10 December 2026</p>
 
 <div class="answer"><b>Short answer</b><p>The SDM630MCT is Eastron&#x27;s three-phase, CT-connected (1 A / 5 A CT secondary) DIN-rail multifunction meter with an RS485 Modbus RTU port. Every value is a 32-bit IEEE-754 float, high register first: live readings and energy in input registers (function 04) and settings in holding registers (function 03 read, 16 write). This map covers the full input table plus the demand, wiring, RS485, CT/PT ratio, pulse and reset settings.</p>
 <p>This page lists <strong>109 Modbus registers</strong> for the Eastron SDM630MCT &mdash; 12 writable &mdash;
@@ -360,6 +360,9 @@ Eastron&rsquo;s own free documentation (linked below) and checked against it.</p
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>All values, including settings, are 32-bit floats (ABCD).</li><li>Odd register counts are rejected.</li><li>Power factor sign shows current direction, not leading/lagging.</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>Defaults: address 1, 9600 baud, no parity, 1 stop bit.</li><li>Baud 2400-38400.</li><li>Terminate both bus ends with 120 ohm; up to 32 nodes and 1200 m per segment.</li></ul>
 <h3>Watch out for</h3><ul class="notes"><li>CT and PT ratios (40063 / 40065) need the password first and are not settable on MID versions.</li><li>The meter does not answer broadcasts (address 0).</li></ul>
+<h3 id="startup">Commissioning sequence</h3><p class="count">The order to bring the unit up on Modbus, from Eastron&rsquo;s manuals in short. Use the manual for the full procedure and its safety steps.</p><ol class="notes"><li>Wire RS485 A to A and B to B in a daisy chain with screened twisted pair, screen to the Gnd terminal. Fit 120 ohm (0.25 W or more) at both ends; a closed loop needs none. Up to 32 nodes and 1200 m.</li><li>On the meter, long-press the E button to enter set-up and enter the password (1000 by default; the display shows Err if it is wrong).</li><li>Set the Modbus address (001-247), baud (2400-38400, default 9600), parity (default none) and stop bits.</li><li>Set CT: choose the CT secondary (5 A or 1 A), then the CT ratio. Set PT only if VTs are used (PT secondary default 400 V).</li><li>Set the supply system (3P4W default, 3P3W or 1P2W) and the demand interval (0, 5, 8, 10, 15, 20, 30 or 60 min, default 60).</li><li>If a CT was mounted backwards, flip that phase under SET sys cont (current direction, default Frd) instead of rewiring.</li><li>First read: function 04, start 0, 2 registers (phase 1 volts). Then poll in blocks of 60 registers or fewer.</li><li>To change protected settings over Modbus: write the password as a float to 40025 (wire 0x0018), check 40015 (0x000E) reads 1, write the setting with function 16, then write any value to 40015 to lock again.</li></ol>
+<h3 id="field-notes">Field notes</h3><ul class="notes"><li>The password unlock lasts one minute. Reading the Password or Password Lock register restarts that minute; writing the lock register or power-cycling locks again.</li><li>Word order can be flipped by writing 2141.0 to the meter&#x27;s Register Order register: the meter learns the order from how that float arrives. The document does not give that register&#x27;s address. If every float suddenly reads as nonsense, suspect this before the wiring.</li><li>A single-register read does not raise an exception: for SCADA compatibility the meter answers with an instrument-type value. A poll that &#x27;works&#x27; with count 1 is not returning a measurement.</li><li>Reset over Modbus is register 461457 (wire 0xF010): 0x0000 clears maximum demand, 0x0003 clears the resettable energy registers 30385-30395. The main import/export totals are not reset this way.</li><li>Demand period 0 turns the demand registers into live values and the max-demand registers into a plain maximum since the last demand reset.</li><li>Energy is a 32-bit float (display tops out at 9,999,999.9 kWh). A float keeps about 7 significant digits, so above 1,000,000 kWh each step is about 0.06 kWh; poll the resettable energy if you need fine resolution on a large total.</li><li>The protocol gives the CT ratio register a range of 1-2000, while the user manual&#x27;s display menu allows 0001-9999. Ratios above 2000 may have to be set on the display.</li><li>The -TCP variant uses Modbus TCP on port 502 with DHCP off by default and IP 192.168.1.200.</li></ul>
+<p class="updated">Notes from: <a href="https://www.eastroneurope.com/images/uploads/products/protocol/SDM630MCT_MODBUS_Protocol_V1.7.pdf" rel="nofollow noopener" target="_blank">Eastron SDM630MCT Smart Meter Modbus Protocol Implementation V1.7</a> (V1.7), pages 1-2, 6-9, 9-12; <a href="https://www.eastrongroup.com/eastrongroup/2024/08/21/eastronsdm630mctseriesusermanual.pdf" rel="nofollow noopener" target="_blank">SDM630MCT Series User Manual</a> (2024 V1.0), pages 6, 15-26. Wording is ours; check the current document before you rely on it.</p>
 </section>
 <h2 id="registers">Eastron SDM630MCT Modbus registers</h2>
 <p class="count">Address = 0-based wire address (the documented number is shown under it when it differs) &middot;

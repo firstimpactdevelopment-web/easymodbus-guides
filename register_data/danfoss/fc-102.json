@@ -1005,7 +1005,39 @@
       "Parameter writes go to RAM only unless coil 65 is set to 1; RAM changes are lost at power-down.",
       "If 8-02 was changed to an option slot (e.g. after a fieldbus option was fitted), Modbus control words on the FC port are ignored.",
       "Pressing [Stop/Reset] on the keypad or selecting local in 3-13 Reference Site blocks bus control (STW bit 9 = 0)."
-    ]
+    ],
+    "startup": [
+      "Wire RS-485 to control terminals 68 (P, +) and 69 (N, -) with the screen/common on 61; turn switch S801 ON only on the drives at the two ends of the bus.",
+      "Set 8-30 Protocol = [2] Modbus RTU, then 8-31 Address, 8-32 Baud Rate and 8-33 Parity / Stop Bits; switch the drive off and on so 8-30 takes effect.",
+      "Check 8-02 Control Source = FC port and 8-01 Control Site, and press [Auto On] so the drive is not in Hand/Off (STW bit 9 must read 1).",
+      "Choose the bus-loss reaction: 8-03 Control Word Timeout Time and 8-04 Control Word Timeout Function.",
+      "Read 8-80 Bus Message Count and 8-81 Bus Error Count (registers 8800 / 8810) while polling; a rising error count points at wiring, termination or baud/parity.",
+      "Write CTW 047Ch to register 50000 and the reference to 50010, then confirm STW (50200) shows running.",
+      "Decide how trips should clear: 14-20 Reset Mode (set per site; the guide prints no default) and 14-21 Automatic Restart Time (default 10 s, 0-600 s)."
+    ],
+    "field_notes": [
+      "STW bit 3 = trip and bit 6 = trip lock. CTW bit 7 (0->1 edge) only clears a plain trip after its cause is gone; a trip lock needs the mains switched off first.",
+      "The alarm number behind a trip is in 15-30 Alarm Log: Error Code: write the index (0 = newest) to register 9 (address 8), then read register 15300.",
+      "Alarm 17 Control Word Timeout only appears when 8-04 is not Off; with [5] Stop and trip the drive warns, ramps down, then trips and needs a reset.",
+      "With an automatic reset mode in 14-20 the motor can restart without warning. When the auto-reset count is used up within 10 minutes, the drive falls back to manual reset.",
+      "After a reset from the keypad [Reset] key, press [Auto On] to give control back to the bus.",
+      "In fire mode (24-0*) the drive ignores most alarms; warning 202 Fire Mode Limits Exceeded records that it did so and clears only on a power cycle."
+    ],
+    "sources": [
+      {
+        "title": "VLT HVAC Drive FC 102 Programming Guide (software 7.61)",
+        "doc_number": "AU430028034214en-001901",
+        "url": "https://assets.danfoss.com/documents/435027/AU430028034214en-001901.pdf",
+        "pages": "8-80..8-85 p. 240; 14-20/14-21 pp. 367-368; 15-30 p. 400; alarm/warning list and words pp. 701-722; alarm descriptions from p. 725"
+      },
+      {
+        "title": "VLT HVAC Drive FC 102 Design Guide 1.1-90 kW",
+        "doc_number": "MG11BC02",
+        "url": "https://assets.danfoss.com/documents/272734/AJ299549559248en-001801.pdf",
+        "pages": "S801 switch p. 110; RS-485 network connection p. 130"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "verified": {
     "date": "2026-10-16",

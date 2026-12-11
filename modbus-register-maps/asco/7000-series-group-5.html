@@ -167,7 +167,7 @@ footer a{color:var(--mut);text-decoration:underline}
    "url": "https://easymodbus.com/modbus-register-maps/asco/7000-series-group-5",
    "name": "ASCO Group 5 Modbus Register List & Map | Easy Modbus",
    "description": "ASCO Group 5 Modbus register map: 35 registers with addresses, data types, scaling and units, plus integration notes and a free CSV.",
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://easymodbus.com/#site"
    },
@@ -204,7 +204,7 @@ footer a{color:var(--mut);text-decoration:underline}
     "name": "Easy Modbus",
     "url": "https://easymodbus.com/"
    },
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-10",
    "isBasedOn": {
     "@type": "CreativeWork",
     "name": "Connectivity to the ASCO Power Manager Xp & 7000 Series Group 5 Controller via Modbus",
@@ -334,7 +334,7 @@ footer a{color:var(--mut);text-decoration:underline}
 </div></div>
 <main class="wrap">
 <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/modbus-register-maps/">Modbus register maps</a></li><li><a href="/modbus-register-maps/asco/">ASCO</a></li><li aria-current="page">7000 Series Group 5 transfer switch controller (Modbus RTU)</li></ol>
-<p class="eyebrow">Transfer switch controller &middot; Modbus register map</p><h1><span class="mfr">ASCO</span> 7000 Series Group 5 transfer switch controller (Modbus RTU) Modbus register map</h1><p class="updated">Updated 17 November 2026</p>
+<p class="eyebrow">Transfer switch controller &middot; Modbus register map</p><h1><span class="mfr">ASCO</span> 7000 Series Group 5 transfer switch controller (Modbus RTU) Modbus register map</h1><p class="updated">Updated 10 December 2026</p>
 
 <div class="answer"><b>Short answer</b><p>The Group 5 controller runs ASCO 7000 Series automatic transfer switches. Through its Modbus RTU interface it reports normal and emergency source voltages and frequencies, switch position, source availability, phase rotation, alarms, the transfer-sequence state with its timer value, active features and the event log.</p>
 <p>This page lists <strong>35 Modbus registers</strong> for the ASCO 7000 Series Group 5 transfer switch controller (Modbus RTU) &mdash; 1 writable &mdash;
@@ -354,6 +354,9 @@ ASCO&rsquo;s own free documentation (linked below) and checked against it.</p></
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>Maximum 12 registers per read; larger reads return an exception.</li><li>RTU only, 8 data bits, no parity, 1 stop bit; replies within 50 ms.</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>Maximum 64 bytes per packet.</li></ul>
 <h3>Watch out for</h3><ul class="notes"><li>Wire addresses 0-10 and 55-99 (40001-40011, 40056-40100) are undefined; avoid reads that span them.</li></ul>
+<h3 id="startup">Commissioning sequence</h3><p class="count">The order to bring the unit up on Modbus, from ASCO&rsquo;s manuals in short. Use the manual for the full procedure and its safety steps.</p><ol class="notes"><li>Set the Modbus address and baud rate on the Group 5 controller; the Modbus document points to the Group 5 Controller User&#x27;s Guide 381333-126 for this.</li><li>Wire the RS-485 bus and set the master to RTU, 8 data bits, no parity, 1 stop bit.</li><li>Test with FC03 from wire address 16, 3 registers: it returns normal voltages A-B, B-C, C-A in whole volts.</li><li>Build the poll list in blocks of 12 registers or fewer, and never span the undefined gaps (wire 0-10 and 55-99).</li><li>Poll 14 (switch position, source available), 39 (alarms and lockout), 40-41 (transfer state and its data) and the voltages and frequencies.</li><li>To read the event log, write the event number to wire 44 with FC06, then read 45-53 with FC03; 54 holds the number of stored events.</li></ol>
+<h3 id="field-notes">Field notes</h3><ul class="notes"><li>CPStateData (wire 41) changes meaning with the state in 40: seconds left for running timers, phase difference in degrees x 10 while waiting for in-phase or in-sync, and minutes left in state 0 when the exerciser runs without load.</li><li>In state 36 (power-up inhibit) the state data tells why: 1 = sources not acceptable, 2 = switch position unknown, 3 = transfer inhibit signal.</li><li>State 255 is a transition; keep showing the last state instead of alarming on it.</li><li>Writing to a read-only register returns exception 02, a bad value returns 03.</li><li>The controller answers within 50 ms. A FC16 write can preset at most 10 registers (writable: wire 44 and 101-173).</li><li>Feature 11C schedules work like the event log: write the schedule number to 40112 first, then read or write 40113-40117.</li><li>The prose examples quote register numbers that do not follow the map&#x27;s minus-40001 rule (the TDES write example names 40132 and sends 0x84 = 132). The settings table is not in this revision, so read a settings register back before writing it.</li></ul>
+<p class="updated">Notes from: <a href="https://ccontrols.com/support/dp/Asco%207000%20Group%205.pdf" rel="nofollow noopener" target="_blank">Connectivity to the ASCO Power Manager Xp &amp; 7000 Series Group 5 Controller via Modbus</a> (381339-221 I), pages 1 (format, timing), 10-11 (function codes, event log access, exceptions), 18-22 (register map, state lookup table). Wording is ours; check the current document before you rely on it.</p>
 </section>
 <h2 id="registers">ASCO 7000 Series Group 5 transfer switch controller (Modbus RTU) Modbus registers</h2>
 <p class="count">Address = 0-based wire address (the documented number is shown under it when it differs) &middot;

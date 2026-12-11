@@ -1,0 +1,2185 @@
+{
+  "slug": "vlt-fc-series-alarm-codes",
+  "title": "Danfoss VLT FC 102 / FC 202 / FC 301/302 alarm and warning codes",
+  "short_title": "VLT FC-series alarm codes",
+  "controller": "VLT HVAC Drive FC 102, VLT AQUA Drive FC 202, VLT AutomationDrive FC 301/FC 302",
+  "applies_to": [
+    "fc-102",
+    "fc-202",
+    "fc-302"
+  ],
+  "summary": "The three VLT FC-series drives share one numbered list: the keypad shows the number with WARNING or ALARM, and the same number is what the alarm log returns over Modbus. Each code is a warning, a trip (alarm) or a trip lock; many can be set to warning or trip in a parameter. Trips reset from the keypad, a digital input or control word bit 7; a trip lock needs the mains switched off first.",
+  "reading": [
+    "Live state: poll STW at register 50200 (address 50199). Bit 3 = tripped, bit 6 = trip locked, bit 7 = warning active.",
+    "Which alarm: 15-30 Alarm Log: Error Code is a 10-entry array (Uint16) at register 15300 (address 15299). Write the index (0 = newest, 9 = oldest) to register 9 (address 8, IND), then read 15300. The number returned is the code in the Modbus value column. 15-31 holds a detail value and 15-32 the time. FC 301/302 calls the group 15-3* Fault Log. Warnings are not logged.",
+    "Live bit view: 16-90/16-91 Alarm Words and 16-92/16-93 Warning Words are 32-bit bit maps (high word first). The bit tables below are from the FC 102 guide; the 16-90 and 16-92 columns are the same in the FC 202 and FC 301/302 guides (16-91/16-93 differ slightly).",
+    "16-90 Alarm Word (address 16899, UINT32) bits, same on FC 102 / 202 / 302: 0 = 28 Brake check, 1 = 69 Power card temp, 2 = 14 Ground fault, 3 = 65 Control card temp, 4 = 17 Control word timeout, 5 = 13 Overcurrent, 6 = 12 Torque limit, 7 = 11 Motor thermistor, 8 = 10 Motor ETR, 9 = 9 Inverter overload, 10 = 8 DC undervolt, 11 = 7 DC overvolt, 12 = 16 Short circuit, 13 = 33 Inrush fault, 14 = 4 Mains phase loss, 15 = AMA not OK, 16 = 2 Live zero, 17 = 38 Internal fault, 18 = 26 Brake overload, 19 = 30 U phase loss, 20 = 31 V phase loss, 21 = 32 W phase loss, 22 = 34 Fieldbus fault, 23 = 47 24 V supply low, 24 = 36 Mains failure, 25 = 48 1.8 V supply low, 26 = 25 Brake resistor, 27 = 27 Brake IGBT, 28 = 67 Option change, 29 = 80 Drive initialized, 30 = 68 Safe stop, 31 = 63 Mechanical brake low.",
+    "16-92 Warning Word (address 16919, UINT32) bits: 0 = 28 Brake check, 1 = 69 Power card temp, 2 = 14 Earth fault, 3 = 65 Control card temp, 4 = 17 Control word timeout, 5 = 13 Overcurrent, 6 = 12 Torque limit, 7 = 11 Motor thermistor, 8 = 10 Motor ETR, 9 = 9 Inverter overload, 10 = 8 DC undervolt, 11 = 7 DC overvolt, 12 = 6 DC voltage low, 13 = 5 DC voltage high, 14 = 4 Mains phase loss, 15 = 3 No motor, 16 = 2 Live zero, 17 = 1 10 V low, 18 = 26 Brake overload, 19 = 25 Brake resistor, 20 = 27 Brake IGBT, 21 = 49 Speed limit, 22 = 34 Fieldbus fault, 23 = 47 24 V supply low, 24 = 36 Mains failure, 25 = 59 Current limit, 26 = 66 Low temp, 27 = 64 Voltage limit, 28 = 90 Encoder loss, 29 = 62 Output frequency limit, 30 = 68 Safe stop, 31 = extended status word active.",
+    "Reset over Modbus: CTW bit 7 resets on its 0->1 edge (write the word with bit 7 set, then clear it). It only clears trips whose cause is gone; a trip lock needs a mains power cycle first. 14-20 Reset Mode can reset automatically, except alarms marked as not auto-resettable.",
+    "The Modbus value is given for codes that can trip. Codes that are only warnings never reach the alarm log; watch STW bit 7 and the warning words for them."
+  ],
+  "registers": [
+    {
+      "model": "fc-102",
+      "table": "holding_register",
+      "address": 50199,
+      "use": "STW: bit 3 = trip, bit 6 = trip lock, bit 7 = warning"
+    },
+    {
+      "model": "fc-102",
+      "table": "holding_register",
+      "address": 49999,
+      "use": "CTW: bit 7 0->1 edge resets a trip (bit 10 must be 1)"
+    },
+    {
+      "model": "fc-102",
+      "table": "holding_register",
+      "address": 16899,
+      "use": "16-90 Alarm Word (bit map below)"
+    },
+    {
+      "model": "fc-102",
+      "table": "holding_register",
+      "address": 16909,
+      "use": "16-91 Alarm Word 2"
+    },
+    {
+      "model": "fc-102",
+      "table": "holding_register",
+      "address": 16919,
+      "use": "16-92 Warning Word (bit map below)"
+    },
+    {
+      "model": "fc-102",
+      "table": "holding_register",
+      "address": 16929,
+      "use": "16-93 Warning Word 2"
+    },
+    {
+      "model": "fc-202",
+      "table": "holding_register",
+      "address": 50199,
+      "use": "STW: bit 3 = trip, bit 6 = trip lock, bit 7 = warning"
+    },
+    {
+      "model": "fc-202",
+      "table": "holding_register",
+      "address": 49999,
+      "use": "CTW: bit 7 0->1 edge resets a trip (bit 10 must be 1)"
+    },
+    {
+      "model": "fc-202",
+      "table": "holding_register",
+      "address": 16899,
+      "use": "16-90 Alarm Word (bit map below)"
+    },
+    {
+      "model": "fc-202",
+      "table": "holding_register",
+      "address": 16909,
+      "use": "16-91 Alarm Word 2"
+    },
+    {
+      "model": "fc-202",
+      "table": "holding_register",
+      "address": 16919,
+      "use": "16-92 Warning Word (bit map below)"
+    },
+    {
+      "model": "fc-202",
+      "table": "holding_register",
+      "address": 16929,
+      "use": "16-93 Warning Word 2"
+    },
+    {
+      "model": "fc-302",
+      "table": "holding_register",
+      "address": 50199,
+      "use": "STW: bit 3 = trip, bit 6 = trip lock, bit 7 = warning"
+    },
+    {
+      "model": "fc-302",
+      "table": "holding_register",
+      "address": 49999,
+      "use": "CTW: bit 7 0->1 edge resets a trip (bit 10 must be 1)"
+    },
+    {
+      "model": "fc-302",
+      "table": "holding_register",
+      "address": 16899,
+      "use": "16-90 Alarm Word (bit map below)"
+    },
+    {
+      "model": "fc-302",
+      "table": "holding_register",
+      "address": 16909,
+      "use": "16-91 Alarm Word 2"
+    },
+    {
+      "model": "fc-302",
+      "table": "holding_register",
+      "address": 16919,
+      "use": "16-92 Warning Word (bit map below)"
+    },
+    {
+      "model": "fc-302",
+      "table": "holding_register",
+      "address": 16929,
+      "use": "16-93 Warning Word 2"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Supply, DC link and internal supplies",
+      "codes": [
+        {
+          "code": "4",
+          "name": "Mains Phase Loss",
+          "value": "4",
+          "action": "FC 102: warning, trip (selectable), trip lock; FC 202: warning (selectable), trip (selectable), trip lock (selectable); FC 301/302: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "A supply phase is missing, supply imbalance is too high, or the input rectifier is faulty. Reaction set in 14-12."
+        },
+        {
+          "code": "5",
+          "name": "DC Link Voltage High",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "DC-link voltage is above the high warning level. The drive keeps running."
+        },
+        {
+          "code": "6",
+          "name": "DC Link Voltage Low",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "DC-link voltage is below the low warning level. The drive keeps running."
+        },
+        {
+          "code": "7",
+          "name": "DC Overvoltage",
+          "value": "7",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "DC-link voltage too high, usually energy coming back from the motor on fast deceleration. Lengthen the ramp, use a brake resistor (2-10) or overvoltage control (2-17)."
+        },
+        {
+          "code": "8",
+          "name": "DC Under Voltage",
+          "value": "8",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "DC-link voltage too low: low or lost supply. Check the supply matches the drive rating."
+        },
+        {
+          "code": "33",
+          "name": "Inrush Fault",
+          "value": "33",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Too many power-ups in a short time."
+        },
+        {
+          "code": "36",
+          "name": "Mains Failure",
+          "value": "36",
+          "action": "FC 102: warning (selectable), trip (selectable); FC 202: warning, trip; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Supply lost while 14-10 Mains Failure is set to a function."
+        },
+        {
+          "code": "37",
+          "name": "Phase Imbalance",
+          "value": "37",
+          "action": "FC 202 and FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Current imbalance between the power units."
+        },
+        {
+          "code": "46",
+          "name": "Power Card Supply",
+          "value": "46",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "A power card supply (24 V, 5 V or +/-18 V from the switch-mode supply) is out of range; a faulty heat sink fan can also cause it."
+        },
+        {
+          "code": "47",
+          "name": "24 V Supply Low",
+          "value": "47",
+          "action": "FC 102: trip lock; FC 202: warning, trip, trip lock; FC 301/302: warning, trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Control card 24 V DC (terminal 12) is below 18 V. Check the external load on it."
+        },
+        {
+          "code": "48",
+          "name": "1.8 V Supply Low",
+          "value": "48",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Control card 1.8 V supply out of range."
+        },
+        {
+          "code": "144",
+          "name": "Inrush Supply",
+          "value": "144",
+          "action": "Alarm (trip) (per the description list; no marks in the code list)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "A supply voltage on the inrush card is out of range."
+        },
+        {
+          "code": "145",
+          "name": "External SCR Disable",
+          "value": "145",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Voltage imbalance between series DC-link capacitors."
+        },
+        {
+          "code": "146",
+          "name": "Mains Voltage",
+          "value": "146",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Mains voltage outside the operating range."
+        },
+        {
+          "code": "147",
+          "name": "Mains Frequency",
+          "value": "147",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Mains frequency outside the operating range."
+        },
+        {
+          "code": "300",
+          "name": "Mains cont. fault",
+          "value": "300",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "301",
+          "name": "SC cont. fault",
+          "action": "",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "432",
+          "name": "Inrush Mode Error",
+          "value": "432",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "An inrush card reported the wrong mode."
+        }
+      ]
+    },
+    {
+      "name": "Motor, current and load",
+      "codes": [
+        {
+          "code": "3",
+          "name": "No Motor",
+          "value": "3",
+          "action": "FC 102: warning, trip (selectable); FC 202: warning (selectable); FC 301/302: warning (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Nothing is connected to the drive output. Check the motor cable."
+        },
+        {
+          "code": "9",
+          "name": "Inverter Overload",
+          "value": "9",
+          "action": "FC 102: trip; FC 202: warning, trip; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Inverter thermal counter: warning at 90 %, trip at 100 %. Current too high for too long; cannot reset until the counter drops below 90 %."
+        },
+        {
+          "code": "10",
+          "name": "Motor ETR Overtemperature",
+          "value": "10",
+          "action": "FC 102: warning, trip; FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Motor thermal model (ETR) says the motor is too hot. Check motor load and the motor data in 1-20 to 1-25; 1-90 picks warning or trip."
+        },
+        {
+          "code": "11",
+          "name": "Motor Thermistor Overtemperature",
+          "value": "11",
+          "action": "FC 102: warning, trip; FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Motor thermistor is hot or disconnected; 1-90 picks warning or trip."
+        },
+        {
+          "code": "12",
+          "name": "Torque Limit",
+          "value": "12",
+          "action": "FC 102: warning; FC 202: warning, trip; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Torque is above 4-16 (motor) or 4-17 (generator) torque limit; 14-25 sets the trip delay."
+        },
+        {
+          "code": "13",
+          "name": "Overcurrent",
+          "value": "13",
+          "action": "FC 102: trip lock; FC 202: warning, trip, trip lock; FC 301/302: warning, trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Peak current limit (about 200 % of rated) exceeded: shock load, fast acceleration of a high-inertia load, or wrong motor data."
+        },
+        {
+          "code": "14",
+          "name": "Earth (Ground) Fault",
+          "value": "14",
+          "action": "FC 102: trip; FC 202: warning, trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Current leaking from an output phase to ground, in the motor cable or the motor."
+        },
+        {
+          "code": "16",
+          "name": "Short Circuit",
+          "value": "16",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Short circuit in the motor or the motor wiring."
+        },
+        {
+          "code": "30",
+          "name": "Motor Phase U Missing",
+          "value": "30",
+          "action": "FC 202: warning (selectable), trip (selectable), trip lock (selectable); FC 301/302: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Motor phase U is missing between the drive and the motor (4-58)."
+        },
+        {
+          "code": "31",
+          "name": "Motor Phase V Missing",
+          "value": "31",
+          "action": "FC 202: warning (selectable), trip (selectable), trip lock (selectable); FC 301/302: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Motor phase V is missing between the drive and the motor (4-58)."
+        },
+        {
+          "code": "32",
+          "name": "Motor Phase W Missing",
+          "value": "32",
+          "action": "FC 202: warning (selectable), trip (selectable), trip lock (selectable); FC 301/302: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Motor phase W is missing between the drive and the motor (4-58)."
+        },
+        {
+          "code": "45",
+          "name": "Earth (Ground) Fault 2",
+          "value": "45",
+          "action": "FC 202: warning, trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first. Cannot be auto reset by 14-20",
+          "causes": "Ground fault (second detection path). Check grounding, cable size and motor cable insulation."
+        },
+        {
+          "code": "49",
+          "name": "Speed Limit",
+          "value": "49",
+          "action": "FC 102: warning, trip (selectable); FC 202: trip; FC 301/302: trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Speed is outside the 4-12 / 4-14 range (with 1-86 Trip Speed Low the drive can trip)."
+        },
+        {
+          "code": "59",
+          "name": "Current Limit",
+          "value": "59",
+          "action": "FC 102: warning; FC 202: warning; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Output current is above 4-18 Current Limit."
+        },
+        {
+          "code": "61",
+          "name": "Feedback Error",
+          "value": "61",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Calculated speed and measured feedback speed differ too much (4-30 to 4-32)."
+        },
+        {
+          "code": "62",
+          "name": "Output Frequency Limit",
+          "value": "62",
+          "action": "FC 102: warning, trip; FC 202: warning; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Output frequency reached 4-19 Max Output Frequency."
+        },
+        {
+          "code": "64",
+          "name": "Voltage Limit",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "The load and speed need more motor voltage than the DC link can give."
+        },
+        {
+          "code": "78",
+          "name": "Tracking Error",
+          "value": "78",
+          "action": "FC 301/302 only. Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Setpoint to actual difference larger than 4-35 Tracking Error."
+        },
+        {
+          "code": "99",
+          "name": "Locked Rotor",
+          "value": "99",
+          "action": "FC 102: trip (selectable), trip lock; FC 202: trip (selectable), trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Rotor blocked (PM motor control only)."
+        },
+        {
+          "code": "101",
+          "name": "Speed monitor",
+          "value": "101",
+          "action": "FC 301/302 only. Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "122",
+          "name": "Mot. Rotat. Unexp.",
+          "value": "122",
+          "action": "FC 102 and FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Motor is turning when the drive needs it stopped (for example PM motor DC hold)."
+        },
+        {
+          "code": "123",
+          "name": "Motor Mod. Changed",
+          "value": "123",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Motor model in 1-11 is not correct."
+        },
+        {
+          "code": "157",
+          "name": "Power Limit Mot.",
+          "value": "157",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Output power above 4-82 Power Limit Motor Mode."
+        },
+        {
+          "code": "158",
+          "name": "Power Limit Gen",
+          "value": "158",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Output power above 4-83 Power Limit Generator Mode."
+        },
+        {
+          "code": "163",
+          "name": "ATEX ETR Cur.Lim.Warning",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "ATEX ETR: running above the current curve for more than 50 s."
+        },
+        {
+          "code": "164",
+          "name": "ATEX ETR Cur.Lim.Alarm",
+          "value": "164",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "ATEX ETR: above the current curve for more than 60 s within 600 s; drive trips."
+        },
+        {
+          "code": "165",
+          "name": "ATEX ETR Freq.Lim.Warning",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "ATEX ETR: running below the minimum frequency (1-98) for more than 50 s."
+        },
+        {
+          "code": "166",
+          "name": "ATEX ETR Freq.Lim.Alarm",
+          "value": "166",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "ATEX ETR: below the minimum frequency for more than 60 s within 600 s; drive trips."
+        },
+        {
+          "code": "203",
+          "name": "Missing Motor",
+          "action": "FC 102 only. Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Multi-motor underload: a motor is missing."
+        },
+        {
+          "code": "204",
+          "name": "Locked Rotor",
+          "action": "FC 102 only. Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Multi-motor overload: a locked rotor."
+        },
+        {
+          "code": "217",
+          "name": "Protection Mode",
+          "action": "FC 202 and FC 301/302 only. Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor current or DC voltage reached the hardware limit."
+        },
+        {
+          "code": "218",
+          "name": "Stall Limit",
+          "action": "FC 202 and FC 301/302 only. FC 301/302: warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "In torque limit, current limit or field weakening the drive cannot follow the reference (stall protection)."
+        },
+        {
+          "code": "329",
+          "name": "Torque threshold",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Temperature and fans",
+      "codes": [
+        {
+          "code": "23",
+          "name": "Internal Fan Fault",
+          "value": "23",
+          "action": "FC 102: warning, trip (selectable); FC 202: warning; FC 301/302: warning",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Internal fan not running or not fitted. Can be disabled in 14-53."
+        },
+        {
+          "code": "24",
+          "name": "External Fan Fault",
+          "value": "24",
+          "action": "FC 102: warning, trip (selectable); FC 202: warning; FC 301/302: warning",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "External fan not running. Can be disabled in 14-53."
+        },
+        {
+          "code": "29",
+          "name": "Heat Sink Temp",
+          "value": "29",
+          "action": "FC 102: trip lock; FC 202: trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Heat sink over temperature; cannot reset until it cools below the reset level."
+        },
+        {
+          "code": "39",
+          "name": "Heat Sink Sensor",
+          "value": "39",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "No signal from the heat sink (IGBT) temperature sensor."
+        },
+        {
+          "code": "65",
+          "name": "Control Card Over Temperature",
+          "value": "65",
+          "action": "FC 102: trip lock; FC 202: warning, trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Control card over temperature. Check ambient, filters and fans."
+        },
+        {
+          "code": "66",
+          "name": "Heat Sink Temperature Low",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Drive too cold to run (IGBT sensor)."
+        },
+        {
+          "code": "69",
+          "name": "Power Card Temperature",
+          "value": "69",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Power card temperature outside the allowed range. Check ambient, filters and fans."
+        },
+        {
+          "code": "104",
+          "name": "Mixing Fan Fault",
+          "value": "104",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Mixing fan not running."
+        },
+        {
+          "code": "148",
+          "name": "System Temp",
+          "value": "148",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "A system temperature measurement is too high."
+        },
+        {
+          "code": "244",
+          "name": "Heat Sink Temperature",
+          "value": "244",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Heat sink over temperature in one module of a multi-drive system (same as 29)."
+        },
+        {
+          "code": "245",
+          "name": "Heat Sink Sensor",
+          "value": "245",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Heat sink sensor missing in one module of a multi-drive system (same as 39)."
+        },
+        {
+          "code": "247",
+          "name": "Power Card Temperature",
+          "value": "247",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Power card temperature in one module of a multi-drive system (same as 69)."
+        },
+        {
+          "code": "249",
+          "name": "Rect. Low Temperature",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Rectifier heat sink too cold; the sensor may be faulty."
+        },
+        {
+          "code": "421",
+          "name": "FPC Temp",
+          "value": "421",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Fan power card temperature sensor fault; the log value says which card."
+        },
+        {
+          "code": "423",
+          "name": "FPC Updating",
+          "value": "423",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Fan power card reports an invalid PUD; the control card is updating it."
+        },
+        {
+          "code": "424",
+          "name": "FPC Update Successful",
+          "value": "424",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Fan power card PUD updated; press Reset."
+        },
+        {
+          "code": "425",
+          "name": "FPC Update Failure",
+          "value": "425",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Fan power card PUD update failed. Check wiring or replace the card."
+        },
+        {
+          "code": "426",
+          "name": "FPC Config",
+          "value": "426",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Number of fan power cards found differs from the configured number."
+        },
+        {
+          "code": "427",
+          "name": "FPC Supply",
+          "value": "427",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Fan power card 5 V, 24 V or 48 V supply fault."
+        }
+      ]
+    },
+    {
+      "name": "Brake",
+      "codes": [
+        {
+          "code": "22",
+          "name": "Hoist Mechanical Brake",
+          "value": "22",
+          "action": "FC 102 and FC 301/302 only. FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Hoist mechanical brake sequence failed (torque not reached or speed check); the logged value says which."
+        },
+        {
+          "code": "25",
+          "name": "Brake Resistor Short Circuit",
+          "value": "25",
+          "action": "FC 102: warning, trip (selectable), trip lock (selectable); FC 202: warning; FC 301/302: warning",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Brake resistor short-circuited; brake function is switched off, drive keeps running."
+        },
+        {
+          "code": "26",
+          "name": "Brake Resistor Power Limit",
+          "value": "26",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Average brake resistor power over the last 120 s is above the limit (2-12 / 2-13)."
+        },
+        {
+          "code": "27",
+          "name": "Brake Chopper Fault",
+          "value": "27",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Brake transistor (chopper) short-circuited; brake function switched off."
+        },
+        {
+          "code": "28",
+          "name": "Brake Check Failed",
+          "value": "28",
+          "action": "FC 102: warning (selectable), trip (selectable), trip lock (selectable); FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Brake resistor missing or not working (2-15 Brake Check)."
+        },
+        {
+          "code": "63",
+          "name": "Mechanical Brake Low",
+          "value": "63",
+          "action": "FC 102: trip; FC 202: trip (selectable); FC 301/302: trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Motor current did not reach the brake release current within the start delay."
+        },
+        {
+          "code": "89",
+          "name": "Hoist Brake Sliding",
+          "action": "FC 301/302 only. Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor speed above 10 RPM while torque builds before the hoist brake opens."
+        },
+        {
+          "code": "243",
+          "name": "Brake IGBT",
+          "value": "243",
+          "action": "Warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Brake transistor fault in one module of a multi-drive system (same as 27); the log value names the module."
+        }
+      ]
+    },
+    {
+      "name": "Control, I/O and communication",
+      "codes": [
+        {
+          "code": "1",
+          "name": "10 Volts Low",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "The 10 V supply on terminal 50 is overloaded (keep the load under about 15 mA)."
+        },
+        {
+          "code": "2",
+          "name": "Live Zero Error",
+          "value": "2",
+          "action": "FC 102: warning, trip (selectable); FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "An analog input dropped below half of its set minimum: broken wire or failed transmitter. Only raised when 6-01 Live Zero Timeout Function is set."
+        },
+        {
+          "code": "17",
+          "name": "Control Word Timeout",
+          "value": "17",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "No valid control word received within 8-03. Only active when 8-04 is not Off; with Stop and trip the drive ramps down and then trips."
+        },
+        {
+          "code": "20",
+          "name": "Temp. Input Error",
+          "value": "20",
+          "action": "FC 102: trip; FC 301/302: trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Temperature input on the MCB 114 sensor option is out of limit or faulty."
+        },
+        {
+          "code": "34",
+          "name": "Fieldbus Fault",
+          "value": "34",
+          "action": "FC 102: warning; FC 202: warning, trip; FC 301/302: warning",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "The fieldbus option card is not communicating."
+        },
+        {
+          "code": "35",
+          "name": "Option Fault",
+          "value": "35",
+          "action": "FC 301/302: trip lock",
+          "reset": "Trip lock: switch mains off, then reset after the cause is cleared",
+          "causes": "The fieldbus or option B reports an internal fault."
+        },
+        {
+          "code": "40",
+          "name": "Overload T27",
+          "action": "Warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Terminal 27 output is overloaded or short-circuited (5-00, 5-01)."
+        },
+        {
+          "code": "41",
+          "name": "Overload T29",
+          "action": "Warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Terminal 29 output is overloaded or short-circuited (5-00, 5-02)."
+        },
+        {
+          "code": "42",
+          "name": "Ovrld X30/6-7",
+          "action": "Warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "MCB 101 output X30/6 or X30/7 is overloaded or short-circuited."
+        },
+        {
+          "code": "43",
+          "name": "Ext. Supply",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "MCB 113 relay option fitted without its 24 V DC supply."
+        },
+        {
+          "code": "60",
+          "name": "External Interlock",
+          "value": "60",
+          "action": "FC 102: trip; FC 202: trip; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "The digital input set for external interlock opened (no 24 V). Restore it, then reset."
+        },
+        {
+          "code": "91",
+          "name": "Analog Input 54 Wrong Settings",
+          "value": "91",
+          "action": "FC 202: trip lock; FC 301/302: trip lock",
+          "reset": "Trip lock: switch mains off, then reset after the cause is cleared",
+          "causes": "Switch S202 is in the wrong position for a KTY sensor on terminal 54."
+        },
+        {
+          "code": "98",
+          "name": "Clock Fault",
+          "value": "98",
+          "action": "FC 102: warning; FC 202: warning (selectable), trip (selectable), trip lock (selectable); FC 301/302: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Real-time clock not set or failed; set 0-70."
+        },
+        {
+          "code": "124",
+          "name": "User alert",
+          "value": "124",
+          "action": "FC 102: warning, trip (selectable), trip lock (selectable); FC 202: warning (selectable), trip (selectable), trip lock (selectable); FC 301/302: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": ""
+        },
+        {
+          "code": "129",
+          "name": "I2C comm. failure",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "154",
+          "name": "D.out Overload",
+          "value": "154",
+          "action": "FC 102 and FC 301/302 only. Warning or alarm (per the description list; no marks in the code list)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "A digital output is overloaded."
+        },
+        {
+          "code": "252",
+          "name": "X49/7 overload (FC 102, FC 202) / Safe option failure (FC 301/302)",
+          "action": "",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "253",
+          "name": "X49/9 overload",
+          "action": "",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "254",
+          "name": "X49/11 overload",
+          "action": "",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "255",
+          "name": "X49/7 overload",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "290",
+          "name": "Connection to one master is lost",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Safe Torque Off and safety options",
+      "codes": [
+        {
+          "code": "68",
+          "name": "Safe Stop Activated",
+          "value": "68",
+          "action": "FC 102: warning (selectable), trip; FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset). Cannot be auto reset by 14-20",
+          "causes": "Safe Torque Off is active (no 24 V on terminal 37). Restore 24 V, then reset."
+        },
+        {
+          "code": "71",
+          "name": "PTC 1 Safe Stop",
+          "value": "71",
+          "action": "FC 102: warning (selectable), trip; FC 202: warning, trip; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset). Cannot be auto reset by 14-20",
+          "causes": "MCB 112 PTC thermistor card activated STO because the motor is too hot."
+        },
+        {
+          "code": "72",
+          "name": "Dangerous Failure",
+          "value": "72",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset). Cannot be auto reset by 14-20",
+          "causes": "Unexpected combination of STO signals."
+        },
+        {
+          "code": "73",
+          "name": "Safe Stop Auto Restart",
+          "value": "73",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "STO active with automatic restart; the motor can start again when it clears."
+        },
+        {
+          "code": "74",
+          "name": "PTC Thermistor",
+          "value": "74",
+          "action": "FC 301/302 only. Alarm (trip) (per the description list; no marks in the code list)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "MCB 112 PTC thermistor card not working."
+        },
+        {
+          "code": "84",
+          "name": "No Safety Option",
+          "value": "84",
+          "action": "FC 301/302 only. Alarm (trip) (per the description list; no marks in the code list)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Safety option removed without a general reset."
+        },
+        {
+          "code": "85",
+          "name": "Dang fail PB",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "86",
+          "name": "Dang fail DI",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Automatic motor adaptation (AMA)",
+      "codes": [
+        {
+          "code": "50",
+          "name": "AMA Calibration",
+          "value": "50",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA calibration error."
+        },
+        {
+          "code": "51",
+          "name": "AMA check Unom and Inom",
+          "value": "51",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA: motor voltage, current or power settings (1-20 to 1-25) look wrong."
+        },
+        {
+          "code": "52",
+          "name": "AMA Low Inom",
+          "value": "52",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA: motor current too low; check 1-24."
+        },
+        {
+          "code": "53",
+          "name": "AMA Motor Too Big",
+          "value": "53",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA: motor too big for the drive to run AMA."
+        },
+        {
+          "code": "54",
+          "name": "AMA Motor Too Small",
+          "value": "54",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA: motor too small for the drive to run AMA."
+        },
+        {
+          "code": "55",
+          "name": "AMA Parameter Out of Range",
+          "value": "55",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA: measured motor values out of the acceptable range."
+        },
+        {
+          "code": "56",
+          "name": "AMA Interrupted by User",
+          "value": "56",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA was stopped by the user."
+        },
+        {
+          "code": "57",
+          "name": "AMA Timeout",
+          "value": "57",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA timed out; repeated runs can heat the motor."
+        },
+        {
+          "code": "58",
+          "name": "AMA Internal Fault",
+          "value": "58",
+          "action": "FC 102: trip; FC 202: warning, trip; FC 301/302: warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA internal fault."
+        },
+        {
+          "code": "260",
+          "name": "AMA Complete",
+          "value": "260",
+          "action": "FC 202 and FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "AMA run over fieldbus has finished and the drive coasted."
+        }
+      ]
+    },
+    {
+      "name": "Configuration, hardware and internal",
+      "codes": [
+        {
+          "code": "15",
+          "name": "Hardware Mismatch",
+          "value": "15",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "A fitted option does not work with this control card hardware or software."
+        },
+        {
+          "code": "21",
+          "name": "Parameter Error",
+          "value": "21",
+          "action": "FC 102: trip lock; FC 301/302: trip lock",
+          "reset": "Trip lock: switch mains off, then reset after the cause is cleared",
+          "causes": "A parameter is out of range; the display names it."
+        },
+        {
+          "code": "38",
+          "name": "Internal Fault",
+          "value": "38",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Internal fault; the display shows a fault number (internal fault list in the guide)."
+        },
+        {
+          "code": "67",
+          "name": "Option Module Configuration Has Changed",
+          "value": "67",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "An option was added or removed since the last power-down."
+        },
+        {
+          "code": "70",
+          "name": "Illegal FC Configuration",
+          "value": "70",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Control card and power card are not compatible."
+        },
+        {
+          "code": "76",
+          "name": "Power Unit Setup",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Number of power units found does not match the expected number."
+        },
+        {
+          "code": "77",
+          "name": "Reduced Power Mode",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Running with fewer inverter sections than installed (reduced power mode)."
+        },
+        {
+          "code": "79",
+          "name": "Illegal Power Section Configuration",
+          "value": "79",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Scaling card wrong or missing."
+        },
+        {
+          "code": "80",
+          "name": "Drive Initialized to Default Value",
+          "value": "80",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Parameters were set back to defaults (manual reset). Reset to clear."
+        },
+        {
+          "code": "81",
+          "name": "CSIV Corrupt",
+          "value": "81",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "The CSIV file has syntax errors."
+        },
+        {
+          "code": "82",
+          "name": "CSIV Parameter Error",
+          "value": "82",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "CSIV could not set a parameter."
+        },
+        {
+          "code": "83",
+          "name": "Illegal Option Combination",
+          "value": "83",
+          "action": "FC 301/302 only. Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "The fitted options cannot be used together."
+        },
+        {
+          "code": "88",
+          "name": "Option Detection",
+          "value": "88",
+          "action": "FC 102 and FC 301/302 only. Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "New option configuration detected; accept with 14-89 and cycle power."
+        },
+        {
+          "code": "90",
+          "name": "Feedback Monitor",
+          "value": "90",
+          "action": "FC 102: warning, trip; FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Option B reports a feedback (encoder/resolver) fault."
+        },
+        {
+          "code": "246",
+          "name": "Power Card Supply",
+          "value": "246",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Power card supply out of range in one module of a multi-drive system (same as 46)."
+        },
+        {
+          "code": "248",
+          "name": "Illegal Power Section Configuration",
+          "value": "248",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Power section configuration wrong in one module of a multi-drive system (same as 79)."
+        },
+        {
+          "code": "250",
+          "name": "New Spare Part",
+          "value": "250",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "A component was replaced; enter serial number and type code."
+        },
+        {
+          "code": "251",
+          "name": "New Typecode",
+          "value": "251",
+          "action": "FC 102: trip lock; FC 202: trip, trip lock; FC 301/302: trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Power card or another part was replaced and the type code changed."
+        },
+        {
+          "code": "430",
+          "name": "PWM Disabled",
+          "value": "430",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "PWM on the power card is disabled."
+        }
+      ]
+    },
+    {
+      "name": "Pump, fan and compressor application",
+      "codes": [
+        {
+          "code": "18",
+          "name": "Start Failed",
+          "value": "18",
+          "action": "FC 102 and FC 202 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Compressor start: speed did not pass 1-78 within the time in 1-79."
+        },
+        {
+          "code": "92",
+          "name": "No Flow",
+          "value": "92",
+          "action": "FC 102 and FC 202 only. Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "No-flow condition detected (22-23 sets warning or alarm)."
+        },
+        {
+          "code": "93",
+          "name": "Dry Pump",
+          "value": "93",
+          "action": "FC 102 and FC 202 only. FC 102: warning (selectable), trip (selectable); FC 202: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "No flow at high speed, likely a dry pump (22-26)."
+        },
+        {
+          "code": "94",
+          "name": "End of Curve",
+          "value": "94",
+          "action": "FC 102 and FC 202 only. FC 102: warning (selectable), trip (selectable); FC 202: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Feedback stays below setpoint at full speed: leak or end of pump curve (22-50)."
+        },
+        {
+          "code": "95",
+          "name": "Broken Belt",
+          "value": "95",
+          "action": "FC 102 and FC 202 only. FC 102: warning (selectable), trip (selectable); FC 202: warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. If set to trip lock: mains off first",
+          "causes": "Torque below the no-load level: broken belt (22-60)."
+        },
+        {
+          "code": "96",
+          "name": "Start Delayed",
+          "action": "FC 102 and FC 202 only. Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Start held back by short-cycle protection (22-76)."
+        },
+        {
+          "code": "97",
+          "name": "Stop Delayed",
+          "action": "FC 102 and FC 202 only. Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Stop held back by short-cycle protection (22-76)."
+        },
+        {
+          "code": "100",
+          "name": "Derag limit fault",
+          "action": "FC 202 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "219",
+          "name": "Pump interlock",
+          "action": "FC 102 and FC 202 only. Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "258",
+          "name": "Missing motor",
+          "action": "FC 202 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "259",
+          "name": "Pump failed",
+          "action": "FC 202 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "274",
+          "name": "Flow not confirmed",
+          "action": "FC 202 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "275",
+          "name": "Flow switch failure",
+          "action": "FC 202 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "276",
+          "name": "Totalized vol. overflow",
+          "action": "FC 202 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "277",
+          "name": "Actual vol. overflow",
+          "action": "FC 202 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Fire mode / emergency mode",
+      "codes": [
+        {
+          "code": "200",
+          "name": "Fire Mode",
+          "action": "FC 102: warning; FC 301/302: warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Fire mode (FC 102) / emergency mode (FC 202, FC 302) is active."
+        },
+        {
+          "code": "201",
+          "name": "Fire Mode was Active",
+          "action": "FC 102: warning; FC 301/302: warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Fire/emergency mode was active; cycle power to clear. Details in the alarm log."
+        },
+        {
+          "code": "202",
+          "name": "Fire Mode Limits Exceeded",
+          "value": "202",
+          "action": "Warning, trip lock",
+          "reset": "Trip lock: switch mains off, then reset after the cause is cleared",
+          "causes": "Fire/emergency mode suppressed one or more warranty-affecting alarms; cycle power to clear."
+        },
+        {
+          "code": "280",
+          "name": "Emcy M Service Warning",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Emergency mode needs service."
+        },
+        {
+          "code": "281",
+          "name": "Emcy OPR unexpected",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "A critical alarm in emergency mode affected drive performance."
+        }
+      ]
+    },
+    {
+      "name": "Bypass and memory module options",
+      "codes": [
+        {
+          "code": "220",
+          "name": "Overload trip / Configuration file version not supported",
+          "value": "220",
+          "action": "FC 102: trip; FC 202: trip; FC 301/302: warning",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "221",
+          "name": "Bypass interlock",
+          "value": "221",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "222",
+          "name": "M2 open failed",
+          "value": "222",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "223",
+          "name": "M2 close failed",
+          "value": "223",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "224",
+          "name": "M3 open failed",
+          "value": "224",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "225",
+          "name": "Overload X59/3-6",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "226",
+          "name": "M3 close failed",
+          "value": "226",
+          "action": "Trip lock",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "227",
+          "name": "Bypass com error",
+          "action": "",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "228",
+          "name": "APU low voltage",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "229",
+          "name": "Motor disconn.",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "230",
+          "name": "Read failed",
+          "value": "230",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "231",
+          "name": "Read complete",
+          "value": "231",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "232",
+          "name": "Read in progress",
+          "value": "232",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "239",
+          "name": "SAS file invalid",
+          "value": "239",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "240",
+          "name": "Write failed",
+          "value": "240",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "241",
+          "name": "Write complete",
+          "value": "241",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "242",
+          "name": "Write in progress",
+          "value": "242",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Condition-based monitoring",
+      "codes": [
+        {
+          "code": "500",
+          "name": "Motor Stator Winding Warning 2",
+          "action": "Warning (per the description list; no marks in the code list)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Condition monitoring: stator winding reached the orange level."
+        },
+        {
+          "code": "501",
+          "name": "Load Envelope Warning 2",
+          "value": "501",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: load envelope reached the warning level."
+        },
+        {
+          "code": "502",
+          "name": "Vibration Monitoring Warning 2",
+          "value": "502",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: vibration reached the orange level."
+        },
+        {
+          "code": "503",
+          "name": "Sensor 2 high S2",
+          "value": "503",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "504",
+          "name": "Sensor 3 high S2",
+          "value": "504",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "505",
+          "name": "Sensor 4 high S2",
+          "value": "505",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "506",
+          "name": "Load Envelope Low Warning 2",
+          "value": "506",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: load dropped to the orange low limit."
+        },
+        {
+          "code": "510",
+          "name": "Motor Stator Winding Alarm",
+          "value": "510",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: stator winding reached the red level."
+        },
+        {
+          "code": "511",
+          "name": "Load Envelope Alarm",
+          "value": "511",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: load envelope reached the red level."
+        },
+        {
+          "code": "512",
+          "name": "Sensor 1 Monitoring Alarm",
+          "value": "512",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: vibration on sensor 1 reached the red level."
+        },
+        {
+          "code": "513",
+          "name": "Sensor 2 Monitoring Warning 1",
+          "value": "513",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: vibration on sensor 2 reached the red level."
+        },
+        {
+          "code": "514",
+          "name": "Sensor 3 Monitoring Alarm",
+          "value": "514",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: vibration on sensor 3 reached the red level."
+        },
+        {
+          "code": "515",
+          "name": "Sensor 4 Monitoring Alarm",
+          "value": "515",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: vibration on sensor 4 reached the red level."
+        },
+        {
+          "code": "516",
+          "name": "Load Envelope Low Alarm",
+          "value": "516",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: load dropped to the red low limit."
+        },
+        {
+          "code": "520",
+          "name": "Stator Thld At Max/Min",
+          "action": "FC 202: warning (selectable); FC 301/302: warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Condition monitoring: stator threshold at its min or max."
+        },
+        {
+          "code": "521",
+          "name": "Load Thld At Max/Min",
+          "action": "FC 202: warning (selectable); FC 301/302: warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Condition monitoring: load threshold at its min or max."
+        },
+        {
+          "code": "522",
+          "name": "Sensor 1 Thld At Max/Min",
+          "action": "FC 202: warning (selectable); FC 301/302: warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Condition monitoring: sensor 1 threshold at its min or max."
+        },
+        {
+          "code": "523",
+          "name": "Sensor 2 Thld At Max/Min",
+          "action": "FC 202: warning (selectable); FC 301/302: warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Condition monitoring: sensor 2 threshold at its min or max."
+        },
+        {
+          "code": "524",
+          "name": "Sensor 3 Thld At Max/Min",
+          "action": "FC 202: warning (selectable); FC 301/302: warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Condition monitoring: sensor 3 threshold at its min or max."
+        },
+        {
+          "code": "525",
+          "name": "Sensor 4 Thld At Max/Min",
+          "action": "FC 202: warning (selectable); FC 301/302: warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Condition monitoring: sensor 4 threshold at its min or max."
+        },
+        {
+          "code": "550",
+          "name": "Sensor 1 Low Monitoring Alarm",
+          "value": "550",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: sensor 1 value reached the red low level."
+        },
+        {
+          "code": "551",
+          "name": "Sensor 2 Low Monitoring Alarm",
+          "value": "551",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: sensor 2 value reached the red low level."
+        },
+        {
+          "code": "552",
+          "name": "Sensor 3 Low Monitoring Alarm",
+          "value": "552",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: sensor 3 value reached the red low level."
+        },
+        {
+          "code": "553",
+          "name": "Sensor 4 Low Monitoring Alarm",
+          "value": "553",
+          "action": "FC 202: warning (selectable), trip (selectable); FC 301/302: warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Condition monitoring: sensor 4 value reached the red low level."
+        }
+      ]
+    },
+    {
+      "name": "Motion controller (MCO) and positioning",
+      "codes": [
+        {
+          "code": "75",
+          "name": "Illegal Profile Sel.",
+          "value": "75",
+          "action": "FC 301/302 only. Alarm (trip) (per the description list; no marks in the code list)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "MCO profile written to 8-10 while the motor was running."
+        },
+        {
+          "code": "102",
+          "name": "Too many CAN objects",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "103",
+          "name": "Illegal axis num.",
+          "value": "103",
+          "action": "FC 102 and FC 301/302 only. FC 102: trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": ""
+        },
+        {
+          "code": "105",
+          "name": "Error not reset",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "106",
+          "name": "HOME not done",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "107",
+          "name": "Home vel zero",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "108",
+          "name": "Position error",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "109",
+          "name": "Index not found",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "110",
+          "name": "Unknown cmd.",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "111",
+          "name": "SW end limit",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "112",
+          "name": "Unknown param",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "113",
+          "name": "FC not enabled",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "114",
+          "name": "Too many loops",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "115",
+          "name": "Par.save failed",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "116",
+          "name": "Param. memory",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "117",
+          "name": "Progr. memory",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "118",
+          "name": "Reset by CPU",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "119",
+          "name": "User abort",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "121",
+          "name": "No more SDO channels",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "125",
+          "name": "HW end limit",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "128",
+          "name": "Enc. inc/abs res.",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "149",
+          "name": "Too many inter.",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "150",
+          "name": "No ext. 24 V",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "151",
+          "name": "GOSUB > limit",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "152",
+          "name": "Return @ limit",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "155",
+          "name": "LINK failed",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "156",
+          "name": "Illegal double arg.",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "160",
+          "name": "Internal Intr. error",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "161",
+          "name": "Feedback not ready",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "162",
+          "name": "Memory error",
+          "action": "",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "170",
+          "name": "Array size (DIM)",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "171",
+          "name": "Array too small",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "175",
+          "name": "Out of array mem.",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "176",
+          "name": "Wrong array size",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "179",
+          "name": "WAITNDX TO.",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "180",
+          "name": "API error",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "181",
+          "name": "OEM error",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "182",
+          "name": "WD error [No]",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "184",
+          "name": "ONTIME > limit",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "187",
+          "name": "Out of memory",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "188",
+          "name": "CAN guarding error",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "189",
+          "name": "CAN send-receive error",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "190",
+          "name": "Memory locked",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "191",
+          "name": "Ill. cam array",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "192",
+          "name": "Encoder error",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "193",
+          "name": "Stack overflow",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "194",
+          "name": "Out of dyn. mem",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "195",
+          "name": "Too many test indices",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "196",
+          "name": "Code too old",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "198",
+          "name": "Limit sw. violation",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "199",
+          "name": "Intern MCO err",
+          "action": "FC 102 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "209",
+          "name": "Standby encoder failed",
+          "action": "FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "210",
+          "name": "Position Tracking",
+          "value": "210",
+          "action": "FC 301/302 only. Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Position error larger than 4-71 Maximum Position Error."
+        },
+        {
+          "code": "211",
+          "name": "Position Limit",
+          "value": "211",
+          "action": "FC 301/302 only. Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Position outside 3-06 / 3-07 limits."
+        },
+        {
+          "code": "212",
+          "name": "Homing not Done",
+          "value": "212",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Absolute positioning started before homing finished."
+        },
+        {
+          "code": "213",
+          "name": "Homing Timeout",
+          "value": "213",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Homing did not finish within 17-85."
+        },
+        {
+          "code": "214",
+          "name": "No Sensor Input",
+          "value": "214",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Homing or touch-probe positioning started with no sensor input defined."
+        },
+        {
+          "code": "215",
+          "name": "Start Fwd/Rev",
+          "value": "215",
+          "action": "FC 301/302 only. Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "A hardware end-limit start option (Enable Start Forward/Reverse) is active."
+        },
+        {
+          "code": "216",
+          "name": "Touch Timeout",
+          "value": "216",
+          "action": "FC 301/302 only. Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, CTW bit 7, or 14-20 auto reset)",
+          "causes": "Touch probe sensor not found within 4-75."
+        },
+        {
+          "code": "273",
+          "name": "BTM error",
+          "action": "FC 202 and FC 301/302 only.",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "600",
+          "name": "Thread timing",
+          "action": "",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Action column: from each guide's Alarm/Warning Code List. 'Selectable' means the response is chosen in the listed parameter (for example 1-90, 4-58, 8-04, 14-12, 14-90 Fault Level). Where the three guides disagree, each series is shown.",
+    "Fire mode on FC 102 (24-0*) and emergency mode on FC 202 and FC 301/302 can ignore most alarms as set in 24-09; warning 202 records that warranty-affecting alarms were suppressed.",
+    "Some codes need an option (MCB 112 PTC card, MCB 113 relay card, MCB 114 sensor card, MCO motion controller, bypass, condition-based monitoring) and never appear without it. The MCO codes 102-199 have no warning/trip marks in the code list.",
+    "The FC 102 code list shows 220 as Overload trip (bypass option), but its description chapter uses 220 for Configuration File Version not Supported. Both are listed under 220.",
+    "The FC 102 code list shows only dashes for 13 Overcurrent and 30-32 phase loss in the warning/trip columns, apart from trip lock for 13; those rows are shown as printed.",
+    "VLT HVAC Basic FC 101 uses a smaller list with different alarm-word bits: see its own page."
+  ],
+  "source": {
+    "title": "VLT HVAC Drive FC 102 Programming Guide (software 7.61)",
+    "doc_number": "AU430028034214en-001901",
+    "url": "https://assets.danfoss.com/documents/435027/AU430028034214en-001901.pdf",
+    "pages": "Alarm/Warning Code List pp. 701-718, Alarm/Warning words pp. 719-722, descriptions pp. 725-748, 15-30 p. 400"
+  },
+  "extra_sources": [
+    {
+      "title": "VLT AQUA Drive FC 202 Programming Guide (software 5.4X)",
+      "doc_number": "AU361182657213en-002101",
+      "url": "https://assets.danfoss.com/documents/397954/AU361182657213en-002101.pdf",
+      "pages": "Alarm/Warning Code List pp. 718-733, words pp. 734-737, descriptions pp. 740-762, 15-30 p. 399"
+    },
+    {
+      "title": "VLT AutomationDrive FC 301/FC 302 Programming Guide (software 9.5x / 48.96)",
+      "doc_number": "AU275636650261en-003201",
+      "url": "https://assets.danfoss.com/documents/431896/AU275636650261en-003201.pdf",
+      "pages": "Warning/Alarm Code List pp. 811-830, words pp. 831-837, descriptions pp. 838-862, 15-30 p. 547"
+    }
+  ],
+  "updated": "2026-12-10"
+}

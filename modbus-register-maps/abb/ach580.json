@@ -1177,7 +1177,34 @@
    "The drive handles about 10 registers per 10 ms, so large block reads add response time.",
    "If ACx550 legacy Modbus mapping is enabled (96.78 Legacy Modbus mapping on current firmware) the register layout changes and this map no longer applies.",
    "Exception 04h means the request was rejected by the drive; read 400092 Error code for the reason (e.g. limit exceeded)."
-  ]
+  ],
+  "startup": [
+   "Wire the EFB port: X5 terminal 29 = B+, 30 = A-, 31 = common/shield; set termination on at the two bus ends.",
+   "Set 58.01 Protocol enable = Modbus RTU, 58.03 Node address, 58.04 Baud rate, 58.05 Parity, then 58.06 = Refresh settings.",
+   "Point 20.01 Ext1 commands at Embedded fieldbus and the reference source at EFB ref1, and put the drive in Auto with the Auto key (Hand and Off are local control).",
+   "Set 58.14 Communication loss action and 58.16 Communication loss time.",
+   "If start/stop stays on digital inputs but the BMS must reset faults, set 31.11 Fault reset selection = EFB MCW bit 7.",
+   "Check 58.07 Communication diagnostics, then write the control word sequence to 400001 and watch status word bits at 400004.",
+   "Poll 04.01 (400401) and 04.06 (400406) for the active fault and warning codes."
+  ],
+  "field_notes": [
+   "Only fault and warning codes are available over fieldbus; the auxiliary code and the text stay on the panel and in the event log.",
+   "Fault and warning codes in 04.xx are uint16 hex values: 2310h reads as 8976. Convert to hex before looking them up.",
+   "When the drive runs fully from the embedded fieldbus, control word bit 7 resets faults whatever 31.11 says; with start/stop on DIs, select EFB MCW bit 7 in 31.11.",
+   "31.12 Autoreset selection picks which faults reset automatically, with 31.14 Number of trials (0-5) and 31.15 Total trials time (default 30 s).",
+   "Some faults (for example 2340, 5093, 6481) need a control unit reboot via 96.08 Control board boot or a power cycle before they reset.",
+   "05.80-05.88 hold motor speed, output frequency, DC voltage, current and other values captured at the last fault.",
+   "The Hand and Off keys put the drive in local control and the bus loses control; the Auto key returns it to external control."
+  ],
+  "sources": [
+   {
+    "title": "ACH580 HVAC control program firmware manual",
+    "doc_number": "3AXD50000027537 Rev J",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AXD50000027537&LanguageCode=en&DocumentPartId=1&Action=Launch",
+    "pages": "Hand/Off/Auto p. 52; fault tracing pp. 245-284; 04.01 p. 402; 31.11 p. 531; 31.12-31.16 pp. 532-533; 05.80-05.88 p. 717"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/abb/ach580",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

@@ -88,7 +88,33 @@
     ],
     "gotchas": [
       "Wire addresses 0-10 and 55-99 (40001-40011, 40056-40100) are undefined; avoid reads that span them."
-    ]
+    ],
+    "startup": [
+      "Set the Modbus address and baud rate on the Group 5 controller; the Modbus document points to the Group 5 Controller User's Guide 381333-126 for this.",
+      "Wire the RS-485 bus and set the master to RTU, 8 data bits, no parity, 1 stop bit.",
+      "Test with FC03 from wire address 16, 3 registers: it returns normal voltages A-B, B-C, C-A in whole volts.",
+      "Build the poll list in blocks of 12 registers or fewer, and never span the undefined gaps (wire 0-10 and 55-99).",
+      "Poll 14 (switch position, source available), 39 (alarms and lockout), 40-41 (transfer state and its data) and the voltages and frequencies.",
+      "To read the event log, write the event number to wire 44 with FC06, then read 45-53 with FC03; 54 holds the number of stored events."
+    ],
+    "field_notes": [
+      "CPStateData (wire 41) changes meaning with the state in 40: seconds left for running timers, phase difference in degrees x 10 while waiting for in-phase or in-sync, and minutes left in state 0 when the exerciser runs without load.",
+      "In state 36 (power-up inhibit) the state data tells why: 1 = sources not acceptable, 2 = switch position unknown, 3 = transfer inhibit signal.",
+      "State 255 is a transition; keep showing the last state instead of alarming on it.",
+      "Writing to a read-only register returns exception 02, a bad value returns 03.",
+      "The controller answers within 50 ms. A FC16 write can preset at most 10 registers (writable: wire 44 and 101-173).",
+      "Feature 11C schedules work like the event log: write the schedule number to 40112 first, then read or write 40113-40117.",
+      "The prose examples quote register numbers that do not follow the map's minus-40001 rule (the TDES write example names 40132 and sends 0x84 = 132). The settings table is not in this revision, so read a settings register back before writing it."
+    ],
+    "sources": [
+      {
+        "title": "Connectivity to the ASCO Power Manager Xp & 7000 Series Group 5 Controller via Modbus",
+        "doc_number": "381339-221 I",
+        "url": "https://ccontrols.com/support/dp/Asco%207000%20Group%205.pdf",
+        "pages": "1 (format, timing), 10-11 (function codes, event log access, exceptions), 18-22 (register map, state lookup table)"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "registers": [
     {

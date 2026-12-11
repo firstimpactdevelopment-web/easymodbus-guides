@@ -1,0 +1,148 @@
+{
+  "slug": "powertag-alarm-codes",
+  "title": "Schneider Electric PowerTag Energy alarms via PowerTag Link",
+  "short_title": "PowerTag alarm codes",
+  "controller": "PowerTag Link / PowerTag Link HD gateway with PowerTag Energy 63, M250/M630, F160 and Rope sensors",
+  "applies_to": [
+    "powertag-energy-powertag-link"
+  ],
+  "summary": "PowerTag sensors have no numeric fault codes. Each sensor exposes an alarm bitmap over Modbus, and the gateway adds its own alarms (communication loss, load thresholds) shown on its webpages, by email and on the optional PowerTag Link display. Alarms clear on their own when the condition goes away.",
+  "reading": [
+    "Per sensor (unit ID = the sensor's Modbus address): read register 3298 (validity, 1 = valid) and register 3300 (alarm bitmap) with function 03. Wire addresses are 3297 and 3299.",
+    "The value column below is the bit number in register 3300; 1 = alarm on.",
+    "Gateway summary: register 35001 is a global counter that goes up whenever any device gets a new alarm or event; per-device alarm bitmaps follow from 35005 (with validity words in between), using the same bit numbers plus HeatTag bits 8, 10 and 11.",
+    "Gateway-level alarms (second group) are shown on the webpages under Monitoring > Alarms and by email; the guide does not give them a register bit.",
+    "There is no Modbus reset; every alarm clears when its condition ends."
+  ],
+  "registers": [],
+  "groups": [
+    {
+      "name": "Sensor alarm bitmap (register 3300)",
+      "codes": [
+        {
+          "code": "Bit 0",
+          "value": "0",
+          "name": "Voltage loss",
+          "action": "Sent at once by the sensor before it loses power",
+          "reset": "Clears when the circuit is powered again",
+          "causes": "Breaker opened or tripped, mains outage"
+        },
+        {
+          "code": "Bit 1",
+          "value": "1",
+          "name": "Current overload at voltage loss",
+          "action": "Raised only if the option is on and the nominal current / breaker rating Ir is set",
+          "reset": "",
+          "causes": "Overcurrent measured at the moment voltage was lost; the last RMS currents are kept in registers 3302-3306"
+        },
+        {
+          "code": "Bit 3",
+          "value": "3",
+          "name": "Overload 45%",
+          "action": "Current above 45 % of nominal current or Ir on any phase (10 % hysteresis)",
+          "reset": "Clears after current stays below the threshold for 15 min",
+          "causes": "Load growth, wrong nominal current setting"
+        },
+        {
+          "code": "Bit 4",
+          "value": "4",
+          "name": "Load current loss",
+          "action": "",
+          "reset": "",
+          "causes": "Load current dropped to zero"
+        },
+        {
+          "code": "Bit 5",
+          "value": "5",
+          "name": "Overvoltage 120%",
+          "action": "Phase voltage above 120 % of nominal",
+          "reset": "Clears below 108 % of nominal",
+          "causes": "Supply overvoltage, wrong nominal voltage"
+        },
+        {
+          "code": "Bit 6",
+          "value": "6",
+          "name": "Undervoltage 80%",
+          "action": "Phase voltage below 80 % of nominal",
+          "reset": "Clears above 88 % of nominal",
+          "causes": "Supply sag, loose connection"
+        },
+        {
+          "code": "Bit 7",
+          "value": "7",
+          "name": "Battery low",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Gateway alarms (webpages, email, display)",
+      "codes": [
+        {
+          "code": "Communication loss",
+          "name": "Communication loss",
+          "action": "Gateway heard nothing from the device for 6 communication periods",
+          "reset": "Clears when the device is back on the radio network",
+          "causes": "Device out of range, unpowered, radio interference"
+        },
+        {
+          "code": "80% of nominal current",
+          "name": "80% of nominal current",
+          "action": "Current above 80 % of nominal current or Ir on any phase (10 % hysteresis)",
+          "reset": "Clears after 15 min below the threshold",
+          "causes": "Load close to breaker rating"
+        },
+        {
+          "code": "50% of nominal current",
+          "name": "50% of nominal current",
+          "action": "Current above 50 % of nominal current or Ir on any phase (10 % hysteresis)",
+          "reset": "Clears after 15 min below the threshold",
+          "causes": "Load above half the breaker rating"
+        },
+        {
+          "code": "Zero current",
+          "name": "Zero current",
+          "action": "Load current is 0 A on at least one phase",
+          "reset": "Clears when all phases carry current",
+          "causes": "Load off; useful to watch loads that should run all the time"
+        },
+        {
+          "code": "Partial active energy delivered",
+          "name": "Partial active energy delivered",
+          "action": "User threshold on the partial energy counter reached",
+          "reset": "",
+          "causes": "Configured as a specific alarm"
+        },
+        {
+          "code": "Partial active energy received",
+          "name": "Partial active energy received",
+          "action": "User threshold on the partial energy counter reached",
+          "reset": "",
+          "causes": "Configured as a specific alarm"
+        },
+        {
+          "code": "Current, voltage, power, power factor, load operating time thresholds",
+          "name": "Current, voltage, power, power factor, load operating time thresholds",
+          "action": "User-set specific alarms (up to 25)",
+          "reset": "Clears when the value is back inside the threshold",
+          "causes": "Configured under Settings > Alarms"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 45 %, 50 % and 80 % load alarms need the nominal current or the breaker rating (Ir) set for the device.",
+    "Response time of the load alarms follows the wireless communication period (default 5 s); voltage loss is sent at once.",
+    "Bit 2 is reserved."
+  ],
+  "source": {
+    "title": "PowerTag Link Gateway User Guide",
+    "doc_number": "DOCA0157EN-09 (10/2025)",
+    "url": "https://download.se.com/files?p_Doc_Ref=DOCA0157EN",
+    "pages": "84-89, 114-115, 133-134"
+  },
+  "extra_sources": [],
+  "updated": "2026-12-10"
+}

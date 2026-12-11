@@ -1642,7 +1642,33 @@
    "Error code 25H means an EEPROM write was refused; H5-17 = 1 makes such writes go to RAM only.",
    "With a communication option card fitted, the option takes priority for ComRef/ComCtrl.",
    "Self-test: set H1-06 = 67, jumper R+ to S+, R- to S- and S6 to SN (SC-SP jumper in place) and power up; the keypad shows PASS when the port is healthy, CE when not."
-  ]
+  ],
+  "startup": [
+   "Wire TB5 (2-wire RS-485: jumper R+ to S+ and R- to S-) and set DIP switch S2 ON only on the last drive.",
+   "At the keypad set H5-01 address, H5-02 speed and H5-03 parity to match the master, then cycle power.",
+   "Set H5-04, H5-05 and H5-09 for the comm-loss reaction you want (factory: alarm only, keep running).",
+   "Set b1-01 = 2 and b1-02 = 2, and pick the run bit layout with H5-12 (0 = FWD/REV run bits, 1 = run + direction).",
+   "Make sure the drive is in REMOTE (LO/RE key LED off); in LOCAL the b1 sources are ignored.",
+   "Read 0020H-002CH with function 03H to confirm replies, then write 0001H and 0002H together with function 10H to run.",
+   "On a fault read 0080H (U2-01), remove the run bits and pulse 0001H bit 3 to reset."
+  ],
+  "field_notes": [
+   "b1-07 = 0 (default): when the run source switches (LOCAL to REMOTE, or terminals to Modbus) with a run command already present, the drive will not start until the run command is removed and given again.",
+   "b1-08 = 0 (default): the drive ignores run commands while someone is in a keypad programming menu.",
+   "o2-01 = 1 (default) lets the keypad LO/RE key switch to LOCAL, which takes run and reference away from Modbus; switching is only possible while stopped. Set o2-01 = 0 to lock it out.",
+   "A fault reset is ignored while any run command is present; the keypad then shows CrST. Clear the run bits of 0001H before pulsing bit 3.",
+   "H5-04 defaults to 3 (alarm only): a CE timeout does not stop the motor unless you change it to 0, 1 or 2.",
+   "The fault history (U2/U3) is not saved for CPF00, CPF01, CPF06, CPF24, oFA00, oFb00, oFC00, Uv1, Uv2 or Uv3, and U2/U3 are not cleared by a parameter initialization (see o4-11)."
+  ],
+  "sources": [
+   {
+    "title": "YASKAWA AC Drive A1000 Technical Manual",
+    "doc_number": "SIEP C710616 41H",
+    "url": "https://www.yaskawa.com/delegate/getAttachment?documentId=SIEPC71061641&cmd=documents&documentName=SIEPC71061641.pdf",
+    "pages": "212 (b1-07, b1-08), 380 (o2-01), 386 (U2/U3 history), 448 (fault reset), 704-709 (wiring and H5 setup), 729-731 (fault and alarm tables)"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/yaskawa/a1000",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

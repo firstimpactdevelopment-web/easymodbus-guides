@@ -3139,7 +3139,32 @@
     ],
     "gotchas": [
       "Humidity setpoint and humidification/dehumidification bands (40413-40415) are whole %RH, while the humidity dead band and thresholds (40416-40418) are tenths."
-    ]
+    ],
+    "startup": [
+      "Confirm the CRV runs iCOM v4 and fit the matching IntelliSlot card: IS-485L for Modbus 485 or IS-IPBML for Modbus IP / BACnet IP.",
+      "For RS-485 use 2-wire RTU, 8 data bits, no parity, 1 stop bit at 9600, 19200 or 38400 baud, and give every unit its own slave address.",
+      "Prove the link with function 04 on input registers 30474-30477 (wire 473-476): system status, operating state, control mode and state reason.",
+      "Read all events in one function 02 request: discrete inputs 10001-10091 (wire 0-90).",
+      "If the BMS link should raise an alarm when it stops, set BMS Timeout Period 40448 (wire 447) in minutes; event 10070 'BMS Communications Timeout' then shows the loss.",
+      "Switch the unit with System On/Off Control 40478 (wire 477): 1 = on, 0 = off."
+    ],
+    "field_notes": [
+      "Supported function codes are 01, 02, 03, 04, 05, 06, 15 and 16. One read returns up to 127 registers or 2000 bits; function 16 writes up to 120 registers.",
+      "System Event Acknowledge/Reset 40500 acts on all events at once (2 = reset, 4 = acknowledge); there is no per-event reset.",
+      "'Shutdown - Loss Of Power' (10058) comes on when the unit powers up after an unexpected power loss and stays on for 90 minutes, so do not treat it as a live power fault.",
+      "Remote Sensor Issue 1-10 are 10021-10030 and Condenser Fan Issue 1-4 are 10088-10091; the guide prints each group as one row.",
+      "The guide contradicts itself on Remote Sensor Function (40464-40473): the register table gives 0 = Disable, 1 = Reference, 2 = Control, the glossary gives 0 = Control, 1 = Reference, 2 = Disable. Check against the iCOM display before writing it.",
+      "Unit On / Unit Off / Unit Standby / Unit Shutdown (10064-10068) are events, not status: they report that the change happened. Use System Operating State 30475 for the present state."
+    ],
+    "sources": [
+      {
+        "title": "Liebert IntelliSlot Modbus 485, Modbus IP and BACnet IP Reference Guide",
+        "doc_number": "SL-28170 Rev 9",
+        "url": "https://ccontrols.com/support/dp/Liebert.pdf",
+        "pages": "Table 1 pp. 1-2 (cards), Table 2 p. 3 (RTU settings), Table 3 p. 4 (function codes), Table 9 pp. 31-33, Table 10 pp. 34-38, Table 11 glossary pp. 39-42"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "verified": {
     "date": "2026-11-19",

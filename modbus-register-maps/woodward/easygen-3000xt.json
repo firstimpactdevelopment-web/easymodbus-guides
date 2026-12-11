@@ -1885,7 +1885,7 @@
   ],
   "setup": [
    "RS-485 defaults: 19.2 kBd, no parity, one stop bit, full-duplex mode (parameter 3173). Select half-duplex for a two-wire bus and set a reply delay (3189) if the master needs it.",
-   "Modbus/TCP: up to 5 sockets. An idle socket closes after about 2.2 s and opening one takes about 200 ms, so poll continuously or expect reconnects.",
+   "Modbus/TCP: up to 5 sockets. An idle socket closes after 2 s (2000 ms) and can stay locked for up to another 2 s; opening one takes about 200 ms, so poll continuously or expect reconnects.",
    "The manual recommends a 10 ms pause after each response; RTU replies can take up to 2-3 s on display / plastic-housing units."
   ],
   "gotchas": [
@@ -1893,7 +1893,35 @@
    "Bit 9 of parameter 503 sets 03.40 Remote Shutdown. One chapter says it shuts the engine down at once, but the configuration chapters route 03.40 through a LogicsManager flag and a free alarm with a shutdown class. Check how your unit is set up before relying on it.",
    "Writing setpoints 507-511 changes nothing until the AnalogManager setpoint source points at the interface value.",
    "Password protection for Modbus RS-485 (9128) and Ethernet (9129) defaults to On. The manual says the remote-control words and interface setpoints need no password; parameter changes do."
-  ]
+  ],
+  "startup": [
+   "RS-485: set Modbus slave ID 3188 (default 1; 0 turns Modbus off), baud 3170, parity 3171 and stop bits 3172. For a two-wire bus set 3173 to Halfduplex and, if the master needs it, a reply delay in 3189.",
+   "Ethernet: enter the Ethernet A address settings and confirm them with the matching 'Set IP address' parameter, then set the Modbus/TCP slave ID 7485.",
+   "Leave Modbus protocol number 3184 at 5010. If you change it, reboot the controller before it takes effect.",
+   "Check password protection 9128 (RS-485) and 9129 (Ethernet); both default to On, which blocks parameter writes but not the remote control word.",
+   "In the LogicsManager add 04.13 Remote request to 12120 'Start req. in AUTO' and 04.14 Remote acknowledge to 12490 'Ext. acknowledge'; put the unit in AUTO (12510) if it should run from remote requests.",
+   "Test the link: read holding register 50000 with FC03 and expect 5010, then block-read 50099-50160 for mode, status and alarm words.",
+   "Test control with the site's agreement: write 0 then 1 to parameter 503 to start, 0 then 2 to stop, and pulse bit 4 (16) twice to acknowledge.",
+   "Before writing setpoints 507-511, switch the AnalogManager source (for example 5539 to 05.56 Interface P setp) to the interface value."
+  ],
+  "field_notes": [
+   "One alarm can be acknowledged on its own: write its alarm ID (for example 3012 for Mains undervoltage 1) to parameter 522 'Reset alarm list', wire address 522, one unsigned 16-bit register. The IDs are in the manual's Alarm Messages appendix.",
+   "With 3179 'Detect a gap in a Modbus frame' On (default), a request with more than 5 ms between bytes is ignored. Slow USB-RS-485 adapters can trip this; turn it Off only if needed.",
+   "After a class C-F shutdown in AUTO is acknowledged and its cause is gone, the unit does not drop back to STOP and can restart. Make sure the BMS or SCADA expects that.",
+   "If a class C, D or E alarm is present and the GCB does not open, the engine keeps running; only GCB monitoring 2600 set to class F forces the stop.",
+   "The event history is a 1000-entry FIFO. It can be cleared over Modbus by setting bit 0 of parameter 1706 (Modicon 41707) at the right code level.",
+   "LogicsManager equations can be written over Modbus as one 7-word block at the equation's parameter address (for example 12120). Write all 7 words in one FC16 request.",
+   "Register 50100 is described as an index into the status messages list; that list gives each status text an ID (for example 14353 AUTO mode, 13251 In operation). The manual does not state outright that 50100 returns these IDs, so confirm on a live unit."
+  ],
+  "sources": [
+   {
+    "title": "Manual easYgen-3000XT Series Genset Control, Release 2.17-0",
+    "doc_number": "B37574 Revision U",
+    "url": "https://www.woodward.com/products/wp-content/uploads/sites/3/2025/04/B37574_U.pdf",
+    "pages": "632-634 (RS-485 and Modbus protocol settings), 844-848 (remote control and setpoints), 860-868 (LogicsManager over Modbus, single-alarm acknowledge, clearing the event history), 1262-1268 (status messages, event history, alarm classes)"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/woodward/easygen-3000xt",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

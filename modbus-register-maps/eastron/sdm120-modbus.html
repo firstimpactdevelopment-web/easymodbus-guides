@@ -167,7 +167,7 @@ footer a{color:var(--mut);text-decoration:underline}
    "url": "https://easymodbus.com/modbus-register-maps/eastron/sdm120-modbus",
    "name": "Eastron SDM120-Modbus Modbus Register List & Map | Easy Modbus",
    "description": "Eastron SDM120-Modbus Modbus register map: 28 registers with addresses, data types, word order, scaling and units, plus integration notes and a free CSV.",
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://easymodbus.com/#site"
    },
@@ -204,7 +204,7 @@ footer a{color:var(--mut);text-decoration:underline}
     "name": "Easy Modbus",
     "url": "https://easymodbus.com/"
    },
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-10",
    "isBasedOn": {
     "@type": "CreativeWork",
     "name": "Eastron SDM120Modbus Smart Meter Modbus Protocol Implementation V2.4",
@@ -342,7 +342,7 @@ footer a{color:var(--mut);text-decoration:underline}
 </div></div>
 <main class="wrap">
 <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/modbus-register-maps/">Modbus register maps</a></li><li><a href="/modbus-register-maps/eastron/">Eastron</a></li><li aria-current="page">SDM120-Modbus</li></ol>
-<p class="eyebrow">Energy meter &middot; Modbus register map</p><h1><span class="mfr">Eastron</span> SDM120-Modbus Modbus register map</h1><p class="updated">Updated 17 November 2026</p>
+<p class="eyebrow">Energy meter &middot; Modbus register map</p><h1><span class="mfr">Eastron</span> SDM120-Modbus Modbus register map</h1><p class="updated">Updated 10 December 2026</p>
 
 <div class="answer"><b>Short answer</b><p>The SDM120-Modbus is a one-module single-phase DIN-rail kWh meter with an RS485 Modbus RTU port. All measurements are IEEE-754 floats in input register pairs read with function 04: voltage, current, powers, power factor, frequency, import/export energy and demand. A handful of holding registers set the address, baud, parity, pulse output and how total energy is summed.</p>
 <p>This page lists <strong>28 Modbus registers</strong> for the Eastron SDM120-Modbus &mdash; 7 writable &mdash;
@@ -362,6 +362,9 @@ Eastron&rsquo;s own free documentation (linked below) and checked against it.</p
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>Settings at 40001-40087 are floats over two registers (write with function 16); the F9xx registers are single 16-bit hex values.</li><li>The parity/stop setting only takes effect after a restart.</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>Default: Modbus address 1, 2400 baud, no parity, 1 stop bit (data bits not stated in this document).</li><li>Baud rates 1200, 2400, 4800 and 9600 are selectable.</li></ul>
 <h3>Watch out for</h3><ul class="notes"><li>The factory default baud rate is 2400, not 9600; set the master accordingly before the first read.</li></ul>
+<h3 id="startup">Commissioning sequence</h3><p class="count">The order to bring the unit up on Modbus, from Eastron&rsquo;s manuals in short. Use the manual for the full procedure and its safety steps.</p><ol class="notes"><li>Wire the RS485 to terminals 8, 9 and 10 (GND, B, A per the user manual&#x27;s wiring diagram).</li><li>Set the master to 2400 baud, no parity, 1 stop bit and unit ID 1 (factory defaults) before the first poll.</li><li>First read: function 04, start 0x0000, 2 registers. The manual&#x27;s example answer 43 66 33 34 is 230.2 V.</li><li>To change settings, hold the front button for 3 seconds until the display shows -SET-. The user manual says parameters are programmed over RS485 while the meter is in this set-up mode.</li><li>Write the new ID to 40021 (wire 0x0014) with function 16 as a float, one value per message (the manual&#x27;s example writes 60 as 42 70 00 00).</li><li>Change baud with 40029 (0x001C) and parity/stop bits with 40019 (0x0012); the parity change only takes effect after a restart.</li><li>Set Measurement mode (0xF920) so that Total kWh (30343) means what the site needs: import only, import + export (default) or import - export.</li></ol>
+<h3 id="field-notes">Field notes</h3><ul class="notes"><li>If writes to holding registers are refused or ignored, put the meter in set-up mode (-SET- on the LCD) first; the user manual ties remote programming to that mode.</li><li>The meter does not answer broadcast address 0. Valid function codes are 3, 4, 8 and 16.</li><li>With the default Measurement mode 2, exported energy is added to Total kWh. On a PV or battery circuit read import (30073) and export (30075) separately.</li><li>Protocol V2.4 lists no password, demand-reset or energy-reset register, so there is no documented way to zero the counters over Modbus.</li><li>The LCD shows energy up to 99999.9 kWh; the register values are 32-bit floats, which keep about 7 significant digits.</li><li>Pulse output 1 is configurable (0.001-1 kWh per pulse, 60/100/200 ms); pulse output 2 is fixed at 1000 imp/kWh of total kWh.</li></ul>
+<p class="updated">Notes from: <a href="https://res.cloudinary.com/fastron-electronics/image/upload/v1625456706/Eastron%20Europe/SDM120-MODBUS_Protocol.pdf" rel="nofollow noopener" target="_blank">Eastron SDM120Modbus Smart Meter Modbus Protocol Implementation V2.4</a> (V2.4), pages 1-8; <a href="https://webshop.cedel.nl/Files/8/120000/120581/Attachments/Product/JA9d01nFin6MAz53USb52r2G50550ap4.pdf" rel="nofollow noopener" target="_blank">Eastron SDM120-Modbus User Manual (copy hosted by a Dutch distributor)</a> (User Manual V2.6 (2016)), pages 2-5. Wording is ours; check the current document before you rely on it.</p>
 </section>
 <h2 id="registers">Eastron SDM120-Modbus Modbus registers</h2>
 <p class="count">Address = 0-based wire address (the documented number is shown under it when it differs) &middot;

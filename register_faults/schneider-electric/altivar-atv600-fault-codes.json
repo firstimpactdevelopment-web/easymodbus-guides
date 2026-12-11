@@ -1,0 +1,2107 @@
+{
+  "slug": "altivar-atv600-fault-codes",
+  "title": "Schneider Electric Altivar Process ATV600 fault and warning codes",
+  "short_title": "ATV600 fault codes",
+  "controller": "Altivar Process ATV600 (ATV630, ATV650, ATV660, ATV680)",
+  "applies_to": [
+    "atv630"
+  ],
+  "summary": "The ATV600 shows a short letter code such as OCF or SLF1 on the keypad and stores a number for it in LFT (7121) and the error history DP0-DP3. This page lists each code with the number Modbus returns, a plain cause and how the error is cleared. Most errors clear with a fault reset once the cause is gone; hardware errors need a power cycle. Warnings use their own number list in LALR (12890).",
+  "reading": [
+    "LFT (7121) holds the last error number; 0 = NOF (no error). It keeps the value after a reset, so check ETA (3201) bit 3 or HMIS (3240) = 23 (FLT) to know if the drive is in fault now.",
+    "DP0-DP3 (7200-7203) hold the error history with the same numbers; FNB (7393) counts errors.",
+    "LALR (12890) holds the last warning number; ETA bit 7 shows that a warning is active.",
+    "Reset over Modbus in the CiA402 profile: write CMD (8501) with bit 7 going 0 to 1 (for example 0000h then 0080h) after the cause is gone. In the I/O profile assign RSF to a command bit (C101-C115 for Modbus serial, C501-C515 for embedded Ethernet).",
+    "Keypad: the code is shown on the display; STOP/RESET also resets when PST allows it. Errors marked power cycle need the supply off and on, or Product restart (RP / RPA)."
+  ],
+  "registers": [
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 7121,
+      "use": "LFT last error (number in the Modbus value column)"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 7200,
+      "use": "DP0 newest error in history (same numbers)"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 7201,
+      "use": "DP1 error history n-1"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 7202,
+      "use": "DP2 error history n-2"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 7203,
+      "use": "DP3 error history n-3"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 12890,
+      "use": "LALR last warning (warning numbers)"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 3201,
+      "use": "ETA status word: bit 3 fault, bit 7 warning"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 3240,
+      "use": "HMIS drive state: 23 = fault (FLT)"
+    },
+    {
+      "model": "atv630",
+      "table": "holding_register",
+      "address": 8501,
+      "use": "CMD: bit 7 rising edge = fault reset"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Motor and output",
+      "codes": [
+        {
+          "code": "OCF",
+          "value": "9",
+          "name": "Overcurrent",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Wrong motor data, load or inertia too high, jammed machine, autotune values not matching the motor"
+        },
+        {
+          "code": "SCF1",
+          "value": "23",
+          "name": "Motor short circuit",
+          "action": "",
+          "reset": "Power cycle; with Extended Fault Reset HRFC = Yes a normal fault reset also works",
+          "causes": "Short between output phases or phase to ground; check motor cables and insulation, switching frequency"
+        },
+        {
+          "code": "SCF3",
+          "value": "32",
+          "name": "Ground short circuit",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Ground leakage at the output: damaged insulation, long motor cable, high-resistance connection"
+        },
+        {
+          "code": "SCF4",
+          "value": "55",
+          "name": "IGBT short circuit",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Power-up IGBT self-test found a shorted or open transistor"
+        },
+        {
+          "code": "SCF5",
+          "value": "56",
+          "name": "Motor short circuit",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Short circuit at the drive output"
+        },
+        {
+          "code": "OPF1",
+          "value": "20",
+          "name": "Single output phase loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "One motor phase lost between drive and motor"
+        },
+        {
+          "code": "OPF2",
+          "value": "33",
+          "name": "Output phase loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "All three output phases lost: motor not connected or too small, output contactor open; OPL can disable the check"
+        },
+        {
+          "code": "OLF",
+          "value": "17",
+          "name": "Motor overload",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor thermal model over its trip level (about 118 % of THR); check load and motor thermal settings (ITH, THT, TTD, OLL)"
+        },
+        {
+          "code": "SOF",
+          "value": "24",
+          "name": "Motor overspeed",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Speed too high: unstable control or driving load, downstream contactor not closed before run"
+        },
+        {
+          "code": "STF",
+          "value": "148",
+          "name": "Motor stall detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Stall monitor: frequency below the stall frequency while current is above the stall current for too long"
+        },
+        {
+          "code": "TNF",
+          "value": "25",
+          "name": "Autotuning detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Autotune failed: motor not connected, not stopped, unsuitable size, or tune in rotation interrupted"
+        },
+        {
+          "code": "ASF",
+          "value": "105",
+          "name": "Angle error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Synchronous motor angle measurement failed: motor phase open, inductance too high, speed loop settings"
+        },
+        {
+          "code": "TFA",
+          "value": "169",
+          "name": "Motor winding A error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor winding A thermal switch input active longer than its delay"
+        },
+        {
+          "code": "TFB",
+          "value": "170",
+          "name": "Motor winding B error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor winding B thermal switch input active longer than its delay"
+        },
+        {
+          "code": "TFC",
+          "value": "171",
+          "name": "Motor bearing A error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor bearing A thermal switch input active longer than its delay"
+        },
+        {
+          "code": "TFD",
+          "value": "172",
+          "name": "Motor bearing B error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor bearing B thermal switch input active longer than its delay"
+        },
+        {
+          "code": "FCF1",
+          "value": "58",
+          "name": "Output contactor closed error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Output contactor still closed although the open conditions are met; check contactor and feedback wiring"
+        },
+        {
+          "code": "FCF2",
+          "value": "59",
+          "name": "Output contactor opened error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Output contactor still open although the close conditions are met; check contactor and feedback wiring"
+        }
+      ]
+    },
+    {
+      "name": "Supply and DC bus",
+      "codes": [
+        {
+          "code": "OBF",
+          "value": "18",
+          "name": "DC bus overvoltage",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "DC bus voltage too high: deceleration too short, overhauling load, high mains, braking unit not absorbing energy"
+        },
+        {
+          "code": "OSF",
+          "value": "19",
+          "name": "Supply mains overvoltage",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "DC bus above the allowed level while the drive is stopped: mains voltage too high"
+        },
+        {
+          "code": "USF",
+          "value": "22",
+          "name": "Supply mains undervoltage",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "DC bus below the level for the configured mains voltage (URES): weak or dipping supply; see USB"
+        },
+        {
+          "code": "PHF",
+          "value": "21",
+          "name": "Input phase loss",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "One or more input phases missing, blown fuse, 3-phase drive on single phase, unbalanced load"
+        },
+        {
+          "code": "CRF1",
+          "value": "10",
+          "name": "Precharge capacitor",
+          "action": "",
+          "reset": "Power cycle; with Extended Fault Reset HRFC = Yes a normal fault reset also works",
+          "causes": "DC bus charging circuit fault or damage, or unstable/low mains; check DCBS and supply"
+        },
+        {
+          "code": "LCF",
+          "value": "64",
+          "name": "input contactor",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Line contactor did not bring up the supply within LCT; check contactor, wiring and upstream supply"
+        },
+        {
+          "code": "DCRE",
+          "value": "206",
+          "name": "DC Bus ripple error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Persistent ripple on the DC bus or damaged bus capacitors; check input filter and supply wiring"
+        },
+        {
+          "code": "MFF",
+          "value": "193",
+          "name": "Mains frequency out of range",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Supply frequency measured by the AFE out of range"
+        },
+        {
+          "code": "CBF",
+          "value": "182",
+          "name": "Circuit breaker error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "DC bus level does not match the circuit breaker start/stop control after LCT; breaker or its control faulty"
+        }
+      ]
+    },
+    {
+      "name": "Temperature and cooling",
+      "codes": [
+        {
+          "code": "OHF",
+          "value": "16",
+          "name": "Device overheating",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Drive too hot: high ambient, blocked airflow or filter, failed fan, dirty heat sink"
+        },
+        {
+          "code": "TJF",
+          "value": "54",
+          "name": "Device overheating",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "IGBT junction temperature model too high: ventilation, switching frequency, load or ramp too short"
+        },
+        {
+          "code": "MOF",
+          "value": "81",
+          "name": "Module overheat error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Cabinet too hot: module overheat warning MOA present more than 10 minutes"
+        },
+        {
+          "code": "CHF",
+          "value": "173",
+          "name": "Cabinet overheat error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Cabinet thermal switch active and the cabinet fan gives no feedback"
+        },
+        {
+          "code": "FFDF",
+          "value": "80",
+          "name": "Fan feedback error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Fan speed too low: fan feedback warning FFDA present more than 10 minutes; blocked or failed fan"
+        },
+        {
+          "code": "COPF",
+          "value": "213",
+          "name": "Cooling pump error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Cooling pump warning COPA present more than 10 minutes on a power module"
+        },
+        {
+          "code": "IHF",
+          "value": "15",
+          "name": "Input Overheating",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AFE brick thermal model too hot; check ventilation and ambient"
+        },
+        {
+          "code": "TH2F",
+          "value": "110",
+          "name": "AI2 thermal level error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Temperature on the AI2 sensor above the error level"
+        },
+        {
+          "code": "TH3F",
+          "value": "112",
+          "name": "AI3 thermal level error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Temperature on the AI3 sensor above the error level"
+        },
+        {
+          "code": "TH4F",
+          "value": "120",
+          "name": "AI4 thermal level error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Temperature on the AI4 sensor above the error level"
+        },
+        {
+          "code": "TH5F",
+          "value": "122",
+          "name": "AI5 thermal level error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Temperature on the AI5 sensor above the error level"
+        },
+        {
+          "code": "T2CF",
+          "value": "111",
+          "name": "Thermal sensor error on AI2",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Thermal sensor on AI2 open or shorted; check sensor, wiring and AI2T"
+        },
+        {
+          "code": "T3CF",
+          "value": "113",
+          "name": "Thermal sensor error on AI3",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Thermal sensor on AI3 open or shorted; check sensor, wiring and AI3T"
+        },
+        {
+          "code": "T4CF",
+          "value": "121",
+          "name": "Thermal sensor error on AI4",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Thermal sensor on AI4 open or shorted; check sensor, wiring and AI4T"
+        },
+        {
+          "code": "T5CF",
+          "value": "123",
+          "name": "Thermal sensor error on AI5",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Thermal sensor on AI5 open or shorted; check sensor, wiring and AI5T"
+        }
+      ]
+    },
+    {
+      "name": "Active front end (low-harmonic models)",
+      "codes": [
+        {
+          "code": "ACF1",
+          "value": "191",
+          "name": "AFE DC-capacitors error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Low mains for too long, or too much output power with DC boost active"
+        },
+        {
+          "code": "ACF2",
+          "value": "192",
+          "name": "AFE current control error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Mains interruption or deep voltage dips"
+        },
+        {
+          "code": "ACF3",
+          "value": "212",
+          "name": "AFE Line filter error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Mains voltage drop while regenerating"
+        },
+        {
+          "code": "OBF2",
+          "value": "160",
+          "name": "AFE Bus unbalancing",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AFE DC bus unbalanced: damaged AFE brick, filter or capacitors"
+        },
+        {
+          "code": "SCF6",
+          "value": "159",
+          "name": "AFE ShortCircuit error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "AFE rectifier IGBT short, or overcurrent from capacitor switching in the grid, or mixed AFE firmware"
+        },
+        {
+          "code": "TJF2",
+          "value": "179",
+          "name": "AFE IGBT over-heat error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AFE IGBT power stage too hot; check load sizing, ventilation and cooling channels"
+        },
+        {
+          "code": "CRF3",
+          "value": "180",
+          "name": "AFE contactor feedback error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "AFE mains contactor feedback does not match its command"
+        },
+        {
+          "code": "URF",
+          "value": "174",
+          "name": "AFE Mains undervoltage",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "DC bus too low because of mains undervoltage on the AFE, or AFE overload"
+        },
+        {
+          "code": "INFS",
+          "value": "161",
+          "name": "Internal error 28 (AFE)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Error on the AFE brick"
+        },
+        {
+          "code": "INFT",
+          "value": "176",
+          "name": "Internal error 29 (Inverter)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Error on the inverter brick or power module"
+        },
+        {
+          "code": "INFU",
+          "value": "177",
+          "name": "Internal error 30 (Rectifier)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Error on the rectifier brick, or input phase loss while the DC bus is charged"
+        },
+        {
+          "code": "INFV",
+          "value": "175",
+          "name": "Internal error 31 (Missing brick)",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Internal architecture incomplete: AFE brick or braking unit not available"
+        }
+      ]
+    },
+    {
+      "name": "Communication",
+      "codes": [
+        {
+          "code": "SLF1",
+          "value": "5",
+          "name": "Modbus communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Modbus serial master stopped sending commands/reference for longer than ttO; check wiring, settings, timeout"
+        },
+        {
+          "code": "SLF2",
+          "value": "42",
+          "name": "PC communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Lost link to the PC commissioning software while it was giving the command or reference"
+        },
+        {
+          "code": "SLF3",
+          "value": "45",
+          "name": "HMI communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Lost link to the graphic display terminal for over 2 s while it was giving the command or reference"
+        },
+        {
+          "code": "CNF",
+          "value": "7",
+          "name": "Fieldbus communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Fieldbus option module lost its master: settings, duplicate address, wiring, EMC, timeout"
+        },
+        {
+          "code": "COF",
+          "value": "34",
+          "name": "CANopen communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "CANopen bus communication lost: settings, duplicate address, wiring, EMC"
+        },
+        {
+          "code": "ETHF",
+          "value": "150",
+          "name": "Embedded Ethernet communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Embedded Ethernet (Modbus TCP / EtherNet/IP) master lost for longer than ttOb: settings, duplicate IP, wiring"
+        },
+        {
+          "code": "ILF",
+          "value": "6",
+          "name": "Internal communication interruption with option module",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Drive lost contact with the option module; EMC, connection or module fault"
+        },
+        {
+          "code": "EPF2",
+          "value": "38",
+          "name": "External error detected by Fieldbus",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "External error raised through the fieldbus or an application program"
+        },
+        {
+          "code": "FDR1",
+          "value": "200",
+          "name": "FDR Eth embedded error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Embedded Ethernet FDR failed: PLC link lost or configuration file invalid or for another rating"
+        },
+        {
+          "code": "FDR2",
+          "value": "201",
+          "name": "FDR Eth module error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Ethernet option module FDR failed: PLC link lost or configuration file invalid or for another rating"
+        },
+        {
+          "code": "MDLF",
+          "value": "186",
+          "name": "MultiDrive Link error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "MultiDrive Link lost while running, or inconsistent setup such as duplicate IP addresses"
+        },
+        {
+          "code": "MPDF",
+          "value": "190",
+          "name": "Multipump device error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "A device on the multipump MultiDrive Link is missing"
+        }
+      ]
+    },
+    {
+      "name": "Inputs and external signals",
+      "codes": [
+        {
+          "code": "EPF1",
+          "value": "8",
+          "name": "External detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Digital input assigned to external error (ETF) is active"
+        },
+        {
+          "code": "LFF1",
+          "value": "106",
+          "name": "AI1 4-20 mA loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AI1 current below the 4-20 mA loss threshold; check wiring and LFL1"
+        },
+        {
+          "code": "LFF2",
+          "value": "13",
+          "name": "AI2 4-20mA loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AI2 current below the 4-20 mA loss threshold; check wiring and LFL2"
+        },
+        {
+          "code": "LFF3",
+          "value": "71",
+          "name": "AI3 4-20mA loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AI3 current below the 4-20 mA loss threshold; check wiring and LFL3"
+        },
+        {
+          "code": "LFF4",
+          "value": "72",
+          "name": "AI4 4-20mA loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AI4 current below the 4-20 mA loss threshold; check wiring and LFL4"
+        },
+        {
+          "code": "LFF5",
+          "value": "79",
+          "name": "AI5 4-20 mA loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AI5 current below the 4-20 mA loss threshold; check wiring and LFL5"
+        },
+        {
+          "code": "IFA",
+          "value": "162",
+          "name": "Monitoring circuit A error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Monitoring circuit A input active longer than its delay"
+        },
+        {
+          "code": "IFB",
+          "value": "163",
+          "name": "Monitoring circuit B error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Monitoring circuit B input active longer than its delay"
+        },
+        {
+          "code": "IFC",
+          "value": "164",
+          "name": "Monitoring circuit C error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Monitoring circuit C input active longer than its delay"
+        },
+        {
+          "code": "IFD",
+          "value": "165",
+          "name": "Monitoring circuit D error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Monitoring circuit D input active longer than its delay"
+        },
+        {
+          "code": "CFA",
+          "value": "166",
+          "name": "Cabinet circuit A error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Cabinet circuit A input (door, thermal switch) active longer than its delay"
+        },
+        {
+          "code": "CFB",
+          "value": "167",
+          "name": "Cabinet circuit B error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Cabinet circuit B input (door, thermal switch) active longer than its delay"
+        },
+        {
+          "code": "CFC",
+          "value": "168",
+          "name": "Cabinet circuit C error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Cabinet circuit C input (door, thermal switch) active longer than its delay"
+        },
+        {
+          "code": "P24C",
+          "value": "203",
+          "name": "Cabinet I/O 24V missing error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Cabinet I/O 24 V supply missing on DI58, or DI58 not wired or used by another function"
+        },
+        {
+          "code": "LKON",
+          "value": "82",
+          "name": "ON lock error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "ON lock input went inactive while running for longer than LKOD: an external device opened the circuit"
+        },
+        {
+          "code": "CSF",
+          "value": "99",
+          "name": "Channel switching detected error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Switched to a command/reference channel that is not valid in the current configuration"
+        }
+      ]
+    },
+    {
+      "name": "Pump and process functions",
+      "codes": [
+        {
+          "code": "DRYF",
+          "value": "126",
+          "name": "Dry run detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Dry run monitor tripped: pump not primed or no water; restart is blocked until DRYR has passed"
+        },
+        {
+          "code": "HFPF",
+          "value": "116",
+          "name": "High flow error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Flow above the high-flow limit: system outside its range or burst outlet pipe"
+        },
+        {
+          "code": "IPPF",
+          "value": "117",
+          "name": "Inlet pressure detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Inlet pressure monitor tripped: low pressure at the system inlet"
+        },
+        {
+          "code": "JAMF",
+          "value": "124",
+          "name": "Anti Jam detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Anti-jam ran too many sequences in its time window: impeller clogged"
+        },
+        {
+          "code": "OPHF",
+          "value": "125",
+          "name": "Outlet pressure high",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Outlet pressure monitor found pressure too high"
+        },
+        {
+          "code": "OPLF",
+          "value": "115",
+          "name": "Outlet pressure low",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Outlet pressure monitor found pressure too low: broken pipe or leak"
+        },
+        {
+          "code": "PCPF",
+          "value": "114",
+          "name": "Pump cycle start error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Too many pump starts in the time window"
+        },
+        {
+          "code": "PFMF",
+          "value": "127",
+          "name": "PID feedback detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "PID feedback stayed outside its band around the setpoint: leak, open valve or hydrant, broken pipe"
+        },
+        {
+          "code": "PLFF",
+          "value": "119",
+          "name": "Pump low flow detected error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Pump low flow detected: closed discharge valve or damaged pipe"
+        },
+        {
+          "code": "ULF",
+          "value": "100",
+          "name": "Process underload",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Process underload: load lost or load cycle changed; see ULD settings"
+        },
+        {
+          "code": "OLC",
+          "value": "101",
+          "name": "Process overload",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Process overload: mechanical cause or changed load cycle; see OLD settings"
+        },
+        {
+          "code": "LCHF",
+          "value": "132",
+          "name": "High level error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Maximum level switch active while filling"
+        },
+        {
+          "code": "LCLF",
+          "value": "131",
+          "name": "Low level error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Minimum level switch active while emptying"
+        },
+        {
+          "code": "MPLF",
+          "value": "130",
+          "name": "Lead pump not available",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Selected lead pump became unavailable while running"
+        },
+        {
+          "code": "IDLF",
+          "value": "208",
+          "name": "Idle mode exit error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Still in energy-saving idle after a start command once IDLT has passed"
+        },
+        {
+          "code": "VCF",
+          "value": "207",
+          "name": "Vortex control error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Vortex control power curve invalid or its warning still present after VCFD"
+        },
+        {
+          "code": "AFLF",
+          "value": "220",
+          "name": "Advanced function locked error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); ATR does not clear it",
+          "causes": "Energy-optimized level control (LCST = ADV) selected and a run order given while the function is locked"
+        }
+      ]
+    },
+    {
+      "name": "Configuration, firmware and safety",
+      "codes": [
+        {
+          "code": "CFF",
+          "value": "3",
+          "name": "Incorrect configuration",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Configuration check at power-up failed: option module changed or removed, configuration inconsistent"
+        },
+        {
+          "code": "CFI",
+          "value": "4",
+          "name": "Invalid configuration",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Configuration written by tool or fieldbus is inconsistent, e.g. invalid value or BACnet module with CHCF = IO"
+        },
+        {
+          "code": "CFI2",
+          "value": "77",
+          "name": "Configuration transfer error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Configuration transfer interrupted or not compatible with the drive"
+        },
+        {
+          "code": "CFI3",
+          "value": "181",
+          "name": "Pre-settings transfer error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Pre-settings transfer interrupted or failed"
+        },
+        {
+          "code": "HCF",
+          "value": "73",
+          "name": "Boards compatibility",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Pairing password (PPI) active and an option module was changed"
+        },
+        {
+          "code": "FWER",
+          "value": "152",
+          "name": "Firmware Update error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Firmware update function reported an error"
+        },
+        {
+          "code": "PGLF",
+          "value": "128",
+          "name": "Program loading detected error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Program loading error; try a power cycle"
+        },
+        {
+          "code": "PGRF",
+          "value": "129",
+          "name": "Program running detected error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Program running error; try a power cycle"
+        },
+        {
+          "code": "SPFC",
+          "value": "211",
+          "name": "Security files corrupt",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Security files corrupt or missing; recreated at next power-up with cybersecurity settings back to default"
+        },
+        {
+          "code": "SAFF",
+          "value": "107",
+          "name": "Safety function detected error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Safety function error: STOA/STOB differ for over 1 s, debounce exceeded or internal hardware fault"
+        }
+      ]
+    },
+    {
+      "name": "Internal errors",
+      "codes": [
+        {
+          "code": "EEF1",
+          "value": "2",
+          "name": "Control memory error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Control board memory error; EMC, power cycle, factory reset"
+        },
+        {
+          "code": "EEF2",
+          "value": "30",
+          "name": "Power memory error",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Power board memory error; EMC, power cycle, factory reset"
+        },
+        {
+          "code": "INF0",
+          "value": "144",
+          "name": "Internal error 0 (IPC)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Communication between control board processors lost or power board rating invalid"
+        },
+        {
+          "code": "INF1",
+          "value": "26",
+          "name": "Internal error 1 (Rating)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Power board rating not valid or component not matching the hardware"
+        },
+        {
+          "code": "INF2",
+          "value": "27",
+          "name": "Internal error 2 (Soft)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Power board not compatible with the control software, e.g. spare part with wrong rating"
+        },
+        {
+          "code": "INF3",
+          "value": "28",
+          "name": "Internal error 3 (Intern Comm)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Internal communication error; also check the 10 V analog supply is not overloaded"
+        },
+        {
+          "code": "INF4",
+          "value": "29",
+          "name": "Internal error 4 (Manufacturing)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Internal manufacturing data inconsistent"
+        },
+        {
+          "code": "INF6",
+          "value": "68",
+          "name": "Internal error 6 (Option)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Option module, removable terminal module or embedded Ethernet adapter not recognised or not compatible"
+        },
+        {
+          "code": "INF7",
+          "value": "37",
+          "name": "Internal error 7 (Init)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Lost contact with the control board CPLD"
+        },
+        {
+          "code": "INF8",
+          "value": "40",
+          "name": "Internal error 8 (Switching Supply)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Internal control power supply out of range"
+        },
+        {
+          "code": "INF9",
+          "value": "51",
+          "name": "Internal error 9 (Measure)",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Current measurement circuit fault"
+        },
+        {
+          "code": "INFA",
+          "value": "52",
+          "name": "Internal error 10 (Mains)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Input stage fault, or external 24 Vdc too high"
+        },
+        {
+          "code": "INFB",
+          "value": "53",
+          "name": "Internal error 11 (Temperature)",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or keypad STOP/RESET); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Internal temperature sensor open or shorted"
+        },
+        {
+          "code": "INFC",
+          "value": "60",
+          "name": "Internal error 12 (Internal current supply)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Current sensor supply too low"
+        },
+        {
+          "code": "INFD",
+          "value": "146",
+          "name": "Internal error 13 (Diff current)",
+          "action": "",
+          "reset": "Power cycle; with Extended Fault Reset HRFC = Yes a normal fault reset also works",
+          "causes": "Current difference between parallel power modules; check DigiLink cable and output connections"
+        },
+        {
+          "code": "INFE",
+          "value": "69",
+          "name": "Internal error 14 (CPU)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Internal microprocessor fault"
+        },
+        {
+          "code": "INFF",
+          "value": "151",
+          "name": "Internal error 15 (Flash)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Internal flash format error"
+        },
+        {
+          "code": "INFG",
+          "value": "142",
+          "name": "Internal error 16 (IO module - relay)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Output relay option module lost or faulty"
+        },
+        {
+          "code": "INFH",
+          "value": "143",
+          "name": "Internal error 17 (IO module - Standard)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Digital/analog I/O extension module lost or faulty"
+        },
+        {
+          "code": "INFK",
+          "value": "155",
+          "name": "Internal error 20 (option interface PCBA)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Option module interface board fault"
+        },
+        {
+          "code": "INFL",
+          "value": "149",
+          "name": "Internal error 21 (RTC)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Real-time clock fault or lost link with the graphic display terminal"
+        },
+        {
+          "code": "INFM",
+          "value": "153",
+          "name": "Internal error 22 (Embedded Ethernet)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Embedded Ethernet adapter fault or unstable external 24 Vdc"
+        },
+        {
+          "code": "INFN",
+          "value": "158",
+          "name": "Internal error 23 (Module link)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Lost link between control electronics and AFE or braking unit bricks"
+        },
+        {
+          "code": "INFP",
+          "value": "154",
+          "name": "Internal error 25 (Incompatibility CB & SW)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "Control board hardware and firmware versions not compatible; update firmware package"
+        },
+        {
+          "code": "INFR",
+          "value": "157",
+          "name": "Internal error 27 (Diagnostics CPLD)",
+          "action": "",
+          "reset": "Power cycle (or Product restart RP / RPA) after the cause is gone",
+          "causes": "CPLD diagnostics found an error"
+        }
+      ]
+    },
+    {
+      "name": "Warnings (LALR 12890)",
+      "codes": [
+        {
+          "code": "FRF",
+          "value": "1",
+          "name": "Fallback frequency reaction",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "RLS",
+          "value": "2",
+          "name": "Speed maintained",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "STT",
+          "value": "3",
+          "name": "Type of stop",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "SRA",
+          "value": "4",
+          "name": "Reference frequency warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LCA1",
+          "value": "5",
+          "name": "Life cycle warning 1",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LCA2",
+          "value": "6",
+          "name": "Life cycle warning 2",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "DRYA",
+          "value": "7",
+          "name": "Dry run warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LFA",
+          "value": "8",
+          "name": "Low flow warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "HFPA",
+          "value": "9",
+          "name": "High flow warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "IPPA",
+          "value": "10",
+          "name": "Inlet pressure warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "OPLA",
+          "value": "11",
+          "name": "Outlet pressure low warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "OPHA",
+          "value": "12",
+          "name": "Outlet pressure high warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PCPA",
+          "value": "13",
+          "name": "Pump cycle warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "JAMA",
+          "value": "14",
+          "name": "Anti-Jam warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PLFA",
+          "value": "15",
+          "name": "Pump low flow",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LPA",
+          "value": "16",
+          "name": "Low pressure warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FSA",
+          "value": "17",
+          "name": "Flow limit activated",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PEE",
+          "value": "18",
+          "name": "PID error warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PFA",
+          "value": "19",
+          "name": "PID feedback warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PFAH",
+          "value": "20",
+          "name": "PID high feedback warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PFAL",
+          "value": "21",
+          "name": "PID low feedback warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PISH",
+          "value": "22",
+          "name": "Regulation warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TP2A",
+          "value": "26",
+          "name": "AI2 thermal sensor warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TP3A",
+          "value": "27",
+          "name": "AI3 thermal sensor warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TP4A",
+          "value": "28",
+          "name": "AI4 thermal sensor warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TP5A",
+          "value": "29",
+          "name": "AI5 thermal sensor warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "AP1",
+          "value": "30",
+          "name": "AI1 4-20 loss warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "AP2",
+          "value": "31",
+          "name": "AI2 4-20 loss warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "AP3",
+          "value": "32",
+          "name": "AI3 4-20 loss warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "AP4",
+          "value": "33",
+          "name": "AI4 4-20 loss warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "AP5",
+          "value": "34",
+          "name": "AI5 4-20 loss warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "THA",
+          "value": "35",
+          "name": "Device thermal state warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TJA",
+          "value": "36",
+          "name": "Thermal junction warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FCTA",
+          "value": "37",
+          "name": "Fan counter warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FFDA",
+          "value": "38",
+          "name": "Fan feedback warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "EFA",
+          "value": "40",
+          "name": "External error warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "USA",
+          "value": "41",
+          "name": "Undervoltage warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "UPA",
+          "value": "42",
+          "name": "Preventive undervoltage active",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "ERN",
+          "value": "43",
+          "name": "Device in forced run",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FTA",
+          "value": "44",
+          "name": "Motor frequency high threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FTAL",
+          "value": "45",
+          "name": "Motor frequency low threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "F2AL",
+          "value": "47",
+          "name": "Motor frequency low threshold 2 reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FLA",
+          "value": "48",
+          "name": "High speed reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "RTAH",
+          "value": "49",
+          "name": "Reference frequency high threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "RTAL",
+          "value": "50",
+          "name": "Reference frequency low threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "F2A",
+          "value": "51",
+          "name": "2nd frequency threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CTA",
+          "value": "52",
+          "name": "Current threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CTAL",
+          "value": "53",
+          "name": "Low current threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TTHA",
+          "value": "54",
+          "name": "High torque warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TTLA",
+          "value": "55",
+          "name": "Low torque warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "ULA",
+          "value": "56",
+          "name": "Process underload warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "OLA",
+          "value": "57",
+          "name": "Process overload warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TAD",
+          "value": "60",
+          "name": "Device thermal threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TSA",
+          "value": "61",
+          "name": "Motor thermal threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PTHA",
+          "value": "65",
+          "name": "Power high threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "PTHL",
+          "value": "66",
+          "name": "Power low threshold reached",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CAS1",
+          "value": "67",
+          "name": "Customer warning 1",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CAS2",
+          "value": "68",
+          "name": "Customer warning 2",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CAS3",
+          "value": "69",
+          "name": "Customer warning 3",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CAS4",
+          "value": "70",
+          "name": "Customer warning 4",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CAS5",
+          "value": "71",
+          "name": "Customer warning 5",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "URA",
+          "value": "72",
+          "name": "AFE Mains undervoltage",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "POWD",
+          "value": "73",
+          "name": "Power Consumption warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "OPSA",
+          "value": "74",
+          "name": "Output pressure high switch warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "INWM",
+          "value": "75",
+          "name": "Ethernet Internal warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "MPCA",
+          "value": "78",
+          "name": "Multi-Pump available capacity warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "MPLA",
+          "value": "79",
+          "name": "Lead pump not available",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LCHA",
+          "value": "80",
+          "name": "High level warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LCLA",
+          "value": "81",
+          "name": "Low level warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LCWA",
+          "value": "82",
+          "name": "Level switch warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "IWA",
+          "value": "97",
+          "name": "Monitoring circuit A warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "IWB",
+          "value": "98",
+          "name": "Monitoring circuit B warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "IWC",
+          "value": "99",
+          "name": "Monitoring circuit C warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "IWD",
+          "value": "100",
+          "name": "Monitoring circuit D warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CWA",
+          "value": "101",
+          "name": "Cabinet circuit A warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CWB",
+          "value": "102",
+          "name": "Cabinet circuit B warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CWC",
+          "value": "103",
+          "name": "Cabinet circuit C warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TWA",
+          "value": "104",
+          "name": "Motor winding A warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TWB",
+          "value": "105",
+          "name": "Motor winding B warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TWC",
+          "value": "106",
+          "name": "Motor bearing A warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TWD",
+          "value": "107",
+          "name": "Motor bearing B warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CBW",
+          "value": "108",
+          "name": "Circuit breaker warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "P24C",
+          "value": "109",
+          "name": "Cabinet I/O 24V missing warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFFL",
+          "value": "110",
+          "name": "Fieldbus communication loss fallback channel is active",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CLIM",
+          "value": "113",
+          "name": "AFE motor limitation",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CLIG",
+          "value": "114",
+          "name": "AFE generator limitation",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "THSA",
+          "value": "115",
+          "name": "AFE sensor thermal state",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "THJA",
+          "value": "116",
+          "name": "AFE IGBT thermal state",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FFCA",
+          "value": "117",
+          "name": "Cabinet fan feedback warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FCCA",
+          "value": "118",
+          "name": "Cabinet fan counter warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CHA",
+          "value": "119",
+          "name": "Cabinet overheat warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "CMIJ",
+          "value": "120",
+          "name": "CMI jumper warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FCBA",
+          "value": "121",
+          "name": "AFE fan counter warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "FFBA",
+          "value": "122",
+          "name": "AFE fan feedback warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "MPDA",
+          "value": "124",
+          "name": "Multipump device warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TS2A",
+          "value": "134",
+          "name": "Temperature sensor AI2 warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TS3A",
+          "value": "135",
+          "name": "Temperature sensor AI3 warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TS4A",
+          "value": "136",
+          "name": "Temperature sensor AI4 warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "TS5A",
+          "value": "137",
+          "name": "Temperature sensor AI5 warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "DCRW",
+          "value": "138",
+          "name": "DC bus ripple warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "VCA",
+          "value": "139",
+          "name": "Vortex control warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "COPA",
+          "value": "140",
+          "name": "Cooling pump warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "MOA",
+          "value": "142",
+          "name": "Module overheat warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "LKON",
+          "value": "143",
+          "name": "ON lock warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "INFM",
+          "value": "145",
+          "name": "Internal error 22 (Embedded Ethernet)",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "SLF1",
+          "value": "146",
+          "name": "Modbus communication interruption warning",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "ALNV",
+          "value": "164",
+          "name": "ATVPredict License not valid",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "ALES",
+          "value": "165",
+          "name": "ATVPredict license expires soon",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "ALEX",
+          "value": "166",
+          "name": "ATVPredict license expired",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "ACNF",
+          "value": "167",
+          "name": "ATVPredict commissioning not finished",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "APLE",
+          "value": "168",
+          "name": "ATVPredict Program Execution Error",
+          "action": "Warning only, drive keeps its state",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Modbus numbers come from the LFT and ALR enumerations of the Communication Parameters file EAV64332 V4.6; every code in the programming manual error list matched one number.",
+    "The AFE, cabinet and brick errors (ACFx, CRF3, URF, CFx, IFx, INFS-INFV) only occur on the cabinet and low-harmonic models (ATV660, ATV680, ATV6B0).",
+    "Auto Fault Reset ATR is off by factory; when on it retries after 1 s, 5 s, 10 s then every minute, up to TAR (factory 5 min). While it retries, the error is not yet stored in the history.",
+    "With Extended Fault Reset HRFC = Yes (expert level), CRF1, INFD and SCF1 can be cleared by a fault reset instead of a power cycle.",
+    "The ATVPredict warnings (ALNV, ALES, ALEX, ACNF, APLE) are in the parameter file but not in the programming manual warning list."
+  ],
+  "source": {
+    "title": "Altivar Process ATV600 Programming Manual",
+    "doc_number": "EAV64318.14 (05/2026)",
+    "url": "https://download.schneider-electric.com/files?p_Doc_Ref=EAV64318",
+    "pages": "543-546 (ATR, RSF, HRFC), 637-640 (warning codes), 641-690 (error codes)"
+  },
+  "extra_sources": [
+    {
+      "title": "ATV600 Communication Parameters (Excel)",
+      "doc_number": "EAV64332 V4.6",
+      "url": "https://download.schneider-electric.com/files?p_Doc_Ref=EAV64332",
+      "pages": "Sheet 'Enumerations' (LFT, ALR)"
+    }
+  ],
+  "updated": "2026-12-10"
+}

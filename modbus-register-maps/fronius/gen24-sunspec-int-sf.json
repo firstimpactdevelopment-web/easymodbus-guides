@@ -3134,7 +3134,36 @@
    "Grid charging via ChaGriSet only works if 'battery charging from DNO grid' is also enabled in the system settings (the two are AND-linked).",
    "Changing InWRte/OutWRte/StorCtl_Mod shows up in Solar.web as Forced Recharge or Energy saving mode.",
    "After changing a value of an active mode (e.g. a new WMaxLimPct), re-write the matching _Ena register with 1."
-  ]
+  ],
+  "startup": [
+   "Open the inverter web interface > Communication > Modbus.",
+   "Pick TCP Server (port 502 or 1502) or RTU Server (interface M0 or M1, inverter address, baud rate, parity).",
+   "Set SunSpec Model Type to int + SF so the addresses in this map apply.",
+   "Tick Allow Control if the BMS will write; for TCP, use Limit Control with the master's IP address to block other clients.",
+   "For several inverters on RTU: give each a unique address, use the same model type on all, and enable the 120-ohm terminator at both line ends.",
+   "Test with function 03 at address 40000 (register 40001), 2 registers: the answer must be 'SunS'. Address 40004 (register 40005) returns the manufacturer name.",
+   "Walk the model chain from 40001 to confirm model start addresses, then read St (register 40108, address 40107).",
+   "For a first write, set WMaxLimPct with an RvrtTms fallback time and start it with WMaxLim_Ena = 1."
+  ],
+  "field_notes": [
+   "Only function codes 03, 06 and 16 are supported; there is no function 04, so read everything as holding registers. One read returns up to 125 registers; one write takes up to 123.",
+   "Control priority is set on the inverter (IO control, dynamic power reduction or Modbus). If another source has priority, Modbus commands are not accepted.",
+   "Write a power limit in one function 16 frame of 5 registers: WMaxLimPct, WinTms, RvrtTms, RmpTms, WMaxLim_Ena (for example 8000, 0, 0, 0, 1 for 80 %). The read-only RmpTms in that block does not cause an exception.",
+   "WinTms (0-300 s) starts a mode at a random moment inside the window, so a fleet of inverters does not jump at once; 0 starts immediately.",
+   "Writing 0 to Conn stops grid feed-in (standby); writing 1 resumes it.",
+   "Use the correct unit ID even with only one inverter. Unit ID 0 (broadcast) works for writes only and never gets a reply.",
+   "Exception 11 (gateway target failed to respond) means the addressed device is switched off or missing.",
+   "Battery window and minimum-charge settings are treated as recommendations: the inverter may ignore them for operational safety."
+  ],
+  "sources": [
+   {
+    "title": "Fronius GEN24 Modbus TCP & RTU operating instructions",
+    "doc_number": "42,0410,2649 (034-28092026)",
+    "url": "https://www.fronius.com/en/~/downloads/Solar%20Energy/Operating%20Instructions/42,0410,2649.pdf",
+    "pages": "pp. 61-65 (protocol, function codes, exceptions), p. 68 (timeouts, unit IDs), p. 73 (time response), p. 74 (scale factors), pp. 76-78 (Modbus settings), pp. 84-85 (immediate controls), p. 90 (storage)"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/fronius/gen24-sunspec-int-sf",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

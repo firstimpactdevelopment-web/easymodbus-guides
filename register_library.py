@@ -112,6 +112,9 @@ def load_all():
             continue
         d["_path"] = path
         d["_date"] = (d.get("verified") or {}).get("date") or UPDATED
+        nu = (d.get("integration") or {}).get("notes_updated") if isinstance(d.get("integration"), dict) else None
+        if isinstance(nu, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", nu):
+            d["_date"] = max(d["_date"], nu)
         models.append(d)
     return models
 
@@ -648,10 +651,20 @@ def integration_of(m):
             v = [v]
         return [x.strip() for x in v if x and x.strip()]
     out = {"summary": txt("summary"), "minimum": mins, "enable": txt("enable"), "watchdog": txt("watchdog"),
-           "quirks": lst("quirks"), "setup": lst("setup"), "gotchas": lst("gotchas")}
-    if not (out["summary"] or mins or out["enable"] or out["watchdog"]):
+           "quirks": lst("quirks"), "setup": lst("setup"), "gotchas": lst("gotchas"),
+           "startup": lst("startup"), "field_notes": lst("field_notes"),
+           "sources": [s for s in it.get("sources") or [] if isinstance(s, dict) and s.get("url") and s.get("title")]}
+    if not (out["summary"] or mins or out["enable"] or out["watchdog"] or out["startup"] or out["field_notes"]):
         return None
     return out
+
+
+def doc_cite(s):
+    """'Title (doc no.), pages x-y' with the title linked to the PDF."""
+    return '<a href="%s" rel="nofollow noopener" target="_blank">%s</a>%s%s' % (
+        esc(s["url"]), esc(s["title"]),
+        (" (%s)" % esc(s["doc_number"])) if s.get("doc_number") else "",
+        (", pages %s" % esc(s["pages"])) if s.get("pages") else "")
 
 
 def integration_html(m):
@@ -660,6 +673,8 @@ def integration_html(m):
         return ""
     out = ['<section class="integ" id="integration"><h2>Integration notes: %s %s</h2>'
            % (esc(m["manufacturer"]), esc(m["model"]))]
+    if fault_callout(m):
+        out.append(fault_callout(m))
     if it["summary"]:
         out.append('<div class="answer"><b>Integration in brief</b><p>%s</p></div>' % esc(it["summary"]))
     if it["minimum"]:
@@ -684,8 +699,182 @@ def integration_html(m):
                       ("Watch out for", "gotchas")):
         if it[key]:
             out.append('<h3>%s</h3><ul class="notes">%s</ul>' % (head, "".join("<li>%s</li>" % esc(x) for x in it[key])))
+    if it["startup"]:
+        out.append('<h3 id="startup">Commissioning sequence</h3><p class="count">The order to bring the unit up on '
+                   'Modbus, from %s&rsquo;s manuals in short. Use the manual for the full procedure and its safety '
+                   'steps.</p><ol class="notes">%s</ol>'
+                   % (esc(m["manufacturer"]), "".join("<li>%s</li>" % esc(x) for x in it["startup"])))
+    if it["field_notes"]:
+        out.append('<h3 id="field-notes">Field notes</h3><ul class="notes">%s</ul>'
+                   % "".join("<li>%s</li>" % esc(x) for x in it["field_notes"]))
+    if it["sources"]:
+        out.append('<p class="updated">Notes from: %s. Wording is ours; check the current document before you rely on it.</p>'
+                   % "; ".join(doc_cite(s) for s in it["sources"]))
     out.append("</section>")
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Fault / alarm code pages: register_faults/<mfr>/<slug>.json -> /modbus-register-maps/<mfr>/<slug>
+# ---------------------------------------------------------------------------
+
+FAULT_DIR = os.path.join(HERE, "register_faults")
+FAULT_SUFFIXES = ("-fault-codes", "-alarm-codes", "-error-codes")
+FAULTS_BY_MODEL = {}
+
+
+def fault_path(a):
+    return "%s/%s/%s.html" % (ROOT, a["_mfr"], a["slug"])
+
+
+def fault_count(a):
+    return sum(len(g["codes"]) for g in a["groups"])
+
+
+def fault_callout(m):
+    a = FAULTS_BY_MODEL.get(m["manufacturer_slug"] + "/" + m["model_slug"])
+    if not a:
+        return ""
+    return ('<div class="callout"><p><strong>Fault codes:</strong> the <a href="/%s">%s</a> page lists all %d codes '
+            'from %s&rsquo;s manual%s, with what each one means, how it resets and what to check.</p></div>'
+            % (fault_path(a), esc(a["title"]), fault_count(a), esc(m["manufacturer"]),
+               " and the number each one reads as over Modbus" if a["_has_value"] else ""))
+
+
+def load_faults(models):
+    by_key = {m["manufacturer_slug"] + "/" + m["model_slug"]: m for m in models}
+    FAULTS_BY_MODEL.clear()
+    out = {}
+    for path in sorted(glob.glob(os.path.join(FAULT_DIR, "*", "*.json"))):
+        mfr = os.path.basename(os.path.dirname(path))
+        with io.open(path, encoding="utf-8") as f:
+            a = json.load(f)
+        slug = os.path.basename(path)[:-5]
+        groups = [g for g in a.get("groups") or [] if g.get("name") and g.get("codes")]
+        if a.get("slug") != slug or not slug.endswith(FAULT_SUFFIXES) or not slug_ok(slug) or not groups \
+                or not a.get("title") or not isinstance(a.get("source"), dict) or not a["source"].get("url"):
+            print("SKIP fault set %s: needs slug = file name (ending %s), title, source.url and codes"
+                  % (os.path.relpath(path, HERE), "/".join(FAULT_SUFFIXES)))
+            continue
+        if mfr + "/" + slug in by_key:
+            print("SKIP fault set %s: slug clashes with a register map" % slug)
+            continue
+        models_of = [by_key[mfr + "/" + s] for s in a.get("applies_to") or [] if mfr + "/" + s in by_key]
+        if not models_of:
+            print("SKIP fault set %s: applies_to matches no map" % slug)
+            continue
+        regs = []
+        for rr in a.get("registers") or []:
+            mm = by_key.get(mfr + "/" + (rr.get("model") or ""))
+            r = next((x for x in mm["registers"] if (x["table"], x["address"]) == (rr.get("table"), rr.get("address"))),
+                     None) if mm else None
+            if r is None:
+                print("  WARN fault set %s: %r not in that map" % (slug, rr))
+                continue
+            regs.append((mm, r, (rr.get("use") or "").strip()))
+        a.update({"_mfr": mfr, "_models": models_of, "_regs": regs, "groups": groups,
+                  "_date": max(UPDATED, a.get("updated") or UPDATED),
+                  "_has_value": any(str(c.get("value", "")).strip() for g in groups for c in g["codes"])})
+        for mm in models_of:
+            FAULTS_BY_MODEL.setdefault(mm["manufacturer_slug"] + "/" + mm["model_slug"], a)
+        out.setdefault(mfr, []).append(a)
+    return out
+
+
+def fault_page(a):
+    relpath = fault_path(a)
+    url = clean(relpath)
+    mfr = a["_models"][0]["manufacturer"]
+    mfr_href = "/" + mfr_path(a["_mfr"])
+    n = fault_count(a)
+    crumbs = [("Home", "/index.html"), ("Modbus register maps", "/" + hub_path()), (mfr, mfr_href),
+              (a.get("short_title") or "Fault codes", None)]
+    short = "%s %s" % (mfr_short(a["_models"][0]), a.get("short_title") or "fault codes")
+    title = fit("%s (%d codes) | Easy Modbus" % (a["title"], n), "%s (%d codes)" % (a["title"], n), a["title"],
+                "%s (%d codes) | Easy Modbus" % (short, n), "%s (%d codes)" % (short, n), short, limit=62)
+    first = [c for g in a["groups"] for c in g["codes"]][:3]
+    desc = fit("All %d %s: what each means, how it resets, what to check%s." % (
+        n, a["title"], " and the value it reads as over Modbus" if a["_has_value"] else ""),
+        "All %d %s with meaning, reset and what to check, e.g. %s." % (n, a["title"], ", ".join(str(c["code"]) for c in first)),
+        "All %d %s with meaning, reset and what to check." % (n, a["title"]))
+    src = a["source"]
+    h1 = ('<p class="eyebrow">%s &middot; fault and alarm codes</p><h1><span class="mfr">%s</span> %s</h1>'
+          '<p class="updated">Updated %s</p>' % (
+              esc(a.get("controller") or "Controller"), esc(mfr),
+              esc(a["title"][len(mfr) + 1:] if a["title"].startswith(mfr + " ") else a["title"]), human_date(a["_date"])))
+    facts = [("Manufacturer", '<a href="%s">%s</a>' % (mfr_href, esc(mfr))),
+             ("Applies to", esc(a.get("controller") or "")),
+             ("Codes", "%d in %d group%s" % (n, len(a["groups"]), "" if len(a["groups"]) == 1 else "s")),
+             ("Register maps", ", ".join('<a href="/%s">%s</a>' % (model_path(m), esc(m["model"])) for m in a["_models"])),
+             ("Source", doc_cite(src))]
+    facts_html = '<dl class="facts">%s</dl>' % "".join(
+        "<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in facts if v)
+    reading = [x for x in a.get("reading") or [] if isinstance(x, str) and x.strip()]
+    reading_html = ('<h2 id="reading">Reading and resetting faults over Modbus</h2><ul class="notes">%s</ul>'
+                    % "".join("<li>%s</li>" % esc(x) for x in reading)) if reading else ""
+    regs_html = ""
+    if a["_regs"]:
+        regs_html = ('<h2 id="registers">Fault registers</h2><p class="count">From our register maps; addresses are '
+                     '0-based wire addresses and link to the full map.</p><div class="tablewrap"><table class="pts min">'
+                     '<thead><tr><th scope="col">Map</th><th scope="col">Register</th><th scope="col">Name</th>'
+                     '<th scope="col">Use</th></tr></thead><tbody>%s</tbody></table></div>' % "".join(
+                         '<tr><td>%s</td><td class="t"><a href="/%s#%s">%s %d</a></td><td class="n">%s</td><td>%s</td></tr>' % (
+                             esc(m["model"]), model_path(m), row_id(r), TABLES[r["table"]][1], r["address"],
+                             esc(r["name"]), esc(use)) for m, r, use in a["_regs"]))
+    has = {f: any(str(c.get(f) or "").strip() for g in a["groups"] for c in g["codes"])
+           for f in ("value", "action", "reset", "causes")}
+    heads = [("Code", True), ("Modbus value", has["value"]), ("Fault", True), ("What the unit does", has["action"]),
+             ("Reset", has["reset"]), ("Check", has["causes"])]
+    thead = "".join('<th scope="col">%s</th>' % h for h, on in heads if on)
+    blocks = []
+    for g in a["groups"]:
+        rows = "".join(
+            '<tr data-row id="code-%s"><td class="t">%s</td>%s<td class="n">%s</td>%s%s%s</tr>' % (
+                re.sub(r"[^a-z0-9]+", "-", str(c["code"]).lower()).strip("-") or "x", esc(c["code"]),
+                ('<td class="t">%s</td>' % esc(c.get("value", ""))) if has["value"] else "",
+                esc(c.get("name")),
+                ('<td class="d">%s</td>' % esc(c.get("action") or "")) if has["action"] else "",
+                ('<td>%s</td>' % esc(c.get("reset") or "")) if has["reset"] else "",
+                ('<td class="d">%s</td>' % esc(c.get("causes") or "")) if has["causes"] else "")
+            for c in g["codes"])
+        blocks.append('<h2>%s <small class="count">%d</small></h2><div class="tablewrap"><table class="pts">'
+                      '<thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (esc(g["name"]), len(g["codes"]), thead, rows))
+    notes = [x for x in a.get("notes") or [] if isinstance(x, str) and x.strip()]
+    extra = [s for s in a.get("extra_sources") or [] if isinstance(s, dict) and s.get("url") and s.get("title")]
+    body = """
+<div class="answer"><b>Short answer</b><p>%(summary)s</p></div>
+%(facts)s
+%(reading)s
+%(regs)s
+<div class="tools"><input class="search" type="search" placeholder="Find a code or word&hellip;"
+ aria-label="Filter fault codes" data-filter="codes"><span class="count" data-count-for="codes">%(n)d of %(n)d shown</span></div>
+<div id="codes">%(groups)s</div>
+%(notes)s
+<div class="callout"><p><strong>Reference only.</strong> Codes, limits and resets change with firmware and options.
+Descriptions are our own summaries of %(mfr)s&rsquo;s manual, not official text: check the unit&rsquo;s own
+documentation before you reset or bypass anything, and follow its safety steps.</p></div>
+<p class="updated">Source: %(src)s%(extra)s.</p>
+""" % {"summary": esc(a.get("summary") or ""), "facts": facts_html, "reading": reading_html, "regs": regs_html,
+       "n": n, "groups": "\n".join(blocks), "mfr": esc(mfr), "src": doc_cite(src),
+       "notes": ('<h2>Notes</h2><ul class="notes">%s</ul>' % "".join("<li>%s</li>" % esc(x) for x in notes)) if notes else "",
+       "extra": ("; also " + "; ".join(doc_cite(s) for s in extra)) if extra else ""}
+    page_ld = {"@type": "TechArticle", "@id": url, "url": url, "headline": a["title"], "name": title,
+               "description": desc, "dateModified": a["_date"], "isPartOf": {"@id": BASE_URL + "/#site"},
+               "publisher": {"@id": ORG["@id"]}, "author": {"@id": ORG["@id"]},
+               "about": [{"@type": "Thing", "name": "%s %s" % (mfr, m["model"])} for m in a["_models"]],
+               "isBasedOn": {"@type": "CreativeWork", "name": src.get("title") or "", "url": src["url"]}}
+    return shell(relpath, title, desc, h1, body, graph(ORG, page_ld, breadcrumb_ld(crumbs, url)), crumbs,
+                 og_type="article")
+
+
+def fault_section(sets):
+    if not sets:
+        return ""
+    return ('<h2 id="fault-codes">Fault and alarm codes</h2><ul class="grid">%s</ul>' % "".join(
+        '<li><a class="card" href="/%s"><span class="k">%s</span><h3>%s</h3><p>%s</p><div class="meta">%d codes</div></a></li>'
+        % (fault_path(a), esc(a.get("controller") or "Fault codes"), esc(a["title"]),
+           esc(", ".join(m["model"] for m in a["_models"])), fault_count(a))
+        for a in sorted(sets, key=lambda a: a["title"].lower())))
 
 
 # ---------------------------------------------------------------------------
@@ -795,6 +984,9 @@ def model_page(m, siblings):
         facts.append(("Firmware", esc(m["firmware"])))
     if aliases:
         facts.append(("Also known as", esc(", ".join(aliases))))
+    fa = FAULTS_BY_MODEL.get(m["manufacturer_slug"] + "/" + m["model_slug"])
+    if fa:
+        facts.append(("Fault codes", '<a href="/%s">%s</a> (%d)' % (fault_path(fa), esc(fa["title"]), fault_count(fa))))
     facts.append(("Source document", '<a href="%s" rel="nofollow noopener" target="_blank">%s</a>'
                   % (esc(s["url"]), source_line(m))))
     facts_html = '<dl class="facts">%s</dl>' % "".join(
@@ -956,7 +1148,7 @@ def comms_table(models, heading):
             "<tbody>%s</tbody></table></div>" % (esc(heading), "".join(rows)))
 
 
-def mfr_page(mslug, models):
+def mfr_page(mslug, models, fault_sets=()):
     name = models[0]["manufacturer"]
     relpath = mfr_path(mslug)
     url = clean(relpath)
@@ -976,9 +1168,9 @@ def mfr_page(mslug, models):
 own free documentation and checked against it.</p>
 <div class="tools"><input class="search" type="search" placeholder="Filter %(name)s models&hellip;"
  aria-label="Filter models" data-filter="models"><span class="count" data-count-for="models">%(nm)d of %(nm)d shown</span></div>
-<ul class="grid" id="models">%(cards)s</ul>
+<ul class="grid" id="models">%(cards)s</ul>%(faults)s
 %(comms)s
-""" % {"name": esc(name), "nm": len(models), "s": "" if len(models) == 1 else "s",
+""" % {"name": esc(name), "nm": len(models), "s": "" if len(models) == 1 else "s", "faults": fault_section(fault_sets),
        "total": "{:,}".format(total), "cards": "".join(card(m) for m in models),
        "comms": comms_table(models, name)}
     ld = collection_ld(url, title, desc, models, {"@type": "Brand", "name": name})
@@ -1201,11 +1393,16 @@ def build(write):
     LASTMOD.clear()
     paths = [hub_path()]
     LASTMOD[hub_path()] = newest(models)
+    fault_sets = load_faults(models)
     write(hub_path(), hub_page(groups))
     for mslug, ms in groups.items():
-        write(mfr_path(mslug), mfr_page(mslug, ms))
+        write(mfr_path(mslug), mfr_page(mslug, ms, fault_sets.get(mslug, ())))
         paths.append(mfr_path(mslug))
         LASTMOD[mfr_path(mslug)] = newest(ms)
+        for a in fault_sets.get(mslug, ()):
+            write(fault_path(a), fault_page(a))
+            paths.append(fault_path(a))
+            LASTMOD[fault_path(a)] = a["_date"]
         for m in ms:
             write(model_path(m), model_page(m, ms))
             write(model_path(m, ".csv"), csv_text(m))
@@ -1242,6 +1439,8 @@ def build(write):
         for m in ms:
             llms.append("  - [%s](%s): %d registers; JSON %s" % (
                 model_title(m), clean(model_path(m)), len(m["registers"]), BASE_URL + "/" + model_path(m, ".json")))
+        for a in fault_sets.get(mslug, ()):
+            llms.append("  - [%s](%s): %d codes" % (a["title"], clean(fault_path(a)), fault_count(a)))
     STATS.clear()
     STATS.update(
         models=len(models), mfr_count=len(groups),
@@ -1253,4 +1452,6 @@ def build(write):
         mfrs=[(mfr_path(s), g[0]["manufacturer"], len(g)) for s, g in groups.items()])
     print("register library: %d manufacturers, %d models, %d registers" % (
         len(groups), len(models), sum(len(m["registers"]) for m in models)))
+    print("fault-code pages: %d sets, %d codes" % (
+        sum(len(v) for v in fault_sets.values()), sum(fault_count(a) for v in fault_sets.values() for a in v)))
     return paths, llms

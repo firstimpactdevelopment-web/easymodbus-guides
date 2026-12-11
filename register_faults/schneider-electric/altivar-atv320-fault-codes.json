@@ -1,0 +1,604 @@
+{
+  "slug": "altivar-atv320-fault-codes",
+  "title": "Schneider Electric Altivar Machine ATV320 fault codes",
+  "short_title": "ATV320 fault codes",
+  "controller": "Altivar Machine ATV320 (Book and Compact)",
+  "applies_to": [
+    "atv320"
+  ],
+  "summary": "The ATV320 shows a short letter code such as OCF or SLF1 on its display and stores a number for it in LFT (7121) and the fault history DP0-DP3. This page lists all 60 codes with the number Modbus returns, a plain cause and how each is cleared. Most faults clear with a fault reset once the cause is gone; internal and memory faults need a power cycle.",
+  "reading": [
+    "LFT (7121) holds the last fault number; 0 = NOF (no fault saved). It keeps the value after a reset, so check ETA (3201) bit 3 or HMIS (3240) = 23 (FLT) to know if the drive is in fault now.",
+    "DP0-DP3 (7200-7203) hold the fault history with the same numbers; FNB (7393) counts faults.",
+    "Reset over Modbus in the CiA402 profile: write CMD (8501) with bit 7 going 0 to 1 (for example 0000h then 0080h) after the cause is gone. In the I/O profile assign RSF to a Modbus command bit (C1xx).",
+    "Keypad: the code is shown on the display; STOP/RESET on the graphic terminal resets only when the terminal is the active command channel."
+  ],
+  "registers": [
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 7121,
+      "use": "LFT last fault (number in the Modbus value column)"
+    },
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 7200,
+      "use": "DP0 newest fault in history (same numbers)"
+    },
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 7201,
+      "use": "DP1 fault history n-1"
+    },
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 7202,
+      "use": "DP2 fault history n-2"
+    },
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 7203,
+      "use": "DP3 fault history n-3"
+    },
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 3201,
+      "use": "ETA status word: bit 3 fault"
+    },
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 3240,
+      "use": "HMIS drive state: 23 = fault (FLT)"
+    },
+    {
+      "model": "atv320",
+      "table": "holding_register",
+      "address": 8501,
+      "use": "CMD: bit 7 rising edge = fault reset"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Motor and output",
+      "codes": [
+        {
+          "code": "OCF",
+          "value": "9",
+          "name": "Overcurrent",
+          "action": "",
+          "reset": "Power cycle; with Extended Fault Reset HRFC = Yes a fault reset (RSF / CMD bit 7) also works",
+          "causes": "Wrong settings in SET/DRC menus, inertia or load too high, mechanism jammed"
+        },
+        {
+          "code": "SCF1",
+          "value": "23",
+          "name": "Motor short circuit",
+          "action": "",
+          "reset": "Power cycle; with Extended Fault Reset HRFC = Yes a fault reset (RSF / CMD bit 7) also works",
+          "causes": "Short circuit or ground fault at the output; check cables and insulation, switching frequency, chokes"
+        },
+        {
+          "code": "SCF3",
+          "value": "32",
+          "name": "Ground short circuit",
+          "action": "",
+          "reset": "Power cycle; with Extended Fault Reset HRFC = Yes a fault reset (RSF / CMD bit 7) also works",
+          "causes": "High ground leakage at the output, e.g. several motors in parallel; check cables and insulation"
+        },
+        {
+          "code": "SCF4",
+          "value": "55",
+          "name": "IGBT short circuit",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Power component fault"
+        },
+        {
+          "code": "SCF5",
+          "value": "56",
+          "name": "Motor short circuit (power-up test)",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Short circuit at the drive output"
+        },
+        {
+          "code": "HDF",
+          "value": "67",
+          "name": "IGBT desaturation",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Short circuit or ground fault at the drive output"
+        },
+        {
+          "code": "OPF1",
+          "value": "20",
+          "name": "One output phase lost",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "One phase lost between drive and motor"
+        },
+        {
+          "code": "OPF2",
+          "value": "33",
+          "name": "Three output phases lost",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor not connected or too small, output contactor open, unstable motor current; OPL can disable the check"
+        },
+        {
+          "code": "OLF",
+          "value": "17",
+          "name": "Motor overload",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor current too high for too long; check motor thermal settings and load"
+        },
+        {
+          "code": "OTFL",
+          "value": "50",
+          "name": "PTC overheat on DI6",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Motor PTC probes on DI6 report overheating"
+        },
+        {
+          "code": "PTFL",
+          "value": "49",
+          "name": "PTC probe fault on DI6",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "PTC probe on DI6 open or shorted"
+        },
+        {
+          "code": "SOF",
+          "value": "24",
+          "name": "Motor overspeed",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Overspeed (about 110 % of tFr): instability, overhauling load, downstream contactor not closed before run"
+        },
+        {
+          "code": "SPF",
+          "value": "11",
+          "name": "Speed feedback loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Speed feedback signal on the pulse input or encoder missing; check wiring and encoder settings"
+        },
+        {
+          "code": "ANF",
+          "value": "12",
+          "name": "Load slipping",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Output frequency and speed feedback disagree: gains, braking resistor, sizing, encoder coupling or wiring"
+        },
+        {
+          "code": "ASF",
+          "value": "105",
+          "name": "Angle error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Angle measurement on a synchronous motor failed: open motor phase or inductance too high"
+        },
+        {
+          "code": "SSF",
+          "value": "44",
+          "name": "Torque / current limit error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Drive switched to torque or current limitation; check mechanics and TOL / TID settings"
+        },
+        {
+          "code": "DLF",
+          "value": "76",
+          "name": "Dynamic load error",
+          "action": "",
+          "reset": "Removing the run command resets it",
+          "causes": "Abnormal load change, e.g. load blocked by an obstacle"
+        },
+        {
+          "code": "TNF",
+          "value": "25",
+          "name": "Autotuning error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Autotune failed: motor not suited, not connected or not stopped"
+        },
+        {
+          "code": "FCF1",
+          "value": "58",
+          "name": "Output contactor stuck closed",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Output contactor still closed although the open conditions are met"
+        },
+        {
+          "code": "FCF2",
+          "value": "59",
+          "name": "Output contactor stuck open",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Output contactor still open although the close conditions are met"
+        },
+        {
+          "code": "BLF",
+          "value": "35",
+          "name": "Brake control",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Brake release current not reached, or brake engage frequency wrong; check motor wiring, IBR and BEN"
+        },
+        {
+          "code": "BRF",
+          "value": "41",
+          "name": "Brake feedback",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Brake feedback contact does not match the brake command, or brake stops the motor too slowly"
+        }
+      ]
+    },
+    {
+      "name": "Supply and DC bus",
+      "codes": [
+        {
+          "code": "OBF",
+          "value": "18",
+          "name": "DC bus overvoltage",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Braking too hard or overhauling load, or supply too high; lengthen decel, braking resistor, BRA"
+        },
+        {
+          "code": "OSF",
+          "value": "19",
+          "name": "Supply overvoltage",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Supply voltage too high or disturbed"
+        },
+        {
+          "code": "USF",
+          "value": "22",
+          "name": "Supply undervoltage",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Supply too low or a transient dip; check USB settings"
+        },
+        {
+          "code": "PHF",
+          "value": "21",
+          "name": "Input phase loss",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Fuse blown, phase missing, 3-phase drive on single-phase supply, or unbalanced load (detected under load only)"
+        },
+        {
+          "code": "CRF1",
+          "value": "10",
+          "name": "Precharge",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Charging relay control fault or charging resistor damaged"
+        },
+        {
+          "code": "LCF",
+          "value": "64",
+          "name": "Input contactor",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Drive not powered up after LCT although the line contactor was commanded; check contactor and supply"
+        }
+      ]
+    },
+    {
+      "name": "Temperature",
+      "codes": [
+        {
+          "code": "OHF",
+          "value": "16",
+          "name": "Drive overheating",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Drive temperature too high: load, ventilation, ambient"
+        },
+        {
+          "code": "TJF",
+          "value": "54",
+          "name": "IGBT overheating",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Drive power stage too hot: sizing, switching frequency, load"
+        }
+      ]
+    },
+    {
+      "name": "Communication",
+      "codes": [
+        {
+          "code": "SLF1",
+          "value": "5",
+          "name": "Modbus communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Modbus master stopped sending for longer than ttO; check bus and timeout"
+        },
+        {
+          "code": "SLF2",
+          "value": "42",
+          "name": "PC software communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Lost link to the PC software"
+        },
+        {
+          "code": "SLF3",
+          "value": "45",
+          "name": "Keypad communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Lost link to the graphic or remote display terminal"
+        },
+        {
+          "code": "CNF",
+          "value": "7",
+          "name": "Fieldbus communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Communication option module lost its master: EMC, wiring, timeout, module"
+        },
+        {
+          "code": "COF",
+          "value": "34",
+          "name": "CANopen communication interruption",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "CANopen bus communication lost: bus wiring, timeout"
+        },
+        {
+          "code": "ILF",
+          "value": "6",
+          "name": "Internal link to option module lost",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Lost contact between option module and drive; EMC, connections, module"
+        },
+        {
+          "code": "EPF2",
+          "value": "38",
+          "name": "External error from fieldbus",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "External error sent by the communication network"
+        }
+      ]
+    },
+    {
+      "name": "Inputs and process",
+      "codes": [
+        {
+          "code": "EPF1",
+          "value": "8",
+          "name": "External error (input)",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "External device triggered the input assigned to external error"
+        },
+        {
+          "code": "LFF3",
+          "value": "71",
+          "name": "AI3 4-20 mA loss",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "AI3 4-20 mA reference lost"
+        },
+        {
+          "code": "OLC",
+          "value": "101",
+          "name": "Process overload",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Process overload; check the OLD function settings"
+        },
+        {
+          "code": "ULF",
+          "value": "100",
+          "name": "Process underload",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Process underload; check the ULD function settings"
+        },
+        {
+          "code": "CSF",
+          "value": "99",
+          "name": "Channel switching error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Switched to a channel that is not valid"
+        }
+      ]
+    },
+    {
+      "name": "Configuration, function blocks and safety",
+      "codes": [
+        {
+          "code": "CFF",
+          "value": "3",
+          "name": "Incorrect configuration",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Option module changed or removed, control block from a drive of another rating, or inconsistent configuration"
+        },
+        {
+          "code": "CFI",
+          "value": "4",
+          "name": "Invalid configuration",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Configuration written over the bus or network is inconsistent"
+        },
+        {
+          "code": "CFI2",
+          "value": "77",
+          "name": "Configuration transfer error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Configuration transfer interrupted or inconsistent"
+        },
+        {
+          "code": "HCF",
+          "value": "73",
+          "name": "Board pairing (compatibility) error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Board pairing (PPI) configured and a drive card was changed"
+        },
+        {
+          "code": "FBE",
+          "value": "108",
+          "name": "Function block error",
+          "action": "",
+          "reset": "Clears by itself once the cause is gone",
+          "causes": "Function block error; see FBFT for details"
+        },
+        {
+          "code": "FBES",
+          "value": "109",
+          "name": "Function block stop error",
+          "action": "",
+          "reset": "Fault reset after the cause is gone (CMD bit 7 rising edge, the RSF input, or STOP/RESET on the graphic terminal); Auto Fault Reset (ATR) can also clear it",
+          "causes": "Function blocks were stopped while the motor was running; check FBSM"
+        },
+        {
+          "code": "SAFF",
+          "value": "107",
+          "name": "Safety function error",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Safety function error: debounce, SS1 threshold, SLS overspeed or bad configuration"
+        }
+      ]
+    },
+    {
+      "name": "Internal errors",
+      "codes": [
+        {
+          "code": "EEF1",
+          "value": "2",
+          "name": "Control EEPROM error",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Control block memory error; EMC, power cycle, factory reset"
+        },
+        {
+          "code": "EEF2",
+          "value": "30",
+          "name": "Power EEPROM error",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Power board memory error; EMC, power cycle, factory reset"
+        },
+        {
+          "code": "INF1",
+          "value": "26",
+          "name": "Internal error 1 (rating)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Power board differs from the stored one"
+        },
+        {
+          "code": "INF2",
+          "value": "27",
+          "name": "Internal error 2 (software/power board)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Power board not compatible with the control block"
+        },
+        {
+          "code": "INF3",
+          "value": "28",
+          "name": "Internal error 3 (internal communication)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Communication between internal cards lost"
+        },
+        {
+          "code": "INF4",
+          "value": "29",
+          "name": "Internal error 4 (manufacturing data)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Internal data inconsistent; needs recalibration by the manufacturer"
+        },
+        {
+          "code": "INF6",
+          "value": "68",
+          "name": "Internal error 6 (option)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Option in the drive not recognised or not seated"
+        },
+        {
+          "code": "INF9",
+          "value": "51",
+          "name": "Internal error 9 (current measurement)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Current measurements wrong: current sensors or power board"
+        },
+        {
+          "code": "INFA",
+          "value": "52",
+          "name": "Internal error 10 (input stage)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Input stage not working correctly"
+        },
+        {
+          "code": "INFB",
+          "value": "53",
+          "name": "Internal error 11 (temperature sensor)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Drive temperature sensor not working"
+        },
+        {
+          "code": "INFE",
+          "value": "69",
+          "name": "Internal error 14 (CPU)",
+          "action": "",
+          "reset": "Power cycle after the cause is gone",
+          "causes": "Internal microprocessor error"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Modbus numbers come from the LFT enumeration of the Communication Parameters file NVE41316 V3.5; every code in the programming manual matched one number. The manual prints SCF5 once as SCFS.",
+    "Reset column follows each code entry in the programming manual. Its summary table differs for a few codes (it puts ASF, BRF, SOF and SPF under power reset but says they can also be reset by RSF); if a reset is refused, cycle power.",
+    "OCF, SCF1 and SCF3: the manual lists them as clearable by RSF only when Extended Fault Reset HRFC = Yes.",
+    "The ATV320 programming manual has no separate warning code list; warnings are only available as assignable relay/bit states."
+  ],
+  "source": {
+    "title": "Altivar Machine ATV320 Programming Manual",
+    "doc_number": "NVE41295.06",
+    "url": "https://download.schneider-electric.com/files?p_Doc_Ref=NVE41295",
+    "pages": "402-423 (Diagnostics and Troubleshooting)"
+  },
+  "extra_sources": [
+    {
+      "title": "ATV320 Communication Parameters (Excel)",
+      "doc_number": "NVE41316 V3.5",
+      "url": "https://download.schneider-electric.com/files?p_Doc_Ref=NVE41316",
+      "pages": "Sheet 'Enumerations' (LFT)"
+    }
+  ],
+  "updated": "2026-12-10"
+}

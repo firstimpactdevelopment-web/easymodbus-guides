@@ -1239,7 +1239,40 @@
    "If a fieldbus option is fitted in slot A the drive sets 8-02 to Option A at first power-up, and Modbus control words on the FC port are then ignored.",
    "Pressing [Stop/Reset] on the keypad or setting 3-13 Reference Site to Local blocks bus control (STW bit 9 = 0); a Local setting survives power-down.",
    "8-30 also offers [23] Modbus multi master; it belongs to the drive-to-drive cascade master/follower pump setup (group 27-**, uses set-ups 1 and 2), so a BMS or PLC master should use [2] Modbus RTU."
-  ]
+  ],
+  "startup": [
+   "Wire RS-485 to control terminals 68 (P, +) and 69 (N, -) with the screen/common on 61; turn switch S801 ON only on the drives at the two ends of the bus.",
+   "Set 8-30 Protocol = [2] Modbus RTU, then 8-31 Address, 8-32 Baud Rate and 8-33 Parity / Stop Bits; switch the drive off and on so 8-30 takes effect.",
+   "Check 8-02 Control Source = FC port and 8-01 Control Site, and press [Auto On] so the drive is not in Hand/Off (STW bit 9 must read 1).",
+   "Choose the bus-loss reaction: 8-03 Control Word Timeout Time and 8-04 Control Word Timeout Function.",
+   "Read 8-80 Bus Message Count and 8-81 Bus Error Count (registers 8800 / 8810) while polling; a rising error count points at wiring, termination or baud/parity.",
+   "Write CTW 047Ch to register 50000 and the reference to 50010, then confirm STW (50200) shows running.",
+   "Decide how trips should clear: 14-20 Reset Mode (default [10] Automatic reset x 10) and 14-21 Automatic Restart Time (default 10 s, 0-600 s)."
+  ],
+  "field_notes": [
+   "STW bit 3 = trip and bit 6 = trip lock. CTW bit 7 (0->1 edge) only clears a plain trip after its cause is gone; a trip lock needs the mains switched off first.",
+   "The alarm number behind a trip is in 15-30 Alarm Log: Error Code: write the index (0 = newest) to register 9 (address 8), then read register 15300.",
+   "Alarm 17 Control Word Timeout only appears when 8-04 is not Off; with [5] Stop and trip the drive warns, ramps down, then trips and needs a reset.",
+   "Factory 14-20 Reset Mode on the FC 202 is [10] Automatic reset x 10, so most trips clear themselves; read the alarm log if the BMS needs to see them.",
+   "With an automatic reset mode in 14-20 the motor can restart without warning. When the auto-reset count is used up within 10 minutes, the drive falls back to manual reset.",
+   "After a reset from the keypad [Reset] key, press [Auto On] to give control back to the bus.",
+   "In emergency mode (24-0*) the drive ignores most alarms and the 14-20 setting; warning 202 records that warranty-affecting alarms were suppressed."
+  ],
+  "sources": [
+   {
+    "title": "VLT AQUA Drive FC 202 Programming Guide (software 5.4X)",
+    "doc_number": "AU361182657213en-002101",
+    "url": "https://assets.danfoss.com/documents/397954/AU361182657213en-002101.pdf",
+    "pages": "8-80..8-85 p. 239; 14-20/14-21 pp. 371-372; 15-30 p. 399; alarm/warning list and words pp. 718-737; alarm descriptions from p. 740"
+   },
+   {
+    "title": "Design Guide VLT AQUA Drive FC 202 0.25-90 kW",
+    "doc_number": "MG20N602",
+    "url": "https://assets.danfoss.com/documents/272866/AJ300847815559en-000006.pdf",
+    "pages": "RS-485 cable and S801 termination pp. 76-77"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/danfoss/fc-202",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

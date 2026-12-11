@@ -1,0 +1,404 @@
+{
+  "slug": "up55a-error-codes",
+  "title": "Yokogawa UP55A program controller error codes",
+  "short_title": "UP55A error codes",
+  "controller": "Yokogawa UTAdvanced UP55A program controller",
+  "applies_to": [
+    "up55a"
+  ],
+  "summary": "The UP55A shows errors on its PV and setpoint displays (for example B.OUT, OVER, AD.ERR, or ERR with a PAR code). The same conditions are bits in the error-status D registers, so a BMS can read them over Modbus. Most input errors clear by themselves once the cause is fixed; parameter and hardware errors need reconfiguration or repair.",
+  "reading": [
+    "Read D2001 AD1.E (wire 2000), D2002 PV1.E_L1 (wire 2001) and D2068 PA.ER (wire 2067) with function 03. Each is a bitmap; the value column below gives register and bit.",
+    "The 4-digit hex code after PAR on the setpoint display is the PA.ER word itself: PAR 0010 = bit 4 set.",
+    "D2065 AD2.E (feedback input / valve adjustment), D2012 LA.ER (ladder) and D2070 OP.ER (option hardware) hold the remaining error bits; they are not in this site's UP55A map.",
+    "Errors that say 'hold any key' are acknowledged on the front keys; there is no Modbus reset bit for them in the manual.",
+    "Program pattern edits over communication return their result in the PTN.ERR word of the pattern data block (for example D8042); codes are in the last group."
+  ],
+  "registers": [
+    {
+      "model": "up55a",
+      "table": "holding_register",
+      "address": 2000,
+      "use": "D2001 AD1.E: A/D, RJC and burnout error bits"
+    },
+    {
+      "model": "up55a",
+      "table": "holding_register",
+      "address": 2001,
+      "use": "D2002 PV1.E_L1: loop-1 PV burnout, over/under-scale, auto-tuning timeout bits"
+    },
+    {
+      "model": "up55a",
+      "table": "holding_register",
+      "address": 2067,
+      "use": "D2068 PA.ER: parameter error bits (same as the PAR code)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Errors at power on",
+      "codes": [
+        {
+          "code": "(display off)",
+          "name": "Faulty MCU RAM / ROM",
+          "action": "Controller does not run; outputs off or undefined",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": "Processor memory failure"
+        },
+        {
+          "code": "ERR / SYS -----",
+          "value": "D2068 bit 0",
+          "name": "System data error",
+          "action": "Controller stops; outputs off",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": "System data corrupted"
+        },
+        {
+          "code": "ERR / PAR 0004",
+          "value": "D2068 bit 2",
+          "name": "User (parameter) default value error",
+          "action": "Normal operation",
+          "reset": "Reset to factory defaults; check settings. Indication clears at next power-on",
+          "causes": "User default parameters corrupted"
+        },
+        {
+          "code": "ERR / PAR 0010",
+          "value": "D2068 bit 4",
+          "name": "Setup parameter error",
+          "action": "Normal operation with factory defaults",
+          "reset": "Check and re-enter the setup parameters; clears at next power-on",
+          "causes": "Setup parameter data corrupted"
+        },
+        {
+          "code": "ERR / PAR 0020",
+          "value": "D2068 bit 5",
+          "name": "Operation parameter error",
+          "action": "Normal operation with user defaults",
+          "reset": "Check and re-enter the operation parameters; clears at next power-on",
+          "causes": "Operation parameter data corrupted"
+        },
+        {
+          "code": "ERR / PAR 0040",
+          "value": "D2068 bit 6",
+          "name": "Program pattern error",
+          "action": "All program patterns deleted",
+          "reset": "Re-create or download the patterns; clears at next power-on",
+          "causes": "Program pattern data corrupted"
+        },
+        {
+          "code": "ERR / PAR 0400",
+          "value": "D2068 bit 10",
+          "name": "Control parameter error",
+          "action": "Operation mode and output settings set to user defaults",
+          "reset": "Check the settings; clears at next power-on",
+          "causes": "Control parameter data corrupted"
+        },
+        {
+          "code": "ERR / SLOT 0017",
+          "name": "Non-responding hardware in E1-E4 terminal areas",
+          "action": "Inputs undefined",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": "Option hardware not answering. SLOT is hex: bit 0 = E1, 1 = E2, 2 = E3, 4 = E4; 0017 = all four"
+        },
+        {
+          "code": "PV right decimal point blinks",
+          "value": "D2068 bit 1",
+          "name": "Calibration value error",
+          "action": "Runs but outside stated accuracy",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": "Factory calibration data corrupted"
+        },
+        {
+          "code": "Symbol display right decimal point blinks",
+          "value": "D2068 bit 8",
+          "name": "Faulty FRAM",
+          "action": "Runs; settings cannot be stored",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": "Data can no longer be written to FRAM"
+        },
+        {
+          "code": "LADDER lamp blinks",
+          "name": "Corrupted ladder program",
+          "action": "Runs without the ladder program",
+          "reset": "Download the ladder program again",
+          "causes": "Ladder program data corrupted"
+        },
+        {
+          "code": "0.000 00000 (user profile)",
+          "name": "User profile error",
+          "action": "PROFIBUS-DP / DeviceNet / CC-Link communication disabled",
+          "reset": "Download the user profile again",
+          "causes": "User profile corrupted"
+        }
+      ]
+    },
+    {
+      "name": "Input errors during operation",
+      "codes": [
+        {
+          "code": "AD.ERR",
+          "value": "D2001 bit 0",
+          "name": "PV input A/D converter error",
+          "action": "In AUTO: error preset output; in MAN: manual output",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": "Analog input converter fault"
+        },
+        {
+          "code": "AD.ERR (RSP)",
+          "value": "D2001 bit 1",
+          "name": "RSP input (E1) A/D converter error",
+          "action": "",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": ""
+        },
+        {
+          "code": "AD.ERR (AIN2)",
+          "value": "D2001 bit 2",
+          "name": "AIN2 input (E2) A/D converter error",
+          "action": "",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": ""
+        },
+        {
+          "code": "AD.ERR (AIN4)",
+          "value": "D2001 bit 4",
+          "name": "AIN4 input (E4) A/D converter error",
+          "action": "",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": ""
+        },
+        {
+          "code": "RJC.E",
+          "value": "D2001 bit 5",
+          "name": "PV input RJC error (alternates with PV)",
+          "action": "Runs without reference junction compensation",
+          "reset": "Hardware fault; setting RJC to OFF removes the indication",
+          "causes": "Cold-junction sensor fault"
+        },
+        {
+          "code": "RJC.E (RSP)",
+          "value": "D2001 bit 6",
+          "name": "RSP input RJC error",
+          "action": "Runs without reference junction compensation",
+          "reset": "As above",
+          "causes": ""
+        },
+        {
+          "code": "B.OUT",
+          "value": "D2001 bit 8 / D2002 bit 0",
+          "name": "PV input burnout",
+          "action": "Input goes to 105 % or -5 % per BSL; AUTO: error preset output",
+          "reset": "Check wiring and sensor; clears when the input is normal",
+          "causes": "Broken thermocouple/RTD, open wiring"
+        },
+        {
+          "code": "B.OUT (RSP)",
+          "value": "D2001 bit 9 / D2002 bit 1",
+          "name": "RSP input (E1) burnout",
+          "action": "Input goes to 105 % or -5 % per BSL",
+          "reset": "Check wiring and sensor; clears when normal",
+          "causes": ""
+        },
+        {
+          "code": "B.OUT (AIN2)",
+          "value": "D2001 bit 10",
+          "name": "AIN2 input (E2) burnout",
+          "action": "",
+          "reset": "Check wiring and sensor; clears when normal",
+          "causes": ""
+        },
+        {
+          "code": "B.OUT (AIN4)",
+          "value": "D2001 bit 12",
+          "name": "AIN4 input (E4) burnout",
+          "action": "",
+          "reset": "Check wiring and sensor; clears when normal",
+          "causes": ""
+        },
+        {
+          "code": "RSP B.OUT",
+          "value": "D2002 bit 2",
+          "name": "Burnout of RSP input used for control",
+          "action": "AUTO: error preset output; MAN: manual output",
+          "reset": "Check wiring and sensor; clears when normal",
+          "causes": ""
+        },
+        {
+          "code": "OVER",
+          "value": "D2002 bit 4",
+          "name": "PV input over-scale (above 105 %)",
+          "action": "Normal action",
+          "reset": "Check the input or ladder program; clears when back in range",
+          "causes": "Process beyond range, wrong range setting, ladder result out of range"
+        },
+        {
+          "code": "-OVER",
+          "value": "D2002 bit 5",
+          "name": "PV input under-scale (below -5 %)",
+          "action": "Normal action",
+          "reset": "Check the input or ladder program; clears when back in range",
+          "causes": "As for OVER"
+        },
+        {
+          "code": "OUT -----",
+          "value": "D2065 bit 0",
+          "name": "Feedback input resistor/current burnout",
+          "action": "Position proportional output affected",
+          "reset": "Check feedback wiring; clears when normal",
+          "causes": "Valve feedback slidewire or current input open"
+        }
+      ]
+    },
+    {
+      "name": "Other errors during operation",
+      "codes": [
+        {
+          "code": "AT.E",
+          "value": "D2002 bit 14 (loop 1)",
+          "name": "Auto-tuning time-out (loop 1 / loop 2)",
+          "action": "Auto-tuning abandoned",
+          "reset": "Check the process; hold any key to clear",
+          "causes": "Tuning not finished within 24 h"
+        },
+        {
+          "code": "VAT.E",
+          "value": "D2065 bit 1",
+          "name": "Automatic valve position adjustment error",
+          "action": "Normal action",
+          "reset": "Check wiring and valve; hold any key to clear",
+          "causes": "Closed position at or above open position after adjustment"
+        },
+        {
+          "code": "0.000 00000 (RS-485)",
+          "name": "RS-485 communication error",
+          "action": "Normal action",
+          "reset": "Check communication settings; recovers at next good message, any key stops blinking",
+          "causes": "Framing or parity error, buffer overflow, inter-character timeout, CRC (RTU) or LRC (ASCII) error"
+        },
+        {
+          "code": "0.000 00000 (peer-to-peer)",
+          "name": "Peer-to-peer communication error",
+          "action": "Peer-to-peer register not updated",
+          "reset": "Check the connected devices; recovers at next good message",
+          "causes": "Peer device missing or miswired"
+        },
+        {
+          "code": "LADDER lamp blinks (overflow)",
+          "name": "Ladder calculation overflow",
+          "action": "Calculation uses the maximum value",
+          "reset": "Check the ladder program",
+          "causes": "Floating-point result infinite"
+        },
+        {
+          "code": "LADDER lamp blinks (load >100%)",
+          "name": "Ladder load factor over 100 %",
+          "action": "Control no longer keeps to the control period",
+          "reset": "Lengthen the control period or shorten the ladder",
+          "causes": "Ladder too long for the control period"
+        },
+        {
+          "code": "LADDER lamp blinks (load >200%)",
+          "name": "Ladder load factor over 200 % (forced end)",
+          "action": "Ladder forced to stop at 200 %",
+          "reset": "Lengthen the control period or shorten the ladder",
+          "causes": "Ladder far too long for the control period"
+        },
+        {
+          "code": "LADDER lamp blinks (program error)",
+          "name": "Ladder program error",
+          "action": "Ladder stopped at the error",
+          "reset": "Download the ladder again; if it stays, repair",
+          "causes": "Ladder program corrupted"
+        },
+        {
+          "code": "(undefined display)",
+          "name": "Faulty MCU or DCU (ROM/RAM)",
+          "action": "Controller stops; outputs off or undefined",
+          "reset": "Hardware fault; contact Yokogawa for repair",
+          "causes": "Processor fault"
+        }
+      ]
+    },
+    {
+      "name": "Program pattern edit errors",
+      "codes": [
+        {
+          "code": "ERR01",
+          "value": "1",
+          "name": "Pattern edit not allowed during program operation",
+          "action": "Edit rejected",
+          "reset": "Stop the program (RESET) and repeat",
+          "causes": "Delete, copy, insert or delete segment while running"
+        },
+        {
+          "code": "2",
+          "value": "2",
+          "name": "Pattern number error",
+          "action": "Edit rejected",
+          "reset": "Use pattern 1-30 (99 with /AP)",
+          "causes": "Pattern number does not exist"
+        },
+        {
+          "code": "3",
+          "value": "3",
+          "name": "Segment number error",
+          "action": "Edit rejected",
+          "reset": "Use segment 1-99",
+          "causes": "Segment number does not exist"
+        },
+        {
+          "code": "ERR22",
+          "value": "22",
+          "name": "Segment write error",
+          "action": "Edit rejected",
+          "reset": "Delete unused segments",
+          "causes": "Total segments over 300 (600 with /AP)"
+        },
+        {
+          "code": "ERR23",
+          "name": "Segment insert error",
+          "action": "Edit rejected",
+          "reset": "",
+          "causes": "Pattern already has 99 segments"
+        },
+        {
+          "code": "ERR32 / ERR33",
+          "value": "31",
+          "name": "Pattern copy error",
+          "action": "Copy rejected",
+          "reset": "Check source and destination",
+          "causes": "Source pattern empty or destination already used"
+        },
+        {
+          "code": "ERR41",
+          "value": "41",
+          "name": "Pattern delete error",
+          "action": "Delete rejected",
+          "reset": "",
+          "causes": "Pattern to delete does not exist"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "On the display, the 0.000 00000 indication has a blinking decimal point left of the Symbol display; the label in brackets above only tells the cases apart.",
+    "Codes AT.E and VAT.E are printed as AT,E and VAT,E in the troubleshooting tables (seven-segment comma).",
+    "Errors in the second loop (PV2.E_L2, D2018) follow the same bit layout as D2002.",
+    "The manual's communication error list has no separate number for ERR23 (segment insert); it is left without a value."
+  ],
+  "source": {
+    "title": "UP55A Program Controller User's Manual",
+    "doc_number": "IM 05P02C41-01EN 6th Edition",
+    "url": "https://web-material3.yokogawa.com/IM05P02C41-01EN.pdf",
+    "pages": "9-47, 16-2 to 16-11"
+  },
+  "extra_sources": [
+    {
+      "title": "UTAdvanced Series Communication Interface (RS-485, Ethernet) User's Manual",
+      "doc_number": "IM 05P07A01-01EN",
+      "url": "https://web-material3.yokogawa.com/IM05P07A01-01EN.pdf",
+      "pages": "6-9, 6-15, 6-130"
+    }
+  ],
+  "updated": "2026-12-10"
+}

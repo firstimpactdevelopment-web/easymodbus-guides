@@ -116,7 +116,48 @@
     "gotchas": [
       "Tariff energy, CT neutral ratio and unbalance exist only on M4M 30.",
       "CT ratio registers are not used on Rogowski versions."
-    ]
+    ],
+    "startup": [
+      "At first power-up the display wizard asks, in order: language, a 5-digit password, date and time, type of network, CT ratio, VT ratio and (M4M 30-M MID only) the Lock. The same set-up can be done from ABB's S4M phone app over Bluetooth.",
+      "Type of network: pick the option that matches the wiring (3Ph/4W/4CT, 3Ph/4W/3CT, 3Ph/4W/1CT, 3Ph/3W/3CT, 3Ph/3W/2CT, 3Ph/3W/1CT, 2Ph/3W/2CT, 1Ph/2W/1CT). Over Modbus this is the Wires register 0x8CE5.",
+      "CT ratio (Installation > CT ratio L1 L2 L3): primary 1-50,000 A, secondary 1 A or 5 A; factory value is 5/5. Over Modbus it is numerator 0x8C00 and denominator 0x8C02. A fourth CT for neutral has its own ratio (0x8C08/0x8C0A, M4M 30). Rogowski versions need no CT ratio.",
+      "VT ratio: leave 400/400 (the default) for direct connection up to 400 V L-N. With VTs enter primary and secondary; the product VT x CT must stay below 800,000,000.",
+      "Communication > Modbus RTU: address 1-247, baud 9600/19200/38400/57600/115200, parity even/odd/none. Modbus TCP versions: DHCP off by default, IP 192.168.1.12, mask 255.255.255.0, gateway 192.168.1.1, port 502.",
+      "Wire RS-485 to the 3-pole plug: A and B are required, C (common) is optional but helps keep the common-mode range. Line topology, stubs 1 m or less, 120 ohm at both ends of the line, shield earthed at one end only, 700 m maximum.",
+      "Test with function 3 at 0x5B02, 2 registers (phase voltage L1). Then read the warning flags at 0x8A1F (4 registers) to catch wiring mistakes such as a missing phase or a phase landed on neutral.",
+      "M4M 30-M (MID): set the Lock last. It cannot be undone, it freezes CT, VT and network type, and the meter does not count MID energy until it is locked."
+    ],
+    "field_notes": [
+      "Broadcast (address 0) is accepted for function codes 6 and 16, with no reply. Function 3 is unicast only.",
+      "Reset registers are one-shot writes of 1: 0x8F5A clears energy, 0x8F57 notification logs, 0x8F58 historicals, 0x8F59 timers, 0x8F5B factory defaults. The user manual limits energy resets to 240 and factory resets to 20 over the product life. Energy reset is blocked on MID versions.",
+      "If a CT is swapped for a different ratio, ABB's order is: note the energy totals, reset energy, then enter the new ratio. Otherwise old and new kWh get mixed under one counter.",
+      "Energy counters are 64-bit at 0.01 kWh, so rollover is not a practical concern. Live power is 32-bit at 0.01 W; see the notes for the whole-watt registers on newer firmware.",
+      "Max/min demand settings: interval 0x8C39 (minutes; menu choices 1, 2, 5, 10, 15, 30, 60, default 15), sub-interval for sliding demand 0x8C3A (must divide the interval evenly), period 0x8C3B (day, week or month, default day).",
+      "Active errors, warnings and alarms are 64-bit flag blocks: errors 0x8A13, warnings 0x8A1F, alarms 0x8A25 (4 registers each). The logs behind them (up to 20,000 entries on the display) are read through the notification headers at 0x6500, 0x65B0 and 0x6710; see the M4M error-codes page for the event IDs.",
+      "On the display, the password opens the Configuration menu for at most 10 minutes. Setting the new password to 00000 removes it (not possible on MID versions, where the Lock protects the critical settings).",
+      "When the auxiliary supply fails, the meter saves all energy accumulators to non-volatile memory and logs a power-outage entry (last 50 kept)."
+    ],
+    "sources": [
+      {
+        "title": "Communication protocol - Modbus manual, M4M network analyzers",
+        "doc_number": "2CSG445050D0201 v1.05",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CSG445050D0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+        "pages": "3-12, 31-32, 38-44"
+      },
+      {
+        "title": "Network Analyzer M4M 30 / M4M 30-M / M4M 32 User manual",
+        "doc_number": "2CSG445042D0201",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CSG445042D0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+        "pages": "33-42, 52-53, 65-66, 80-82"
+      },
+      {
+        "title": "Network analyzer M4M 20 / M4M 20-M User manual",
+        "doc_number": "2CSG445032D0201",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CSG445032D0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+        "pages": "32-35, 40-41, 51"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "registers": [
     {

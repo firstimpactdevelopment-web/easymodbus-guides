@@ -1,0 +1,787 @@
+{
+  "slug": "dcom-lt-mb-error-codes",
+  "title": "Daikin Altherma error codes read through the DCOM-LT/MB",
+  "short_title": "DCOM-LT/MB error codes",
+  "controller": "DCOM-LT/MB Modbus interface on a Daikin Altherma LT heat pump (code list from Altherma 3 R W ERGA04~08E + EHBH/X04/08E)",
+  "applies_to": [
+    "dcom-lt-mb"
+  ],
+  "summary": "The DCOM passes on the Altherma's own error code. Input register 21 says no error / fault / warning, register 22 holds the two-character main code packed as ASCII, and register 23 the sub code. Together they make the code on the user interface, for example 7H-01. Clear errors on the Altherma user interface; the DCOM manual gives no Modbus reset.",
+  "reading": [
+    "Read input registers 21-23 (Modicon 30022-30024) with function 04 in one request.",
+    "IR 21: 0 = no error, 1 = fault, 2 = warning.",
+    "IR 22: high byte = first character, low byte = second (ASCII). 14152 = 0x37 0x48 = '7H'. 11565 = '--' means no error.",
+    "IR 23: sub code 0-99 when there is an error, 32766 when there is none. Display code = IR 22 text + '-' + two-digit IR 23, e.g. 7H + 1 = 7H-01.",
+    "The Modbus value shown below is the IR 22 number for the main code, worked out with the DCOM manual's ASCII rule, plus the IR 23 sub code.",
+    "In sequencer mode (DCOM-LT/IO) the code is in IR 122 and the sub code in IR 136.",
+    "There is no Modbus reset. The Altherma user interface shows how to reset each error."
+  ],
+  "registers": [
+    {
+      "model": "dcom-lt-mb",
+      "table": "input_register",
+      "address": 21,
+      "use": "Unit error: 0 none, 1 fault, 2 warning"
+    },
+    {
+      "model": "dcom-lt-mb",
+      "table": "input_register",
+      "address": 22,
+      "use": "Main error code, 2 ASCII characters (value column)"
+    },
+    {
+      "model": "dcom-lt-mb",
+      "table": "input_register",
+      "address": 23,
+      "use": "Error sub code 0-99 (32766 = no error)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "DCOM status",
+      "codes": [
+        {
+          "code": "--",
+          "value": "11565",
+          "name": "No error",
+          "action": "",
+          "reset": "",
+          "causes": "Unit Error (IR 21) = 0; sub code reads 32766"
+        },
+        {
+          "code": "U8",
+          "value": "21816",
+          "name": "DCOM timed out waiting for the Altherma master",
+          "action": "Unit Error (IR 21) = 1 (fault)",
+          "reset": "",
+          "causes": "No P1P2 communication with the Altherma master (DCOM status LED flashes red slowly)"
+        }
+      ]
+    },
+    {
+      "name": "Water circuit",
+      "codes": [
+        {
+          "code": "7H-01",
+          "value": "14152 (sub code 1)",
+          "name": "Water flow problem",
+          "action": "Unit stops for a while, then restarts on its own",
+          "reset": "Automatic",
+          "causes": "Flow below the 12 l/min minimum"
+        },
+        {
+          "code": "7H-04",
+          "value": "14152 (sub code 4)",
+          "name": "Water flow problem during domestic hot water production",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "7H-05",
+          "value": "14152 (sub code 5)",
+          "name": "Water flow problem during heating / sampling",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "7H-06",
+          "value": "14152 (sub code 6)",
+          "name": "Water flow problem during cooling / defrost",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "80-01",
+          "value": "14384 (sub code 1)",
+          "name": "Return water temperature sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "81-00",
+          "value": "14385 (sub code 0)",
+          "name": "Leaving water temperature sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "89-01",
+          "value": "14393 (sub code 1)",
+          "name": "Heat exchanger freeze-up protection during defrost (error)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "89-02",
+          "value": "14393 (sub code 2)",
+          "name": "Heat exchanger freeze-up protection during heating / DHW (warning)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "89-03",
+          "value": "14393 (sub code 3)",
+          "name": "Heat exchanger freeze-up protection during defrost (warning)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "89-05",
+          "value": "14393 (sub code 5)",
+          "name": "Heat exchanger freeze-up protection during cooling (error)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "89-06",
+          "value": "14393 (sub code 6)",
+          "name": "Heat exchanger freeze-up protection during cooling (warning)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "8F-00",
+          "value": "14406 (sub code 0)",
+          "name": "Abnormal rise of outlet water temperature (DHW)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "8H-00",
+          "value": "14408 (sub code 0)",
+          "name": "Abnormal rise of outlet water temperature",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "8H-01",
+          "value": "14408 (sub code 1)",
+          "name": "Overheating / undercooling of mixed water circuit",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "8H-02",
+          "value": "14408 (sub code 2)",
+          "name": "Mixed water circuit overheated (thermostat)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "8H-03",
+          "value": "14408 (sub code 3)",
+          "name": "Water circuit overheated (thermostat)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "C0-00",
+          "value": "17200 (sub code 0)",
+          "name": "Flow sensor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "C4-00",
+          "value": "17204 (sub code 0)",
+          "name": "Heat exchanger temperature sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "C5-00",
+          "value": "17205 (sub code 0)",
+          "name": "Heat exchanger thermistor abnormal",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "HJ-10",
+          "value": "18506 (sub code 10)",
+          "name": "Water pressure sensor abnormal",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Heaters, tank and DHW",
+      "codes": [
+        {
+          "code": "AA-01",
+          "value": "16705 (sub code 1)",
+          "name": "Backup heater overheated or backup heater power cable not connected",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "AC-00",
+          "value": "16707 (sub code 0)",
+          "name": "Booster heater overheated",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "AH-00",
+          "value": "16712 (sub code 0)",
+          "name": "Tank disinfection function not completed correctly",
+          "action": "",
+          "reset": "",
+          "causes": "Large DHW draw before disinfection, or booster heater disabled by its safety thermostat"
+        },
+        {
+          "code": "AJ-03",
+          "value": "16714 (sub code 3)",
+          "name": "DHW heat-up takes too long",
+          "action": "",
+          "reset": "Automatic after a normal tank heat-up",
+          "causes": "Booster heater disabled by its safety thermostat can be the reason"
+        },
+        {
+          "code": "EC-00",
+          "value": "17731 (sub code 0)",
+          "name": "Abnormal rise of tank temperature",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "EC-04",
+          "value": "17731 (sub code 4)",
+          "name": "Tank preheating",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "HC-00",
+          "value": "18499 (sub code 0)",
+          "name": "Tank temperature sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "HC-01",
+          "value": "18499 (sub code 1)",
+          "name": "Second tank temperature sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "UA-17",
+          "value": "21825 (sub code 17)",
+          "name": "Tank type problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U3-00",
+          "value": "21811 (sub code 0)",
+          "name": "Underfloor heating screed dry-out not completed correctly",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Sensors and power",
+      "codes": [
+        {
+          "code": "A1-00",
+          "value": "16689 (sub code 0)",
+          "name": "Zero cross detection problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "CJ-02",
+          "value": "17226 (sub code 2)",
+          "name": "Room temperature sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "H1-00",
+          "value": "18481 (sub code 0)",
+          "name": "External temperature sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E2-00",
+          "value": "17714 (sub code 0)",
+          "name": "Leakage current detection error",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "P1-00",
+          "value": "20529 (sub code 0)",
+          "name": "Open-phase power supply imbalance",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "P3-00",
+          "value": "20531 (sub code 0)",
+          "name": "Abnormal direct current",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U1-00",
+          "value": "21809 (sub code 0)",
+          "name": "Reverse phase / open phase",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "PJ-00",
+          "value": "20554 (sub code 0)",
+          "name": "Capacity setting mismatch",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Outdoor unit (OU) refrigerant circuit and compressor",
+      "codes": [
+        {
+          "code": "A5-00",
+          "value": "16693 (sub code 0)",
+          "name": "OU: high pressure peak cut / freeze protection problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E1-00",
+          "value": "17713 (sub code 0)",
+          "name": "OU: PCB defect",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E3-00",
+          "value": "17715 (sub code 0)",
+          "name": "OU: high pressure switch (HPS) tripped",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E3-24",
+          "value": "17715 (sub code 24)",
+          "name": "High pressure sensor abnormal",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E4-00",
+          "value": "17716 (sub code 0)",
+          "name": "Abnormal suction pressure",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E5-00",
+          "value": "17717 (sub code 0)",
+          "name": "OU: inverter compressor motor overheated",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E6-00",
+          "value": "17718 (sub code 0)",
+          "name": "OU: compressor start-up defect",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E7-00",
+          "value": "17719 (sub code 0)",
+          "name": "OU: outdoor fan motor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E8-00",
+          "value": "17720 (sub code 0)",
+          "name": "OU: supply overvoltage",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "E9-00",
+          "value": "17721 (sub code 0)",
+          "name": "Electronic expansion valve malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "EA-00",
+          "value": "17729 (sub code 0)",
+          "name": "OU: cool/heat switchover problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "F3-00",
+          "value": "17971 (sub code 0)",
+          "name": "OU: discharge pipe temperature malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "F6-00",
+          "value": "17974 (sub code 0)",
+          "name": "OU: abnormal high pressure in cooling",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "FA-00",
+          "value": "17985 (sub code 0)",
+          "name": "OU: abnormal high pressure, HPS tripped",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "H0-00",
+          "value": "18480 (sub code 0)",
+          "name": "OU: voltage / current sensor problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "H3-00",
+          "value": "18483 (sub code 0)",
+          "name": "OU: high pressure switch (HPS) malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "H5-00",
+          "value": "18485 (sub code 0)",
+          "name": "Compressor overload protection malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "H6-00",
+          "value": "18486 (sub code 0)",
+          "name": "OU: position detection sensor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "H8-00",
+          "value": "18488 (sub code 0)",
+          "name": "OU: compressor input (CT) system malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "H9-00",
+          "value": "18489 (sub code 0)",
+          "name": "OU: outdoor air thermistor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "J3-00",
+          "value": "18995 (sub code 0)",
+          "name": "OU: discharge pipe thermistor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "J6-00",
+          "value": "18998 (sub code 0)",
+          "name": "OU: heat exchanger thermistor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "J6-07",
+          "value": "18998 (sub code 7)",
+          "name": "OU: heat exchanger thermistor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "JA-00",
+          "value": "19009 (sub code 0)",
+          "name": "OU: high pressure sensor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "L1-00",
+          "value": "19505 (sub code 0)",
+          "name": "Inverter PCB malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "L3-00",
+          "value": "19507 (sub code 0)",
+          "name": "OU: electrical box temperature rise",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "L4-00",
+          "value": "19508 (sub code 0)",
+          "name": "OU: inverter radiating fin temperature rise",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "L5-00",
+          "value": "19509 (sub code 0)",
+          "name": "OU: inverter instantaneous overcurrent (DC)",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "L8-00",
+          "value": "19512 (sub code 0)",
+          "name": "Thermal protection in the inverter PCB tripped",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "L9-00",
+          "value": "19513 (sub code 0)",
+          "name": "Compressor lock prevention",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "P4-00",
+          "value": "20532 (sub code 0)",
+          "name": "OU: radiating fin temperature sensor malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U0-00",
+          "value": "21808 (sub code 0)",
+          "name": "OU: refrigerant shortage",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U2-00",
+          "value": "21810 (sub code 0)",
+          "name": "OU: supply voltage defect",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Communication and system",
+      "codes": [
+        {
+          "code": "LC-00",
+          "value": "19523 (sub code 0)",
+          "name": "Outdoor unit communication system malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U4-00",
+          "value": "21812 (sub code 0)",
+          "name": "Indoor / outdoor unit communication problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U5-00",
+          "value": "21813 (sub code 0)",
+          "name": "User interface communication problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U7-00",
+          "value": "21815 (sub code 0)",
+          "name": "OU: transmission fault between main CPU and inverter CPU",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U8-01",
+          "value": "21816 (sub code 1)",
+          "name": "Connection with LAN adapter lost",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U8-02",
+          "value": "21816 (sub code 2)",
+          "name": "Connection with room thermostat lost",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U8-03",
+          "value": "21816 (sub code 3)",
+          "name": "No connection with room thermostat",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U8-04",
+          "value": "21816 (sub code 4)",
+          "name": "Unknown USB device",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U8-05",
+          "value": "21816 (sub code 5)",
+          "name": "File malfunction",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "U8-07",
+          "value": "21816 (sub code 7)",
+          "name": "P1P2 communication error",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "UA-00",
+          "value": "21825 (sub code 0)",
+          "name": "Indoor / outdoor unit matching problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "UA-16",
+          "value": "21825 (sub code 16)",
+          "name": "Extension / hydro communication problem",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "UA-21",
+          "value": "21825 (sub code 21)",
+          "name": "Extension / hydro mismatch",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        },
+        {
+          "code": "UF-00",
+          "value": "21830 (sub code 0)",
+          "name": "Reversed piping or bad communication wiring detected",
+          "action": "",
+          "reset": "",
+          "causes": ""
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The DCOM manual has no code list; it points to the Altherma unit's manual. The list here is the Altherma 3 R W (ERGA04~08E with EHBH/X04/08E) installer reference guide overview. Other Altherma LT models have their own lists, and the guide says the full list is in the service manual.",
+    "Codes marked OU come from the outdoor unit.",
+    "U8 on its own (sub code not set) is the DCOM's own timeout code; the Altherma's U8-xx codes are connection faults reported by the unit."
+  ],
+  "source": {
+    "title": "Daikin Altherma 3 R W installer reference guide (ERGA04~08E + EHBH/X04+08E)",
+    "doc_number": "4P629085-1F (2026.09)",
+    "url": "https://www.daikin.eu/content/dam/document-library/Installer-reference-guide/heat/air-to-water-heat-pump-low-temperature/ehbh-e6v/EHB(H.X)-E(6V.9W).ERGA04-08EVA.ERGA-EV(7.H.H7)_Installer%20reference%20guide_4PEN629085-1F_English.pdf",
+    "pages": "14.4 Solving problems based on error codes, pp. 255-259"
+  },
+  "extra_sources": [
+    {
+      "title": "DCOM-LT/MB Reference Manual (English)",
+      "doc_number": "534-252-A3",
+      "url": "https://www.daikin.eu/content/dam/document-library/installation-manuals/ctrl/bms/dcom-lt-mb/DCOM-LT-MB_reference%20and%20installation%20manual_English.pdf",
+      "pages": "p. 7 unit error registers, p. 8 fault code format, p. 9 sequencer mode"
+    }
+  ],
+  "updated": "2026-12-10"
+}

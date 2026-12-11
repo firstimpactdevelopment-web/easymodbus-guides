@@ -1055,7 +1055,32 @@
   "gotchas": [
    "Frequent parameter writes wear the EEPROM; use the RAM alias (address + 8000H) for values that change often.",
    "Some parameters cannot be changed while the drive runs; the drive answers with exception 08H."
-  ]
+  ],
+  "startup": [
+   "Wire 485+ (A) and 485- (B) on the control terminals with twisted pair.",
+   "Set P14.00 address, P14.01 baud and P14.02 format to match the master (factory 1, 19200, E-8-1 RTU).",
+   "Set P00.01 = 2 (LOCAL/REMOT light on) and P00.06 = 8 so run and frequency come from Modbus.",
+   "Set P14.04 to a timeout above the master poll time and P14.05 to the reaction you want.",
+   "Read 2100H and 2102H to confirm replies (3 = stopped, fault code 0).",
+   "Write the speed in 0.01 Hz to 2001H, then 0001H (forward) to 2000H; read 3000H for running frequency.",
+   "Stop with 0005H (stop) or 0006H (coast to stop) to 2000H. On a fault (2100H = 4) read 2102H, fix it and write 0007H to reset."
+  ],
+  "field_notes": [
+   "P14.04 is 0.0 s at factory, which turns off comm-loss detection: the drive keeps its last command if the master dies until you set a timeout.",
+   "STOP/RST on the keypad only stops the drive in the control modes allowed by P07.04 (0 = keypad control only); set 2 or 3 if the local STOP key must work while Modbus runs the drive. Fault reset from the key works in every mode.",
+   "P14.06 ones place = 1 makes the drive answer reads only and ignore writes; check it if writes are silently refused.",
+   "P14.03 sets a reply delay (0-200 ms); if it is shorter than the drive processing time the reply simply comes after processing.",
+   "P07.27-P07.32 hold the last six fault numbers (same codes as 2102H) and P07.33-P07.56 the running data at the last three faults."
+  ],
+  "sources": [
+   {
+    "title": "Goodrive20 Series VFD Operation Manual",
+    "doc_number": "V2.1",
+    "url": "https://www.invt.com/uploads/file1/20250902/GD20%20VFD%20Manual_V2.1.pdf",
+    "pages": "31 (P00.01), 70 (P07.04), 73-74 (P07.27), 99-102 (P14), 111-116 (fault handling), 117-118 (RS485), 131-134 (2000H-2102H)"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/invt/goodrive20-gd20",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

@@ -1368,7 +1368,39 @@
       "CMI bit 1 saves to EEPROM (about 100,000 write cycles); do not set it cyclically.",
       "Writing CMI bit 9 changes the unit of LFR and RFR for every reader.",
       "R/WS parameters (CHCF, FR1, Cd1, motor data, Modbus settings) are refused while the motor is running."
-    ]
+    ],
+    "startup": [
+      "Wire the RJ45 Modbus port, set Add (6001) in the COM- menu to the unit ID, check tbr (6003) and tFO (6004) match the master, then switch the drive off and on.",
+      "Set FR1 (8413) to Modbus and keep CHCF (8401) at SIM so the command word and reference both come from Modbus.",
+      "Set ttO (6005) and the loss reaction SLL (7010) to suit the machine.",
+      "Read ETA (3201): with no fault, ETA AND 006Fh is 0040h or 0021h.",
+      "Write LFR (8502) in 0.1 Hz, then CMD (8501) = 0006h and check ETA AND 006Fh = 0021h.",
+      "Write CMD = 000Fh to run; ETA AND 006Fh = 0027h and RFR (3202) follows the reference.",
+      "Stop with CMD = 0007h (or bit 8 halt). Stop the master on purpose and confirm SLF1 trips or the chosen SLL reaction happens.",
+      "If ETA bit 3 is set, read LFT (7121), clear the cause and write CMD 0000h then 0080h to reset."
+    ],
+    "field_notes": [
+      "STOP key priority PSt is Yes by factory: the graphic terminal STOP key gives a freewheel stop even when Modbus is the command channel.",
+      "RSF (fault reset input) is No at factory. With CHCF = SIM or SEP the C111-C115 bits cannot be assigned to RSF, so over Modbus reset with CMD bit 7 (0 to 1).",
+      "Auto Fault Reset ATR is No by factory; when Yes it retries after 1 s, 5 s, 10 s then each minute until TAR (factory 5 min), keeping the fault relay closed while it tries.",
+      "OCF, SCF1 and SCF3 are only cleared by RSF / CMD bit 7 when Extended Fault Reset HRFC = Yes; otherwise power-cycle the drive.",
+      "Memory and internal faults (EEF1, EEF2, INF1-INF4, INF6, INFE, ILF, SAFF, CRF1, HDF) need a power cycle; the Product restart input RPA (expert level) does the same without removing power."
+    ],
+    "sources": [
+      {
+        "title": "Altivar Machine ATV320 Programming Manual",
+        "doc_number": "NVE41295.06",
+        "url": "https://download.schneider-electric.com/files?p_Doc_Ref=NVE41295",
+        "pages": "188-189 (PSt), 327-330 (RSF, RPA, ATR, TAR), 402-423 (diagnostics)"
+      },
+      {
+        "title": "ATV320 Communication Parameters (Excel)",
+        "doc_number": "NVE41316 V3.5",
+        "url": "https://download.schneider-electric.com/files?p_Doc_Ref=NVE41316",
+        "pages": "Sheets 'Registers' and 'Enumerations'"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "verified": {
     "date": "2026-10-24",

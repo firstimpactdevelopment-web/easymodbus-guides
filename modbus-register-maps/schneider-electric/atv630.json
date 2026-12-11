@@ -1736,7 +1736,40 @@
    "Read LCR knowing the drive rating: the same raw number means 0.01 A, 0.1 A or 1 A depending on power size.",
    "Ignore (NO) in SLL/EtHL turns off communication-loss protection; commissioning only.",
    "CMI bit 1 saves to EEPROM (about 100,000 write cycles); do not set it cyclically."
-  ]
+  ],
+  "startup": [
+   "Serial: wire the RJ45 Modbus port, set Add (6001) to the unit ID, keep tbr/tFO at 19200 8-E-1 unless the master differs, then restart the drive. Ethernet: set IM00 and the IP address instead and power-cycle.",
+   "Set FR1 (8413) to Modbus (164) or Embedded Ethernet (171) and leave CHCF (8401) at SIM so CMD and LFR both come from the network.",
+   "Set the comm-loss timeout (ttO 6005 serial, ttOb 64415 Ethernet) and the reaction (SLL 7010 / EtHL 7021) to suit the process before running the motor.",
+   "Read ETA (3201) and HMIS (3240): with the drive powered and no fault, ETA AND 006Fh should be 0040h (switch on disabled) or 0021h.",
+   "Write LFR (8502) with a speed in 0.1 Hz, then CMD (8501) = 0006h; check ETA AND 006Fh = 0021h.",
+   "Write CMD = 000Fh to run; ETA AND 006Fh becomes 0027h and RFR (3202) follows LFR.",
+   "Write CMD = 0007h to stop (bit 8 = halt is the alternative); test a comm loss by stopping the master and confirm SLF1/ETHF trips as planned.",
+   "If ETA bit 3 is set, read LFT (7121), fix the cause, then write CMD 0000h followed by 0080h to reset."
+  ],
+  "field_notes": [
+   "The graphic terminal STOP/RESET key has priority by factory (PST = YES): pressing it stops the drive in freewheel even when Modbus is the command channel.",
+   "A digital input assigned to Forced Local (FLO) takes control back locally and blocks parameter writes from all communication channels while it is active; FLO is not available in the I/O profile.",
+   "RSF (fault reset input) is DI4 at factory. In the I/O profile assign RSF to a command bit (C101-C115 serial, C501-C515 embedded Ethernet) to reset over Modbus; in the CiA402 profile use CMD bit 7.",
+   "Auto Fault Reset ATR is off by factory. When on, the drive retries after 1 s, 5 s, 10 s and then every minute for up to TAR (factory 5 min); the fault relay stays closed and the error is not logged until the retries give up. It needs the run command and direction to stay applied (2-wire level control).",
+   "Memory errors (EEF1, EEF2), most internal INFx errors, OCF and SCF1 need a power cycle or Product restart (RP / RPA, expert level). Extended Fault Reset HRFC = Yes lets a normal reset clear CRF1, INFD and SCF1.",
+   "Configuration errors CFF, CFI, CFI2, PHF and USF clear by themselves once the cause is gone; a reset command is not needed."
+  ],
+  "sources": [
+   {
+    "title": "Altivar Process ATV600 Programming Manual",
+    "doc_number": "EAV64318.14",
+    "url": "https://download.schneider-electric.com/files?p_Doc_Ref=EAV64318",
+    "pages": "247-249 (FLO, PST), 543-546 (ATR, RSF, HRFC), 641-643 (clearing errors)"
+   },
+   {
+    "title": "ATV600 Communication Parameters (Excel)",
+    "doc_number": "EAV64332 V4.6",
+    "url": "https://download.schneider-electric.com/files?p_Doc_Ref=EAV64332",
+    "pages": "Sheets 'Registers' and 'Enumerations' (ETA, CMD, LFT, HMIS)"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/schneider-electric/atv630",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

@@ -1665,7 +1665,34 @@
   "gotchas": [
    "When the meter's Seal is closed (101FH = 0x0A), setup registers such as wiring, CT, 1019H, 101DH and the energy presets are blocked over Modbus, and 101EH bits 0/1 can also lock the communication settings.",
    "Clear commands only act on the documented magic value: 1 for demand, run time and energy, 0x0A for max/min."
-  ]
+  ],
+  "startup": [
+   "Wire RS-485 to A/+, B/- and S (shield). Daisy chain only (no star or tee), shield earthed at one end, up to 32 devices and 1200 m. Add a 120-300 ohm, 0.25 W resistor at the far end next to the last meter only if the signal is distorted.",
+   "Enter parameter setting mode from the keypad (hold the key combination for 3 seconds) and give the 4-digit password (0000 by default).",
+   "Set S01 address (1-247), baud (default 19200) and parity (default NON1 = no parity, 1 stop bit).",
+   "Set the voltage wiring (1003H: 3LN, 1LN, 2LL, 3LL, 1LL) and current wiring (1004H: 3CT, 1CT, 2CT).",
+   "Set PT1/PT2; with no PTs set both to the nominal voltage. Set CT1 (1008H, primary 1-50000 A) and CT2 (1009H: 1 or 5 A; 333 for 333 mV CTs, 100 for Rogowski, 80/100/200 for mA CTs).",
+   "Set demand: 100EH mode (1 = sliding window, the default; 2 = thermal) and 100DH window 1-30 min (default 15). In sliding-window mode the demand updates once a minute.",
+   "Before writing setup over Modbus, read Seal Status 101FH: 0x0A means sealed and setup writes are blocked.",
+   "Read 4000H-403BH with function 03 and compare against the meter display to confirm primary/secondary scaling."
+  ],
+  "field_notes": [
+   "Max/Min Clear (1010H) reads 55H at rest; writing 0AH copies the present values into the max/min records and starts a new period. It does not zero them.",
+   "Clear Demand Memory (100FH = 1) sets the demand registers to 0. Energy Clear (1016H = 1) zeroes the energy counters.",
+   "System Status 102EH: bit 0 = new alarm, bit 1 = new SOE record. The manual says to clear these flags after reading or new events will not be stored properly. Alarm Record Clear is 1021H = 0x0A.",
+   "Energy registers are R/W Dwords with a range of 0-999,999,999 (99,999,999.9 kWh at 0.1 steps), so energy can be preset with function 16 when replacing a meter. The manual does not say what happens at the top of the range.",
+   "The seal can also block the communication settings, run-time clear, DI pulse counts and TOU, chosen by bits in 101EH. Plan the comm settings before the panel is sealed.",
+   "Ethernet module defaults: IP 192.168.1.254, mask 255.255.255.0, gateway 192.168.1.1, Modbus TCP port 502 (settable 2000-5999)."
+  ],
+  "sources": [
+   {
+    "title": "PXM 1000 User Manual",
+    "doc_number": "MN150009EN (October 2018)",
+    "url": "https://www.eaton.com/content/dam/eaton/products/low-voltage-power-distribution-controls-systems/power-energy-meters/power-xpert-meter-1000/power-xpert-meter-1000-user-manual-mn15009en.pdf",
+    "pages": "19-20, 36-43, 47, 54, 68-69, 153-155"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/eaton/pxm-1000",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

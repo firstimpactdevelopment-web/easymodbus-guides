@@ -167,7 +167,7 @@ footer a{color:var(--mut);text-decoration:underline}
    "url": "https://easymodbus.com/modbus-register-maps/deif/agc-150",
    "name": "DEIF AGC 150 Modbus Register List & Map | Easy Modbus",
    "description": "DEIF AGC 150 Modbus register map: 197 registers with addresses, data types, word order, scaling and units, plus integration notes and a free CSV.",
-   "dateModified": "2026-11-19",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://easymodbus.com/#site"
    },
@@ -205,7 +205,7 @@ footer a{color:var(--mut);text-decoration:underline}
     "name": "Easy Modbus",
     "url": "https://easymodbus.com/"
    },
-   "dateModified": "2026-11-19",
+   "dateModified": "2026-12-10",
    "isBasedOn": {
     "@type": "CreativeWork",
     "name": "AGC 150 Modbus server tables",
@@ -351,7 +351,7 @@ footer a{color:var(--mut);text-decoration:underline}
 </div></div>
 <main class="wrap">
 <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/modbus-register-maps/">Modbus register maps</a></li><li><a href="/modbus-register-maps/deif/">DEIF</a></li><li aria-current="page">AGC 150 Generator controller</li></ol>
-<p class="eyebrow">Generator controller &middot; Modbus register map</p><h1><span class="mfr">DEIF</span> AGC 150 Generator controller Modbus register map</h1><p class="updated">Updated 19 November 2026</p>
+<p class="eyebrow">Generator controller &middot; Modbus register map</p><h1><span class="mfr">DEIF</span> AGC 150 Generator controller Modbus register map</h1><p class="updated">Updated 10 December 2026</p>
 
 <div class="answer"><b>Short answer</b><p>The AGC 150 is DEIF&#x27;s single and paralleling genset controller. It is a Modbus server on Ethernet (Modbus TCP) and on its RS-485 ports (Modbus RTU). This map lists the GEN-type AC measurements, energy and hour counters, DC supply, mode and status flags, and the control command words used for remote start, stop, breaker and mode commands.</p>
 <p>This page lists <strong>197 Modbus registers</strong> for the DEIF AGC 150 Generator controller &mdash; 19 writable &mdash;
@@ -371,6 +371,9 @@ DEIF&rsquo;s own free documentation (linked below) and checked against it.</p></
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>A command word is ignored unless bit 0 is 1 in the same write.</li><li>Function 04 addresses 0-499 are a user-configurable copy area.</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>RS-485 default ID 3 and 9600 baud; 9600, 19200, 38400 or 115200 baud selectable.</li></ul>
 <h3>Watch out for</h3><ul class="notes"><li>AC voltages, currents and powers are whole units (scale 1); frequency and power factor use 0.01, and DC supply voltage uses 0.1.</li></ul>
+<h3 id="startup">Commissioning sequence</h3><p class="count">The order to bring the unit up on Modbus, from DEIF&rsquo;s manuals in short. Use the manual for the full procedure and its safety steps.</p><ol class="notes"><li>RS-485: set Ext. comm. ID 7511 (port 2: 7521, default 3) and speed 7512 / 7522 under Communication &gt; RS485.</li><li>Turn on the communication error alarm 7516 / 7526, set its timer 7513 / 7523 (1-100 s) and choose the fail class 7517 / 7527.</li><li>Ethernet: set the IP under Settings &gt; Communication &gt; Ethernet setup or on the utility software&#x27;s Ethernet (TCP/IP) page.</li><li>Check the link with FC04 on input register 500 (application version) and 501-538 (generator values).</li><li>If the BMS wants a compact block, use the Modbus configurator in the utility software to copy any addresses from 500-1999 into input registers 0-499.</li><li>For alarms, read input registers 28000-28099 and translate each non-zero value with the Address column of the Parameters tab in the utility software.</li><li>Acknowledge an alarm with FC05: write 1 to coil 6000 + its utility-software address.</li></ol>
+<h3 id="field-notes">Field notes</h3><ul class="notes"><li>The alarm list at 28000-28099 returns the utility-software Address of each active alarm, not the parameter number. DEIF&#x27;s examples: 103 is parameter 2180 GB Pos fail and 236 is 3490 Emergency STOP. Export that lookup from the utility software for your software version.</li><li>Parameters are not in the Modbus tables. Their address is an area start plus the utility-software Address (for over-voltage 1, parameter 1150, the Address is 12, so 6012 reads its acknowledged state with FC02).</li><li>Measurement scaling and parameter scaling can differ: the frequency measurement uses 2 decimals but the nominal frequency parameter uses 1.</li><li>Fail class can be read and written per alarm over Modbus (area 14000); the manual&#x27;s example returns 1 for Warning and writes 4 for Shutdown.</li><li>Caution from DEIF: in AUTO, a genset held off by an alarm starts by itself once the cause is gone and the alarm is acknowledged.</li><li>Alarms can be inhibited per alarm (GB ON/OFF, run status, generator voltage above/below 30 %, MB ON/OFF, M-Logic inhibits), so an alarm may stay off while its value is out of range.</li><li>Safety stop has no effect in stand-alone applications, and Trip MB/GB only trips the mains breaker when the genset controller controls one.</li></ul>
+<p class="updated">Notes from: <a href="https://deif-cdn-umbraco.azureedge.net/media/w25puznj/agc-150-modbus-server-user-manual-4189341435-uk.pdf" rel="nofollow noopener" target="_blank">AGC 150 Modbus server user manual</a> (4189341435-B), pages 4-14; <a href="https://deif-cdn-umbraco.azureedge.net/media/odrgresm/agc-150-stand-alone-designers-handbook-4189341315-uk.pdf" rel="nofollow noopener" target="_blank">AGC 150 Stand-alone Designer&#x27;s handbook</a> (4189341315D), pages 36-38 (fail classes, inhibits, alarm list monitoring); <a href="https://deif-cdn-umbraco.azureedge.net/media/e0vk522p/agc-150-stand-alone-operators-manual-4189341311-uk.pdf" rel="nofollow noopener" target="_blank">AGC 150 Stand-alone Operator&#x27;s manual</a> (4189341311-C), pages 21-22 (alarm handling, logs). Wording is ours; check the current document before you rely on it.</p>
 </section>
 <h2 id="registers">DEIF AGC 150 Generator controller Modbus registers</h2>
 <p class="count">Address = 0-based wire address (the documented number is shown under it when it differs) &middot;

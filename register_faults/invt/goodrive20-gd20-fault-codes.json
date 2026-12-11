@@ -1,0 +1,358 @@
+{
+  "slug": "goodrive20-gd20-fault-codes",
+  "title": "INVT Goodrive20 (GD20) fault codes",
+  "short_title": "GD20 fault codes",
+  "controller": "INVT Goodrive20 (GD20) VFD",
+  "applies_to": [
+    "goodrive20-gd20"
+  ],
+  "summary": "The GD20 lights its TRIP indicator and shows a short code such as OC1 or CE on the keypad. Over Modbus the same fault is a number in 2102H and in P07.27 (071BH); the manual prints these numbers in brackets next to each fault. Reset over Modbus by writing 0007H to 2000H once the cause is fixed.",
+  "reading": [
+    "2102H returns the current fault number (0 = no fault). P07.27 (071BH) is the present fault and P07.28-P07.32 the five earlier ones, with the same numbers.",
+    "2100H = 0004H means the drive is in fault.",
+    "Reset over Modbus: write 0007H (fault reset) to 2000H. The keypad STOP/RST key, a digital input set to fault reset, or a power cycle also reset.",
+    "P07.33-P07.56 store the drive running data at each of the last three faults."
+  ],
+  "registers": [
+    {
+      "model": "goodrive20-gd20",
+      "table": "holding_register",
+      "address": 8450,
+      "use": "VFD fault code (number in the Modbus value column)"
+    },
+    {
+      "model": "goodrive20-gd20",
+      "table": "holding_register",
+      "address": 1819,
+      "use": "P07.27 present fault type (same numbers)"
+    },
+    {
+      "model": "goodrive20-gd20",
+      "table": "holding_register",
+      "address": 8448,
+      "use": "Status word 1: 0004H = fault"
+    },
+    {
+      "model": "goodrive20-gd20",
+      "table": "holding_register",
+      "address": 8192,
+      "use": "Control command: 0007H = fault reset"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Power stage and current",
+      "codes": [
+        {
+          "code": "OUt1",
+          "value": "1",
+          "name": "Inverter unit U phase protection",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "U-phase power stage protection: acceleration too fast, IGBT fault, noise, poor drive wiring or grounding"
+        },
+        {
+          "code": "OUt2",
+          "value": "2",
+          "name": "Inverter unit V phase protection",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "V-phase power stage protection: acceleration too fast, IGBT fault, noise, poor drive wiring or grounding"
+        },
+        {
+          "code": "OUt3",
+          "value": "3",
+          "name": "Inverter unit W phase protection",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "W-phase power stage protection: acceleration too fast, IGBT fault, noise, poor drive wiring or grounding"
+        },
+        {
+          "code": "OC1",
+          "value": "4",
+          "name": "Overcurrent during acceleration",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Overcurrent while accelerating: ramp too fast, low supply, drive too small, output short or phase loss, noise"
+        },
+        {
+          "code": "OC2",
+          "value": "5",
+          "name": "Overcurrent during deceleration",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Overcurrent while decelerating: ramp too fast, low supply, drive too small, output short or phase loss, noise"
+        },
+        {
+          "code": "OC3",
+          "value": "6",
+          "name": "Overcurrent during constant speed running",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Overcurrent at steady speed: load surge, drive too small, output short or phase loss, noise"
+        },
+        {
+          "code": "ETH1",
+          "value": "32",
+          "name": "To-ground short-circuit fault 1",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Output shorted to ground, or current detection circuit fault"
+        },
+        {
+          "code": "ETH2",
+          "value": "33",
+          "name": "To-ground short-circuit fault 2",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Output shorted to ground, or current detection circuit fault"
+        },
+        {
+          "code": "ItE",
+          "value": "19",
+          "name": "Current detection fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Current detection fault: poor control board connector, current detection circuit or Hall sensor fault"
+        }
+      ]
+    },
+    {
+      "name": "Voltage and supply",
+      "codes": [
+        {
+          "code": "OV1",
+          "value": "7",
+          "name": "Overvoltage during acceleration",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "DC bus overvoltage while accelerating: high input voltage or motor driven by the load"
+        },
+        {
+          "code": "OV2",
+          "value": "8",
+          "name": "Overvoltage during deceleration",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "DC bus overvoltage while decelerating: deceleration too short, heavy regeneration, no braking parts"
+        },
+        {
+          "code": "OV3",
+          "value": "9",
+          "name": "Overvoltage during constant speed running",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "DC bus overvoltage at steady speed: high input voltage or regenerating load"
+        },
+        {
+          "code": "UV",
+          "value": "10",
+          "name": "Bus undervoltage",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "DC bus undervoltage: supply voltage too low"
+        },
+        {
+          "code": "SPI",
+          "value": "13",
+          "name": "Phase loss on input side",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Input phase lost or R/S/T badly unbalanced"
+        },
+        {
+          "code": "SPO",
+          "value": "14",
+          "name": "Phase loss on output side",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Output phase lost on U/V/W or motor phases unbalanced"
+        },
+        {
+          "code": "bCE",
+          "value": "23",
+          "name": "Braking unit fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Braking circuit fault or braking resistor too small"
+        }
+      ]
+    },
+    {
+      "name": "Overload, temperature and load",
+      "codes": [
+        {
+          "code": "OL1",
+          "value": "11",
+          "name": "Motor overload",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Motor overload: supply too low, wrong motor rated current, stall or heavy load transients"
+        },
+        {
+          "code": "OL2",
+          "value": "12",
+          "name": "VFD overload",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Drive overload: acceleration too fast, restarting a spinning motor, low supply, load too heavy, drive too small"
+        },
+        {
+          "code": "OL3",
+          "value": "25",
+          "name": "Electronic overload",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Electronic overload pre-alarm level reached per its setting"
+        },
+        {
+          "code": "OH1",
+          "value": "15",
+          "name": "Rectifier module overheat",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Rectifier too hot: blocked air duct, failed fan, high ambient, long overload"
+        },
+        {
+          "code": "OH2",
+          "value": "16",
+          "name": "Inverter module overheat",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Inverter module too hot: blocked air duct, failed fan, high ambient, long overload"
+        },
+        {
+          "code": "LL",
+          "value": "36",
+          "name": "Underload fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Underload pre-alarm level reached per its setting"
+        },
+        {
+          "code": "dEu",
+          "value": "34",
+          "name": "Speed deviation fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Speed deviation: load too heavy or stalled, wrong motor data"
+        },
+        {
+          "code": "STo",
+          "value": "35",
+          "name": "Mal-adjustment fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Mal-adjustment (synchronous motor): control parameters or autotune data wrong, motor not connected"
+        }
+      ]
+    },
+    {
+      "name": "Communication and keypad",
+      "codes": [
+        {
+          "code": "CE",
+          "value": "18",
+          "name": "RS485 communication fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "RS485 fault: wrong baud rate or address, wiring fault, interference, or no message within P14.04"
+        },
+        {
+          "code": "PCE",
+          "value": "26",
+          "name": "Keypad communication error",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Keypad link lost: loose or long keypad cable, interference, keypad or board fault"
+        },
+        {
+          "code": "UPE",
+          "value": "27",
+          "name": "Parameter upload error",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Parameter upload to the keypad failed: keypad link or cable, interference, hardware"
+        },
+        {
+          "code": "DNE",
+          "value": "28",
+          "name": "Parameter download error",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Parameter download from the keypad failed: keypad link, interference, keypad data storage error"
+        }
+      ]
+    },
+    {
+      "name": "Inputs, PID, tuning and other",
+      "codes": [
+        {
+          "code": "EF",
+          "value": "17",
+          "name": "External fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "An input set as external fault was activated"
+        },
+        {
+          "code": "PIDE",
+          "value": "22",
+          "name": "PID feedback offline fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "PID feedback signal lost or its source missing"
+        },
+        {
+          "code": "tE",
+          "value": "20",
+          "name": "Motor autotuning fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Autotune failed: motor size not suited to the drive, wrong nameplate data, large deviation, timeout"
+        },
+        {
+          "code": "EEP",
+          "value": "21",
+          "name": "EEPROM operation fault",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "EEPROM read/write error or damaged EEPROM"
+        },
+        {
+          "code": "END",
+          "value": "24",
+          "name": "Running time reached",
+          "action": "Drive trips, TRIP indicator on",
+          "reset": "Fix the cause, then reset: write 0007H to 2000H, press STOP/RST, use a fault-reset input, or cycle power",
+          "causes": "Running time reached the internal time limit"
+        }
+      ]
+    },
+    {
+      "name": "Other states",
+      "codes": [
+        {
+          "code": "PoFF",
+          "name": "System power off",
+          "action": "Display state, not a stored fault",
+          "reset": "Clears when supply returns",
+          "causes": "Supply off or DC bus voltage low"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Numbers 29-31 are not used on the GD20.",
+    "CE only appears from a silent master when P14.04 (timeout) is set above 0.0 s; the factory value 0.0 s turns the check off. P14.05 can also keep running without an alarm.",
+    "The manual gives one shared cause/solution block for each group of codes (OUt1-3, OC1-3, OV1-3), so causes above are per group."
+  ],
+  "source": {
+    "title": "Goodrive20 Series VFD Operation Manual",
+    "doc_number": "V2.1",
+    "url": "https://www.invt.com/uploads/file1/20250902/GD20%20VFD%20Manual_V2.1.pdf",
+    "pages": "111-116 (6.2 fault handling, VFD faults and solutions), 73-74 (P07.27-P07.32), 131-134 (2000H, 2100H, 2102H)"
+  },
+  "extra_sources": [],
+  "updated": "2026-12-10"
+}

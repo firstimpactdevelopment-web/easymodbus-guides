@@ -971,7 +971,39 @@
     ],
     "gotchas": [
       "HOLD (D2317) and ADV (D2318) are program-operation items: write them while a program is running."
-    ]
+    ],
+    "startup": [
+      "Open the [R485] menu: on the Operation Display hold PARAMETER + Left arrow for 3 s to reach [CTL], press Right arrow to [R485] (terminal area E3 or E4 shows on the Group display), then SET/ENTER.",
+      "Set PSL to MBRTU (8) or MBASC (7). Modbus ASCII is fixed at 7 data bits, RTU at 8.",
+      "Set BPS (default 19200; 38400 only on models with that suffix option), PRI (default EVEN), STP (default 1) and ADR (1-99, default 1). A bus takes up to 31 controllers.",
+      "If the master needs a pause before the reply, set RP.T (minimum response time) in 10 ms steps, 0-10.",
+      "Check COM.W in the [KLOC] menu is OFF (enable). With ON, writes are answered as normal but nothing is written.",
+      "First read: function 03 at wire address 2002 (D2003, loop-1 PV). Read up to 100 registers per request; write up to 50.",
+      "Read the error words D2001 (AD1.E), D2002 (PV1.E_L1) and D2068 (PA.ER) once at start-up; all should be 0."
+    ],
+    "field_notes": [
+      "COM.W = ON (write disable) is a silent trap: the controller returns a normal write response but ignores the data. If setpoints 'do not stick', check COM.W first.",
+      "On framing, parity, inter-character timeout or over-length errors the UP55A sends no reply at all, so the master sees a timeout rather than an exception.",
+      "Input faults show as bits: D2002 bit 0 PV burnout, bit 4 over-scale, bit 5 under-scale, bit 14 auto-tuning timeout. On burnout the PV goes to 105 % or -5 % depending on the BSL setting.",
+      "PA.ER (D2068) bits match the PAR codes shown at power-on: PAR 0004 = bit 2, PAR 0010 = bit 4, PAR 0020 = bit 5, PAR 0040 = bit 6 (all program patterns lost), PAR 0400 = bit 10.",
+      "Program pattern edits over communication report their result in the PTN.ERR word of the pattern block (for example D8042); 1 means the pattern was edited while a program was running.",
+      "A communication error is shown by a blinking decimal point left of the Symbol display and recovers on its own at the next good message."
+    ],
+    "sources": [
+      {
+        "title": "UTAdvanced Series Communication Interface (RS-485, Ethernet) User's Manual",
+        "doc_number": "IM 05P07A01-01EN",
+        "url": "https://web-material3.yokogawa.com/IM05P07A01-01EN.pdf",
+        "pages": "2-1 to 2-6, 3-7 to 3-9, 6-9, 6-15"
+      },
+      {
+        "title": "UP55A Program Controller User's Manual",
+        "doc_number": "IM 05P02C41-01EN 6th Edition",
+        "url": "https://web-material3.yokogawa.com/IM05P02C41-01EN.pdf",
+        "pages": "9-47, 16-2 to 16-10"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "verified": {
     "date": "2026-11-19",

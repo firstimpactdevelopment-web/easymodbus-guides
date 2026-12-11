@@ -1245,7 +1245,31 @@
       "The drive processes 10 registers per 10 ms, so a 20-register read takes about 22 ms before the reply starts.",
       "Exception 04h means the drive rejected the value; read 400092 Error code for the reason. Exception 03h means too many registers were requested, not an out-of-range value.",
       "Supported function codes are 01, 02, 03, 05, 06, 08, 0Bh, 0Fh, 10h, 16h, 17h and 2Bh/0Eh; there are no input registers (function 04 is not supported)."
-    ]
+    ],
+    "startup": [
+      "Wire the RS-485 bus to XD2D and terminate the two bus ends.",
+      "Set 58.01 Protocol enable = Modbus RTU, 58.03 Node address, 58.04 Baud rate, 58.05 Parity, then 58.06 = Refresh settings.",
+      "Point 20.01 Ext1 commands at Embedded fieldbus and the speed reference (22.11) at EFB ref1.",
+      "Check the run enable: 20.12 Run enable 1 source defaults to DIIL; without that input (or a fieldbus source) the drive shows AFEB Run enable missing and will not start.",
+      "Set 58.14 Communication loss action and 58.16 Communication loss time.",
+      "Write the control word sequence to 400001 and poll status word 400004, 04.01 (400401) and 04.06 (400406)."
+    ],
+    "field_notes": [
+      "Only fault and warning codes are available over fieldbus; 04.01-04.05 hold active faults and 04.06-04.10 active warnings as uint16 hex codes (2310h = 8976).",
+      "A reset from the active control location always works. 31.11 Fault reset selection adds another reset source (default DI3) that is obeyed whatever the control location.",
+      "31.12 Autoreset selection picks faults that reset automatically; 31.14 and 31.15 limit the number of trials and the time window.",
+      "Some faults (for example 2340, 5092, 5093, 6481) need a control unit reboot via 96.08 Control board boot or a power cycle before they reset.",
+      "Fault tracing was checked against firmware manual revision Z; the register map source is revision Y."
+    ],
+    "sources": [
+      {
+        "title": "ACS880 primary control program firmware manual",
+        "doc_number": "3AUA0000085967 Rev Z",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AUA0000085967&LanguageCode=en&DocumentPartId=1&Action=Launch",
+        "pages": "04.01 p. 149; 20.12 p. 264; 31.11 p. 353; 31.12 p. 355; fault tracing pp. 587-649"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "verified": {
     "date": "2026-10-25",

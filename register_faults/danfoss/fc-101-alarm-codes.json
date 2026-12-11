@@ -1,0 +1,507 @@
+{
+  "slug": "fc-101-alarm-codes",
+  "title": "Danfoss VLT HVAC Basic Drive FC 101 alarm and warning codes",
+  "short_title": "FC 101 alarm codes",
+  "controller": "VLT HVAC Basic Drive FC 101",
+  "applies_to": [
+    "fc-101"
+  ],
+  "summary": "The FC 101 shows a numbered WARNING or ALARM on the keypad; the same number is stored in the 15-30 alarm log, which is what you read over Modbus. Its list is shorter than the FC 102/202/302 list and its alarm-word bits are laid out differently. Trips reset from [Reset], a digital input, the serial bus or 14-20 auto reset; trip locks need a mains power cycle.",
+  "reading": [
+    "Live state over Modbus: status coils 33-48 carry the FC-profile status word. Coil 36 (address 35) = trip, coil 40 (address 39) = warning. The design guide coil table marks coils 37-39 as not used, while its FC-profile status word table lists bit 6 (coil 39, address 38) as trip lock, so do not rely on a trip-lock bit.",
+    "Which alarm: 15-30 Alarm Log: Error Code is a 10-entry Uint8 array (0-255) at register 15300 (address 15299). Write the index (0 = newest, 9 = oldest) to register 9 (address 8), then read 15300. The value is the alarm number in the Modbus value column. 15-31 Internal Fault Reason adds detail for alarm 38.",
+    "16-90 Alarm Word (address 16899, UINT32, high word first) bits: 1 Power card temp, 2 Earth fault, 4 Control word timeout, 5 Overcurrent, 7 Motor thermistor, 8 Motor ETR, 9 Inverter overload, 10 DC undervoltage, 11 DC overvoltage, 12 Short circuit, 14 Mains phase loss, 15 AMA not OK, 16 Live zero, 17 Internal fault, 19 U phase loss, 20 V phase loss, 21 W phase loss, 23 Control voltage fault, 25 VDD1 supply low, 28 Earth fault, 29 Drive initialised. Other bits unused.",
+    "16-91 Alarm Word 2 (address 16909) bits: 2 Service trip, type code; 3 Spare part; 5 No flow; 8 Broken belt; 12 External interlock; 18 Fans error.",
+    "16-92 Warning Word (address 16919) bits: 1 Power card temp, 2 Earth fault, 4 Control word timeout, 5 Overcurrent, 7 Motor thermistor, 8 Motor ETR, 9 Inverter overload, 10 DC undervoltage, 11 DC overvoltage, 14 Mains phase loss, 15 No motor, 16 Live zero, 23 24 V supply low, 25 Current limit, 26 Low temperature. 16-93 Warning Word 2 (address 16929): 5 No flow, 8 Broken belt, 15 Auto DC braking, 18 Fans warning, 22 Memory module, 29 Back EMF too high.",
+    "Reset over Modbus: set control word bit 7 (coil 8, address 7) from 0 to 1 while bit 10 (coil 11) is 1. A trip lock cannot be cleared this way; switch the mains off first."
+  ],
+  "registers": [
+    {
+      "model": "fc-101",
+      "table": "coil",
+      "address": 35,
+      "use": "STW bit 3: tripped"
+    },
+    {
+      "model": "fc-101",
+      "table": "coil",
+      "address": 39,
+      "use": "STW bit 7: warning"
+    },
+    {
+      "model": "fc-101",
+      "table": "coil",
+      "address": 7,
+      "use": "CTW bit 7: reset on 0->1 edge"
+    },
+    {
+      "model": "fc-101",
+      "table": "holding_register",
+      "address": 8,
+      "use": "IND: array index for the 15-30 alarm log"
+    },
+    {
+      "model": "fc-101",
+      "table": "holding_register",
+      "address": 16899,
+      "use": "16-90 Alarm Word"
+    },
+    {
+      "model": "fc-101",
+      "table": "holding_register",
+      "address": 16909,
+      "use": "16-91 Alarm Word 2"
+    },
+    {
+      "model": "fc-101",
+      "table": "holding_register",
+      "address": 16919,
+      "use": "16-92 Warning Word"
+    },
+    {
+      "model": "fc-101",
+      "table": "holding_register",
+      "address": 16929,
+      "use": "16-93 Warning Word 2"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Supply and DC link",
+      "codes": [
+        {
+          "code": "4",
+          "name": "Mains phase loss",
+          "value": "4",
+          "action": "Warning (selectable), trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "A supply phase is missing, supply imbalance is too high, or the input rectifier is faulty. Reaction set in 14-12."
+        },
+        {
+          "code": "7",
+          "name": "DC over voltage",
+          "value": "7",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "DC-link voltage too high, usually energy coming back from the motor on fast deceleration. Lengthen the ramp, use a brake resistor (2-10) or overvoltage control (2-17)."
+        },
+        {
+          "code": "8",
+          "name": "DC under voltage",
+          "value": "8",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "DC-link voltage too low: low or lost supply. Check the supply matches the drive rating."
+        },
+        {
+          "code": "46",
+          "name": "Gate drive voltage fault",
+          "value": "46",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "A power card supply (24 V, 5 V or +/-18 V from the switch-mode supply) is out of range."
+        },
+        {
+          "code": "47",
+          "name": "24 V supply low",
+          "value": "47",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Control card 24 V DC (terminal 12) is below 18 V."
+        }
+      ]
+    },
+    {
+      "name": "Motor, current and load",
+      "codes": [
+        {
+          "code": "3",
+          "name": "No motor",
+          "action": "Warning (selectable)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Nothing connected to the drive output. Check the motor cable."
+        },
+        {
+          "code": "9",
+          "name": "Inverter overloaded",
+          "value": "9",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Inverter thermal counter: warning at 90 %, trip at 100 %. Cannot reset until it is back under 90 %."
+        },
+        {
+          "code": "10",
+          "name": "Motor ETR overtemperature",
+          "value": "10",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Motor thermal model (ETR) says the motor is too hot. Check motor load and the motor data in 1-20 to 1-25; 1-90 picks warning or trip."
+        },
+        {
+          "code": "11",
+          "name": "Motor thermistor overtemperature",
+          "value": "11",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Motor thermistor is hot or disconnected; 1-90 picks warning or trip."
+        },
+        {
+          "code": "13",
+          "name": "Overcurrent",
+          "value": "13",
+          "action": "Warning, trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Inverter peak current exceeded; the warning lasts about 1.5 s, then the drive trips. Shock load, fast acceleration, jammed shaft or wrong motor data (1-20 to 1-25)."
+        },
+        {
+          "code": "14",
+          "name": "Ground fault",
+          "value": "14",
+          "action": "Warning, trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Current leaking from an output phase to ground, in the motor cable or the motor."
+        },
+        {
+          "code": "16",
+          "name": "Short circuit",
+          "value": "16",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Short circuit in the motor or the motor wiring."
+        },
+        {
+          "code": "30",
+          "name": "Motor phase U missing",
+          "value": "30",
+          "action": "Trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Motor phase U is missing between the drive and the motor (4-58)."
+        },
+        {
+          "code": "31",
+          "name": "Motor phase V missing",
+          "value": "31",
+          "action": "Trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Motor phase V is missing between the drive and the motor (4-58)."
+        },
+        {
+          "code": "32",
+          "name": "Motor phase W missing",
+          "value": "32",
+          "action": "Trip (selectable), trip lock (selectable)",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Motor phase W is missing between the drive and the motor (4-58)."
+        },
+        {
+          "code": "44",
+          "name": "Ground fault 2",
+          "value": "44",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Current leaking from an output phase to ground (second detection)."
+        },
+        {
+          "code": "59",
+          "name": "Current limit",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Output current is above 4-18 Current Limit."
+        },
+        {
+          "code": "87",
+          "name": "Auto DC brake",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Automatic DC braking active (0-07 Auto DC Braking)."
+        },
+        {
+          "code": "99",
+          "name": "Locked rotor",
+          "value": "99",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Rotor is blocked."
+        },
+        {
+          "code": "126",
+          "name": "Motor rotating",
+          "value": "126",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "High back EMF: the PM motor rotor is turning."
+        },
+        {
+          "code": "127",
+          "name": "Back EMF too high",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "PM motor only: back EMF above 90 % of the inverter overvoltage limit for 5 s."
+        }
+      ]
+    },
+    {
+      "name": "Temperature and fans",
+      "codes": [
+        {
+          "code": "24",
+          "name": "Fan fault (400 V 30-90 kW only)",
+          "value": "24",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Fan not running or not mounted. Can be disabled in 14-53."
+        },
+        {
+          "code": "66",
+          "name": "Heat sink temperature low",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Drive too cold to run."
+        },
+        {
+          "code": "69",
+          "name": "Power card temperature",
+          "value": "69",
+          "action": "Warning, trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Power card temperature too high or too low. Check ambient, filters and fan."
+        }
+      ]
+    },
+    {
+      "name": "Control, I/O and communication",
+      "codes": [
+        {
+          "code": "2",
+          "name": "Live zero error",
+          "value": "2",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "An analog input dropped below half of its set minimum: broken wire or failed transmitter. Only raised when 6-01 Live Zero Timeout Function is set."
+        },
+        {
+          "code": "17",
+          "name": "Control word time-out",
+          "value": "17",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "No valid telegram within 8-03 Control Timeout Time. Only active when 8-04 is not Off; with Stop and trip the drive ramps down, then trips."
+        },
+        {
+          "code": "60",
+          "name": "External interlock",
+          "value": "60",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "The digital input set for external interlock opened (no 24 V). Restore it, then reset."
+        },
+        {
+          "code": "84",
+          "name": "LCP error",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Communication between the keypad (LCP) and the drive lost."
+        }
+      ]
+    },
+    {
+      "name": "Automatic motor adaptation (AMA)",
+      "codes": [
+        {
+          "code": "50",
+          "name": "AMA calibration failed",
+          "value": "50",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA calibration error."
+        },
+        {
+          "code": "51",
+          "name": "AMA check Unom and Inom",
+          "value": "51",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA: motor voltage, current or power settings (1-20 to 1-25) look wrong."
+        },
+        {
+          "code": "52",
+          "name": "AMA low Inom",
+          "value": "52",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA: motor current too low; check 1-24."
+        },
+        {
+          "code": "53",
+          "name": "AMA motor too large",
+          "value": "53",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA: motor too big for the drive to run AMA."
+        },
+        {
+          "code": "54",
+          "name": "AMA motor too small",
+          "value": "54",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA: motor too small for the drive to run AMA."
+        },
+        {
+          "code": "55",
+          "name": "AMA parameter out of range",
+          "value": "55",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA: measured motor values out of the acceptable range."
+        },
+        {
+          "code": "56",
+          "name": "AMA interrupted",
+          "value": "56",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA was stopped by the user."
+        },
+        {
+          "code": "57",
+          "name": "AMA time-out",
+          "value": "57",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA timed out; repeated runs can heat the motor."
+        },
+        {
+          "code": "58",
+          "name": "AMA internal fault",
+          "value": "58",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "AMA internal fault."
+        }
+      ]
+    },
+    {
+      "name": "Pump and fan application",
+      "codes": [
+        {
+          "code": "92",
+          "name": "No-flow",
+          "value": "92",
+          "action": "Warning (selectable), trip (selectable)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "No-flow condition detected (22-23 sets warning or alarm)."
+        },
+        {
+          "code": "95",
+          "name": "Broken belt",
+          "value": "95",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Torque below the no-load torque level: broken belt (22-6* Broken Belt Detection)."
+        },
+        {
+          "code": "101",
+          "name": "Flow/pressure info missing",
+          "value": "101",
+          "action": "Alarm (in the description list only)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Sensorless pump table missing or wrong; download it again."
+        }
+      ]
+    },
+    {
+      "name": "Fire mode",
+      "codes": [
+        {
+          "code": "200",
+          "name": "Fire mode",
+          "action": "Warning (in the description list only)",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Fire mode is active."
+        },
+        {
+          "code": "201",
+          "name": "Fire mode",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Fire mode is active."
+        },
+        {
+          "code": "202",
+          "name": "Fire mode limits exceeded",
+          "action": "Warning",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Fire mode suppressed one or more warranty-voiding alarms."
+        }
+      ]
+    },
+    {
+      "name": "Configuration, hardware and internal",
+      "codes": [
+        {
+          "code": "38",
+          "name": "Internal fault",
+          "value": "38",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "Internal fault; 15-31 Internal Fault Reason holds a detail number."
+        },
+        {
+          "code": "70",
+          "name": "Illegal power section configuration",
+          "value": "70",
+          "action": "Alarm (in the description list only)",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Control card and power card are not compatible."
+        },
+        {
+          "code": "79",
+          "name": "Illegal PS config",
+          "value": "79",
+          "action": "Warning, trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Power section configuration not recognised."
+        },
+        {
+          "code": "80",
+          "name": "Drive initialised to default value",
+          "value": "80",
+          "action": "Trip",
+          "reset": "Reset after the cause is cleared ([Reset], digital input, serial bus, or 14-20 auto reset)",
+          "causes": "Parameters were set back to defaults (manual reset). Reset to clear."
+        },
+        {
+          "code": "250",
+          "name": "New spare part",
+          "value": "250",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "The power card or switch-mode supply was replaced."
+        },
+        {
+          "code": "251",
+          "name": "New type code",
+          "value": "251",
+          "action": "Trip, trip lock",
+          "reset": "Trip: reset after the cause is cleared. Trip lock: cycle mains power first",
+          "causes": "The drive has a new type code."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Selectable means the response is chosen in a parameter: 6-01 (live zero), 1-80 (no motor), 14-12 (mains imbalance), 1-90 (motor thermal), 8-04 (control timeout), 4-58 (missing motor phase), 22-23 (no flow).",
+    "The code list prints 79 Illegal PS config and 201 Fire mode, while the description section uses 70 Illegal power section configuration and 200 Fire mode; 101 Flow/pressure info missing appears only in the descriptions. All are listed.",
+    "Keypad (LCP) errors Err 84-96 (for example Err 84 LCP comm lost, Err 89 Read only, Err 92 Exceeds limits) are not alarms and are not logged in 15-30.",
+    "The FC 101 also has 16-97 Alarm Word 3 and 16-98 Warning Word 3 (not in this register map)."
+  ],
+  "source": {
+    "title": "VLT HVAC Basic Drive FC 101 Programming Guide",
+    "doc_number": "MG18B502 (04/2018)",
+    "url": "https://files.danfoss.com/download/Drives/MG18B502.pdf",
+    "pages": "Table 4.1 code list pp. 98-99, alarm/warning words pp. 100-101, descriptions pp. 101-104, LCP errors p. 104, 15-30 p. 79"
+  },
+  "extra_sources": [],
+  "updated": "2026-12-10"
+}

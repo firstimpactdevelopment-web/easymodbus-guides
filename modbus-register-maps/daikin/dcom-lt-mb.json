@@ -674,7 +674,34 @@
   "gotchas": [
    "With Altherma 2 and EKRUCBL / EKRUHML user interfaces the DCOM works only if no LAN adapter is connected.",
    "Values read 32765 until synchronisation finishes; do not treat that as a temperature."
-  ]
+  ],
+  "startup": [
+   "Set SW1.1-SW1.2 for the operating mode and SW1.3-SW1.8 for the Modbus address before power-up (address table on the DIP switch pages).",
+   "Wire P1P2 to the Altherma LT master user interface (for example the MMI) and RS-485 +, - and C to the bus.",
+   "Power the DCOM from a regulated 15-24 VDC supply (polarity does not matter).",
+   "At power-up all LEDs light for 2 s. The Status LED then flashes yellow slowly (waiting for master), fast yellow (synchronising), then green or red.",
+   "Wait for sync (up to 8 minutes). Green with a 1 s off every 5 s means synchronised and no fault; red in the same pattern means synchronised with a unit fault.",
+   "Read input registers 21-23 (unit error, code, sub code) with function 04 and check no register still reads 32765.",
+   "Write a test setpoint with function 06 and read it back."
+  ],
+  "field_notes": [
+   "Status LED flashing red slowly means 'Timeout waiting for master': no Altherma master on P1P2. Check the P1P2 wiring and the user interface before looking at Modbus.",
+   "The ACNET LED shows P1P2 traffic and the RS485 LED shows Modbus traffic: green flicker = messages received, red flash = an error per message, steady red flashing = permanent comms failure. This splits a P1P2 fault from an RS-485 fault.",
+   "If sync takes longer than 10 minutes the DCOM drops back to waiting for master and starts again.",
+   "While the DCOM is waiting or synchronising, Unit Error (IR 21) reads 0 even if the heat pump has a fault; trust it only after sync.",
+   "Unit Error Sub Code (IR 23) reads 32766 when there is no error and 0-99 when there is one. The display code is the two-letter code from IR 22 plus this sub code, for example 7H-01.",
+   "In DCOM-LT/IO sequencer mode the error code moves to IR 122 and the sub code to IR 136; registers that only exist in sequencer mode return 32766 in the other modes.",
+   "Only holding and input registers exist (no coils); the Modicon 3xxxx/4xxxx conversion is valid for offsets up to 9999, which covers every DCOM register."
+  ],
+  "sources": [
+   {
+    "title": "DCOM-LT/MB Reference Manual (English)",
+    "doc_number": "534-252-A3",
+    "url": "https://www.daikin.eu/content/dam/document-library/installation-manuals/ctrl/bms/dcom-lt-mb/DCOM-LT-MB_reference%20and%20installation%20manual_English.pdf",
+    "pages": "p. 5 (LEDs, DIP switches, synchronisation), p. 6 (protocol), p. 7 (unit error registers), p. 8 (Modicon conversion, fault code decoding), p. 9 (sequencer mode)"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/daikin/dcom-lt-mb",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

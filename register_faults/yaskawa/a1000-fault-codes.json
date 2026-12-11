@@ -1,0 +1,2142 @@
+{
+  "slug": "a1000-fault-codes",
+  "title": "Yaskawa A1000 fault, alarm and oPE error codes",
+  "short_title": "A1000 fault codes",
+  "controller": "Yaskawa A1000 (CIMR-AU) AC drive",
+  "applies_to": [
+    "a1000"
+  ],
+  "summary": "The A1000 shows faults, alarms and setting errors as short codes on the keypad (oC, ov, CE, oPE02). Over MEMOBUS/Modbus the current fault is a number in 0080H (U2-01), the active alarm a number in 007FH, and the oPE number in 00BFH. A fault stops the drive until it is reset with the Run command removed; alarms clear on their own; oPE errors clear when the settings are fixed.",
+  "reading": [
+    "0080H (U2-01) = current fault, 0081H (U2-02) = previous fault, 0090H (U3-01) = most recent fault in the history, all using the fault numbers below. The manual prints them in hex (oC = 0007H = 7).",
+    "007FH = active alarm number (alarm list). 00BFH = the two digits of the active oPE error (oPE02 reads 2).",
+    "0020H bit 3 shows a fault; 0021H, 0029H and 00C0H-00C2H hold fault bits and 002AH alarm bits if you prefer bit maps.",
+    "Reset over Modbus: write 0001H with bit 3 (fault reset) set, then clear it, with the Run bits off. The drive ignores a reset while a Run command is present (alarm CrST).",
+    "Keypad: the ALM LED is steady for a fault and blinking for an alarm."
+  ],
+  "registers": [
+    {
+      "model": "a1000",
+      "table": "holding_register",
+      "address": 128,
+      "use": "U2-01 current fault (fault number)"
+    },
+    {
+      "model": "a1000",
+      "table": "holding_register",
+      "address": 129,
+      "use": "U2-02 previous fault (fault number)"
+    },
+    {
+      "model": "a1000",
+      "table": "holding_register",
+      "address": 144,
+      "use": "U3-01 most recent fault in history (fault number)"
+    },
+    {
+      "model": "a1000",
+      "table": "holding_register",
+      "address": 127,
+      "use": "Active alarm (alarm number)"
+    },
+    {
+      "model": "a1000",
+      "table": "holding_register",
+      "address": 191,
+      "use": "oPE error number (last two digits of oPExx)"
+    },
+    {
+      "model": "a1000",
+      "table": "holding_register",
+      "address": 32,
+      "use": "Drive Status 1: bit 3 fault"
+    },
+    {
+      "model": "a1000",
+      "table": "holding_register",
+      "address": 1,
+      "use": "Operation command: bit 3 fault reset"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Motor, output and speed control",
+      "codes": [
+        {
+          "code": "SC",
+          "value": "5",
+          "name": "Output Short-Circuit or IGBT Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear; on the models marked in the manual (4A0930, 4A1200) a reset is refused",
+          "causes": "Output short circuit or ground fault, damaged motor insulation or cable, or IGBT fault; on the largest models reset is refused"
+        },
+        {
+          "code": "GF",
+          "value": "6",
+          "name": "Ground Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Ground current over 50 % of rated current on the output: damaged motor insulation or cable (L8-09 enables the check)"
+        },
+        {
+          "code": "oC",
+          "value": "7",
+          "name": "Overcurrent",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Output current above the overcurrent level: motor or cable shorted or grounded, load too heavy, ramps too short, wrong motor data"
+        },
+        {
+          "code": "oL3",
+          "value": "13",
+          "name": "Overtorque Detection 1",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Current above L6-02 for longer than L6-03: settings not suited to the load or machine jammed"
+        },
+        {
+          "code": "oL4",
+          "value": "14",
+          "name": "Overtorque Detection 2",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Current above L6-05 for longer than L6-06: settings not suited to the load or machine jammed"
+        },
+        {
+          "code": "oS",
+          "value": "24",
+          "name": "Overspeed",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Speed feedback above F1-08: overshoot, wrong PG pulse settings, wrong F1-08/F1-09"
+        },
+        {
+          "code": "dEv",
+          "value": "25",
+          "name": "Speed Deviation",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Speed deviation above F1-10 for F1-11: load too heavy or locked, ramps too short, wrong PG settings, brake not released"
+        },
+        {
+          "code": "PGo",
+          "value": "26",
+          "name": "PG Disconnect",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "No encoder pulses for longer than F1-14: PG cable disconnected or miswired, PG unpowered, encoder or brake problem"
+        },
+        {
+          "code": "LF",
+          "value": "28",
+          "name": "Output Phase Loss",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Output phase lost: cable disconnected, motor winding damaged, loose terminals, motor much smaller than the drive"
+        },
+        {
+          "code": "CF",
+          "value": "37",
+          "name": "Control Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Torque limit held for 3 s after Stop in OLV and the drive could not decelerate: motor data, torque limits, high inertia"
+        },
+        {
+          "code": "SvE",
+          "value": "38",
+          "name": "Zero-Servo Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Position moved during zero servo: torque limit too low, load too high, encoder noise"
+        },
+        {
+          "code": "UL3",
+          "value": "41",
+          "name": "Undertorque Detection 1",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Current below L6-02 for longer than L6-03: load lost or settings not suited"
+        },
+        {
+          "code": "UL4",
+          "value": "42",
+          "name": "Undertorque Detection 2",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Current below L6-05 for longer than L6-06: load lost or settings not suited"
+        },
+        {
+          "code": "oL7",
+          "value": "43",
+          "name": "High Slip Braking Overload",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Output frequency held constant longer than n3-04 during High Slip Braking: excessive inertia or load drives the motor"
+        },
+        {
+          "code": "including oFx",
+          "value": "48",
+          "name": "Hardware Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": ""
+        },
+        {
+          "code": "dv1",
+          "value": "50",
+          "name": "Z Pulse Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Motor turned a full revolution without a Z pulse (CLV/PM): encoder disconnected, miswired or damaged"
+        },
+        {
+          "code": "dv2",
+          "value": "51",
+          "name": "Z Pulse Noise Fault Detection",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Z pulse out of phase repeatedly (CLV/PM): encoder cable noise or wiring, damaged PG card or encoder"
+        },
+        {
+          "code": "dv3",
+          "value": "52",
+          "name": "Inversion Detection",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Torque reference and acceleration in opposite directions (CLV/PM): E5-11 Z pulse offset wrong, external force, noise"
+        },
+        {
+          "code": "dv4",
+          "value": "53",
+          "name": "Inversion Prevention Detection",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Inversion prevention detected (CLV/PM): E5-11 Z pulse offset wrong, noise"
+        },
+        {
+          "code": "LF2",
+          "value": "54",
+          "name": "Output Current Imbalance",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Output current unbalanced or a phase lost: loose output wiring, damaged output circuit, motor winding fault"
+        },
+        {
+          "code": "STo",
+          "value": "55",
+          "name": "Pullout Detection",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "PM motor pulled out of step: wrong motor code, load or inertia too high, ramps too short"
+        },
+        {
+          "code": "PGoH",
+          "value": "56",
+          "name": "PG Hardware Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "PG-X3 encoder cable disconnected"
+        },
+        {
+          "code": "SEr",
+          "value": "59",
+          "name": "Too Many Speed Search Restarts",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Speed search restarted more times than b3-19: speed search settings, motor coasting in reverse (b3-14)"
+        },
+        {
+          "code": "oL5",
+          "value": "68",
+          "name": "Mechanical Weakening Detection 1",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Overtorque matching the mechanical weakening conditions in L6-08"
+        },
+        {
+          "code": "UL5",
+          "value": "69",
+          "name": "Mechanical Weakening Detection 2",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Undertorque matching the mechanical weakening conditions in L6-08"
+        },
+        {
+          "code": "voF",
+          "value": "77",
+          "name": "Output Voltage Detection Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Output voltage detection problem: hardware damaged or module overheated"
+        },
+        {
+          "code": "LSo",
+          "value": "81",
+          "name": "LSo Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Pull-out at low speed (PM): wrong motor code, load too heavy, pole position detected wrongly"
+        },
+        {
+          "code": "dv7",
+          "value": "91",
+          "name": "Initial Polarity Estimation Timeout",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Initial pole position estimation timed out: open motor winding or loose output terminals"
+        },
+        {
+          "code": "LF3",
+          "value": "95",
+          "name": "Power Unit Output Phase Loss 3",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Phase loss inside a power unit output (L8-78 = 1): gate drive board or current detection cable (largest models)"
+        },
+        {
+          "code": "UnbC",
+          "value": "96",
+          "name": "Current Unbalance",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Internal current sensor saw unbalanced current (largest 400 V models)"
+        }
+      ]
+    },
+    {
+      "name": "Supply, DC bus and braking",
+      "codes": [
+        {
+          "code": "Uv1",
+          "value": "2",
+          "name": "DC Bus Undervoltage",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "DC bus fell below the undervoltage level while running: input phase loss, loose input terminals, supply dips, failed soft-charge circuit"
+        },
+        {
+          "code": "Uv2",
+          "value": "3",
+          "name": "Control Power Supply Voltage Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Control power supply too low: L2-02 changed on small models without the ride-thru unit, damaged control supply wiring or circuitry"
+        },
+        {
+          "code": "Uv3",
+          "value": "4",
+          "name": "Undervoltage 3",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Soft-charge bypass relay or contactor failed"
+        },
+        {
+          "code": "rr",
+          "value": "15",
+          "name": "Dynamic Braking Transistor",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Built-in braking transistor or its control circuit damaged"
+        },
+        {
+          "code": "rH",
+          "value": "16",
+          "name": "Braking Resistor Overheat",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Braking resistor protection (L8-01 = 1) tripped: deceleration too short or too much regenerated energy"
+        },
+        {
+          "code": "PF",
+          "value": "27",
+          "name": "Input Phase Loss",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Input phase open or input voltage badly unbalanced (L8-05 = 1); loose input wiring, worn capacitors"
+        },
+        {
+          "code": "rF",
+          "value": "78",
+          "name": "Braking Resistor Transistor Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Braking resistor value too low, or a regen unit is connected while braking transistor protection is on"
+        },
+        {
+          "code": "boL",
+          "value": "79",
+          "name": "Braking Transistor Overload Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Braking transistor overloaded: wrong resistor, regen unit connected to +1/+3, high duty cycle"
+        },
+        {
+          "code": "Uv4",
+          "value": "97",
+          "name": "Power Supply Module Undervoltage",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Gate drive board supply too low (large 400 V models only)"
+        }
+      ]
+    },
+    {
+      "name": "Overload and temperature",
+      "codes": [
+        {
+          "code": "oH",
+          "value": "9",
+          "name": "Heatsink Overheat",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Heatsink above the L8-02 level: ambient too high, fan stopped, airflow blocked, load too heavy"
+        },
+        {
+          "code": "oH1",
+          "value": "10",
+          "name": "Overheat 1",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Heatsink overheat trip: ambient too high, load too heavy, fan or airflow problem"
+        },
+        {
+          "code": "oL1",
+          "value": "11",
+          "name": "Motor Overload",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Motor overload model tripped: load too heavy, short ramps, low-speed running of a standard motor, wrong E2-01 / L1 settings"
+        },
+        {
+          "code": "oL2",
+          "value": "12",
+          "name": "Drive Overload",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Drive overload: load too heavy, short ramps, drive too small, low-speed overload"
+        },
+        {
+          "code": "FAn",
+          "value": "23",
+          "name": "Internal Fan Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Internal cooling fan or the power-supply magnetic contactor failed"
+        },
+        {
+          "code": "oH3",
+          "value": "29",
+          "name": "Motor Overheat (PTC input)",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Motor overheat signal on an analog input (PTC) above the alarm level: motor hot or thermistor wiring wrong"
+        },
+        {
+          "code": "oH4",
+          "value": "32",
+          "name": "Motor Overheat (PTC input)",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Motor overheat signal on an analog input (PTC) above the fault level: motor hot or thermistor wiring wrong"
+        },
+        {
+          "code": "oH5",
+          "value": "80",
+          "name": "Motor Overheat (NTC Input)",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Motor temperature (NTC input) above L1-16 / L1-18 (largest 400 V models)"
+        },
+        {
+          "code": "THo",
+          "value": "83",
+          "name": "Thermistor Disconnect",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Motor thermistor disconnected (largest 400 V models)"
+        }
+      ]
+    },
+    {
+      "name": "External inputs and PID",
+      "codes": [
+        {
+          "code": "EF3",
+          "value": "17",
+          "name": "External Fault at Input Terminal S3",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S3: an external device tripped, wiring or input setting wrong"
+        },
+        {
+          "code": "EF4",
+          "value": "18",
+          "name": "External Fault at Input Terminal S4",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S4: an external device tripped, wiring or input setting wrong"
+        },
+        {
+          "code": "EF5",
+          "value": "19",
+          "name": "External Fault at Input Terminal S5",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S5: an external device tripped, wiring or input setting wrong"
+        },
+        {
+          "code": "EF6",
+          "value": "20",
+          "name": "External Fault at Input Terminal S6",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S6: an external device tripped, wiring or input setting wrong"
+        },
+        {
+          "code": "EF7",
+          "value": "21",
+          "name": "External Fault at Input Terminal S7",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S7: an external device tripped, wiring or input setting wrong"
+        },
+        {
+          "code": "EF8",
+          "value": "22",
+          "name": "External Fault at Input Terminal S8",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S8: an external device tripped, wiring or input setting wrong"
+        },
+        {
+          "code": "FbL",
+          "value": "40",
+          "name": "PID Feedback Loss",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "PID feedback below b5-13 for longer than b5-14 (b5-12 = 2 or 5): sensor, wiring or settings"
+        },
+        {
+          "code": "FbH",
+          "value": "65",
+          "name": "PID Feedback Loss",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "PID feedback above b5-36 for longer than b5-37 (b5-12 = 2 or 5): sensor, wiring or settings"
+        },
+        {
+          "code": "EF1",
+          "value": "66",
+          "name": "External Fault 1, Input Terminal S1",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S1: an external device tripped, wiring or input setting wrong"
+        },
+        {
+          "code": "EF2",
+          "value": "67",
+          "name": "External Fault 2, Input Terminal S2",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault on input S2: an external device tripped, wiring or input setting wrong"
+        }
+      ]
+    },
+    {
+      "name": "Communication, PLC and DriveWorksEZ",
+      "codes": [
+        {
+          "code": "CE",
+          "value": "33",
+          "name": "MEMOBUS/Modbus Communication Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "No valid MEMOBUS/Modbus control data within H5-09: wiring, short circuit, noise, master stopped polling"
+        },
+        {
+          "code": "bUS",
+          "value": "34",
+          "name": "Option Communication Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Communication option lost its master after initial connection: wiring, noise, option card seated badly"
+        },
+        {
+          "code": "EF0",
+          "value": "39",
+          "name": "Option External Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External fault sent by the PLC through the option card (F6-03 not set to 3)"
+        },
+        {
+          "code": "E5",
+          "value": "57",
+          "name": "MECHATROLINK Watchdog Timer Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "MECHATROLINK watchdog: no data from the PLC"
+        },
+        {
+          "code": "PE1",
+          "value": "71",
+          "name": "PLC Detection Error 1",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Option PLC detection error 1"
+        },
+        {
+          "code": "PE2",
+          "value": "72",
+          "name": "PLC Detection Error 2",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Option PLC detection error 2"
+        },
+        {
+          "code": "dWFL",
+          "value": "73",
+          "name": "DriveWorksEZ Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Fault raised by the DriveWorksEZ program"
+        },
+        {
+          "code": "dWF1",
+          "value": "74",
+          "name": "EEPROM Memory DriveWorksEZ Data Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "DriveWorksEZ program data in EEPROM is corrupt"
+        },
+        {
+          "code": "nSE",
+          "value": "82",
+          "name": "Node Setup Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "A terminal assigned to node setup closed during run, or Run was given while node setup was active"
+        }
+      ]
+    },
+    {
+      "name": "Control board and option cards",
+      "codes": [
+        {
+          "code": "oFx",
+          "value": "8",
+          "name": "Hardware fault (includes option card faults oFx)",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oPr",
+          "value": "30",
+          "name": "Digital Operator Connection",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "External digital operator disconnected while it was the run source (o2-06 setting)"
+        },
+        {
+          "code": "Err",
+          "value": "31",
+          "name": "EEPROM Write Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "EEPROM write failed: noise during the write or hardware fault"
+        },
+        {
+          "code": "CoF",
+          "value": "70",
+          "name": "Current Offset Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Fault reset after the cause is fixed and the Run command is removed: 0001H bit 3, a fault-reset input (S4 by default, H1-04 = 14) or the RESET key; power cycle if it does not clear",
+          "causes": "Current offset adjustment failed: drive started while the motor was still turning, or current detection hardware fault"
+        },
+        {
+          "code": "CPF02",
+          "value": "131",
+          "name": "A/D Conversion Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "A/D conversion or control circuit error"
+        },
+        {
+          "code": "CPF03",
+          "value": "132",
+          "name": "PWM Data Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control board connection error or electrical noise"
+        },
+        {
+          "code": "CPF06",
+          "value": "135",
+          "name": "EEPROM Memory Data Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "EEPROM data error, e.g. power was removed while parameters were saved; reinitialize parameters"
+        },
+        {
+          "code": "CPF07",
+          "value": "136",
+          "name": "Terminal Board Connection Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Terminal board to control board connection fault"
+        },
+        {
+          "code": "CPF08",
+          "value": "137",
+          "name": "EEPROM Serial Communication Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Terminal board to control board connection fault"
+        },
+        {
+          "code": "CPF11",
+          "value": "140",
+          "name": "RAM Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF12",
+          "value": "141",
+          "name": "Flash Memory Circuit Exception",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF13",
+          "value": "142",
+          "name": "Watchdog Circuit Exception",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF14",
+          "value": "143",
+          "name": "Control Circuit Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF16",
+          "value": "145",
+          "name": "Clock Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF17",
+          "value": "146",
+          "name": "Timing Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF18",
+          "value": "147",
+          "name": "Control Circuit Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF19",
+          "value": "148",
+          "name": "Control Circuit Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF20",
+          "value": "149",
+          "name": "Hardware Fault at Power Up",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF21",
+          "value": "150",
+          "name": "Hardware Fault at Communication Start Up",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF22",
+          "value": "151",
+          "name": "A/D Conversion Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF23",
+          "value": "152",
+          "name": "PWM Feedback Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF24",
+          "value": "153",
+          "name": "Drive Unit Signal Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF25",
+          "value": "154",
+          "name": "Terminal Board is Not Properly Connected.",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Terminal board not connected correctly; reconnect it"
+        },
+        {
+          "code": "CPF26",
+          "value": "155",
+          "name": "ASIC BB Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF27",
+          "value": "156",
+          "name": "ASIC PWM Setting Register Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF28",
+          "value": "157",
+          "name": "ASIC PWM Pattern Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF29",
+          "value": "158",
+          "name": "ASIC On-delay Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF30",
+          "value": "159",
+          "name": "ASIC BBON Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF31",
+          "value": "160",
+          "name": "ASIC Code Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF32",
+          "value": "161",
+          "name": "ASIC Start-up Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF33",
+          "value": "162",
+          "name": "Watch-dog Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF34",
+          "value": "163",
+          "name": "ASIC Power/Clock Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF35",
+          "value": "164",
+          "name": "External A/D Converter Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF40",
+          "value": "169",
+          "name": "Control Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF41",
+          "value": "170",
+          "name": "Control Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF42",
+          "value": "171",
+          "name": "Control Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF43",
+          "value": "172",
+          "name": "Control Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF44",
+          "value": "173",
+          "name": "Control Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "CPF45",
+          "value": "174",
+          "name": "Control Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Control circuit self-diagnostic error: damaged control board or noise"
+        },
+        {
+          "code": "oFA00",
+          "value": "257",
+          "name": "Option Compatibility Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA01",
+          "value": "258",
+          "name": "Option Not Properly Connected",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA05",
+          "value": "262",
+          "name": "A/D Conversion Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA06",
+          "value": "263",
+          "name": "Option Response Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA10",
+          "value": "273",
+          "name": "Option RAM Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA11",
+          "value": "274",
+          "name": "Option Operation Mode Fault (SLMOD)",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA12",
+          "value": "275",
+          "name": "Drive Receive CRC Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA13",
+          "value": "276",
+          "name": "Drive Receive Frame Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA14",
+          "value": "277",
+          "name": "Drive Receive Abort Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA15",
+          "value": "278",
+          "name": "Option Receive CRC Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA16",
+          "value": "279",
+          "name": "Option Receive Frame Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA17",
+          "value": "280",
+          "name": "Option Receive Abort Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA30",
+          "value": "305",
+          "name": "Comm. ID Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA31",
+          "value": "306",
+          "name": "Model Code Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA32",
+          "value": "307",
+          "name": "Sumcheck Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA33",
+          "value": "308",
+          "name": "Comm. Option Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA34",
+          "value": "309",
+          "name": "MEMOBUS Timeout",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA35",
+          "value": "310",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA36",
+          "value": "311",
+          "name": "CI Check Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA37",
+          "value": "312",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA38",
+          "value": "313",
+          "name": "Control Command Selection Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA39",
+          "value": "314",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA40",
+          "value": "315",
+          "name": "Control Response Selection 1 Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA41",
+          "value": "316",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA42",
+          "value": "317",
+          "name": "Control Response Selection 2 Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFA43",
+          "value": "318",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb00",
+          "value": "513",
+          "name": "Option Compatibility Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb01",
+          "value": "514",
+          "name": "Option Connection Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb02",
+          "value": "515",
+          "name": "Same Type of Option Card Already Connected",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb05",
+          "value": "518",
+          "name": "A/D Conversion Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb06",
+          "value": "519",
+          "name": "Option Response Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb10",
+          "value": "529",
+          "name": "Option RAM Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb11",
+          "value": "530",
+          "name": "Option Operation Mode Fault (SLMOD)",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb12",
+          "value": "531",
+          "name": "Drive Receive CRC Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb13",
+          "value": "532",
+          "name": "Drive Receive Frame Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb14",
+          "value": "533",
+          "name": "Drive Receive Abort Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb15",
+          "value": "534",
+          "name": "Option Receive CRC Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb16",
+          "value": "535",
+          "name": "Option Receive Frame Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb17",
+          "value": "536",
+          "name": "Option Receive Abort Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb30",
+          "value": "561",
+          "name": "Comm. ID Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb31",
+          "value": "562",
+          "name": "Model Code Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb32",
+          "value": "563",
+          "name": "Sumcheck Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb33",
+          "value": "564",
+          "name": "Comm. option Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb34",
+          "value": "565",
+          "name": "MEMOBUS Timeout",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb35",
+          "value": "566",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb36",
+          "value": "567",
+          "name": "CI Check Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb37",
+          "value": "568",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb38",
+          "value": "569",
+          "name": "Control Command Selection Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb39",
+          "value": "570",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb40",
+          "value": "571",
+          "name": "Control Response Selection 1 Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb41",
+          "value": "572",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb42",
+          "value": "573",
+          "name": "Control Response Selection 2 Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFb43",
+          "value": "574",
+          "name": "Drive Timeout Waiting for Response",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC00",
+          "value": "769",
+          "name": "Option Compatibility Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC01",
+          "value": "771",
+          "name": "Option Not Properly Connected",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC02",
+          "value": "772",
+          "name": "Same Type of Option Card Already Connected",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC05",
+          "value": "774",
+          "name": "A/D Conversion Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC06",
+          "value": "775",
+          "name": "Option Response Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC10",
+          "value": "785",
+          "name": "Option RAM Fault",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC11",
+          "value": "786",
+          "name": "Option Operation Mode Fault (SLMOD)",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC12",
+          "value": "787",
+          "name": "Drive Receive CRC Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC13",
+          "value": "788",
+          "name": "Drive Receive Frame Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC14",
+          "value": "789",
+          "name": "Drive Receive Abort Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC15",
+          "value": "790",
+          "name": "Option Receive CRC Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC16",
+          "value": "791",
+          "name": "Option Receive Frame Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC17",
+          "value": "792",
+          "name": "Option Receive Abort Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC50",
+          "value": "849",
+          "name": "Encoder Option AD Conversion Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC51",
+          "value": "850",
+          "name": "Encoder Option Analog Circuit Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC52",
+          "value": "851",
+          "name": "Encoder Communication Timeout",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC53",
+          "value": "852",
+          "name": "Encoder Communication Data Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC54",
+          "value": "853",
+          "name": "Encoder Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        },
+        {
+          "code": "oFC55",
+          "value": "854",
+          "name": "Resolver Error",
+          "action": "Drive output off, motor coasts (some faults have a selectable stop method), fault relay MA-MC closes",
+          "reset": "Cycle power; if it returns, the control board or drive needs replacing",
+          "causes": "Option card fault or not seated, or wrong option type in this port"
+        }
+      ]
+    },
+    {
+      "name": "Alarms and minor faults (007FH)",
+      "codes": [
+        {
+          "code": "Uv",
+          "value": "1",
+          "name": "Undervoltage",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Run given while DC bus is low: phase loss, loose input wiring, low supply"
+        },
+        {
+          "code": null,
+          "value": "2",
+          "name": "DC Bus Overvoltage (ov) (printed in Table C.7 as 'Drive Overheat Warning (ov)')",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": ""
+        },
+        {
+          "code": "oH",
+          "value": "3",
+          "name": "Heatsink Overheat",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Heatsink above the L8-02 pre-alarm level: ambient, fan, airflow"
+        },
+        {
+          "code": "oH2",
+          "value": "4",
+          "name": "Drive Overheat Warning",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "A multi-function input set to H1 = B (overheat warning) closed"
+        },
+        {
+          "code": "oL3",
+          "value": "5",
+          "name": "Overtorque 1",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Current or torque above L6-02 for L6-03 (alarm setting)"
+        },
+        {
+          "code": "oL4",
+          "value": "6",
+          "name": "Overtorque 2",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Current or torque above L6-05 for L6-06 (alarm setting)"
+        },
+        {
+          "code": "EF",
+          "value": "7",
+          "name": "Forward/Reverse Run Command Input Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Forward and reverse run inputs closed together for over 0.5 s"
+        },
+        {
+          "code": "bb",
+          "value": "8",
+          "name": "Drive Baseblock",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External baseblock input active; output is off"
+        },
+        {
+          "code": "EF3",
+          "value": "9",
+          "name": "External Fault 3, input terminal S3",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S3 (alarm setting)"
+        },
+        {
+          "code": "EF4",
+          "value": "10",
+          "name": "External Fault 4, input terminal S4",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S4 (alarm setting)"
+        },
+        {
+          "code": "EF5",
+          "value": "11",
+          "name": "External Fault 5, input terminal S5",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S5 (alarm setting)"
+        },
+        {
+          "code": "EF6",
+          "value": "12",
+          "name": "External Fault 6, input terminal S6",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S6 (alarm setting)"
+        },
+        {
+          "code": "EF7",
+          "value": "13",
+          "name": "External Fault 7, input terminal S7",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S7 (alarm setting)"
+        },
+        {
+          "code": "EF8",
+          "value": "14",
+          "name": "External Fault 8, input terminal S8",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S8 (alarm setting)"
+        },
+        {
+          "code": "FAn",
+          "value": "15",
+          "name": "Internal Fan Fault",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Fan or contactor failure with L8-32 = 3 or 4 (continue running)"
+        },
+        {
+          "code": "oS",
+          "value": "16",
+          "name": "Overspeed",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Speed feedback above F1-08 (alarm setting)"
+        },
+        {
+          "code": "dEv",
+          "value": "17",
+          "name": "Speed Deviation",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Speed deviation above F1-10 (alarm setting)"
+        },
+        {
+          "code": "PGo",
+          "value": "18",
+          "name": "PG Disconnected",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "No PG pulses for longer than F1-14 (alarm setting)"
+        },
+        {
+          "code": "CE",
+          "value": "20",
+          "name": "MEMOBUS/Modbus Communication Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "MEMOBUS/Modbus data not received correctly within H5-09 with H5-04 = 3 (keep running)"
+        },
+        {
+          "code": "bUS",
+          "value": "21",
+          "name": "Option Communication Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Communication option link lost (alarm setting)"
+        },
+        {
+          "code": "CALL",
+          "value": "22",
+          "name": "Serial Communication Transmission Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Serial link not established yet: wiring, short circuit, programming error on the master"
+        },
+        {
+          "code": "oL1",
+          "value": "23",
+          "name": "Motor Overload",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Motor overload warning level reached"
+        },
+        {
+          "code": "oL2",
+          "value": "24",
+          "name": "Drive Overload",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Drive overload warning level reached"
+        },
+        {
+          "code": "EF0",
+          "value": "26",
+          "name": "Option Card External Fault",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault from the PLC with F6-03 = 3 (keep running)"
+        },
+        {
+          "code": "rUn",
+          "value": "27",
+          "name": "Motor Switch command input during run",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Motor switch command given during run"
+        },
+        {
+          "code": "CALL",
+          "value": "29",
+          "name": "Serial Communication Transmission Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Serial link not established yet: wiring, short circuit, programming error on the master"
+        },
+        {
+          "code": "UL3",
+          "value": "30",
+          "name": "Undertorque Detection 1",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Current or torque below L6-02 for L6-03 (alarm setting)"
+        },
+        {
+          "code": "UL4",
+          "value": "31",
+          "name": "Undertorque Detection 2",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Current or torque below L6-05 for L6-06 (alarm setting)"
+        },
+        {
+          "code": "SE",
+          "value": "32",
+          "name": "MEMOBUS/Modbus Communication Test Mode Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Modbus test input (H1 = 67) closed while running"
+        },
+        {
+          "code": "oH3",
+          "value": "34",
+          "name": "Motor Overheat",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Motor PTC signal above the alarm level"
+        },
+        {
+          "code": "FbL",
+          "value": "39",
+          "name": "PID Feedback Loss",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "PID feedback below b5-13 for b5-14 (b5-12 = 1 or 4)"
+        },
+        {
+          "code": "FbH",
+          "value": "40",
+          "name": "PID Feedback Loss",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "PID feedback above b5-36 for b5-37 (b5-12 = 1 or 4)"
+        },
+        {
+          "code": "dnE",
+          "value": "42",
+          "name": "Drive Disabled",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Drive Enable input (H1 = 6A) switched off"
+        },
+        {
+          "code": "PGo",
+          "value": "43",
+          "name": "PG Disconnected",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "No PG pulses for longer than F1-14 (alarm setting)"
+        },
+        {
+          "code": "E5",
+          "value": "49",
+          "name": "MECHATROLINK Watchdog Timer Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "MECHATROLINK watchdog timer error"
+        },
+        {
+          "code": "AEr",
+          "value": "50",
+          "name": "Station Address Setting Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Option card node address outside its range"
+        },
+        {
+          "code": "CyC",
+          "value": "51",
+          "name": "MECHATROLINK Comm. Cycle Setting Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "MECHATROLINK comm cycle outside the allowed range"
+        },
+        {
+          "code": "HCA",
+          "value": "52",
+          "name": "High Current Alarm",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Output current above 150 % of rated: load, ramps, motor data"
+        },
+        {
+          "code": "LT-1",
+          "value": "53",
+          "name": "Cooling Fan Maintenance Time",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Cooling fan at 90 % of its expected life"
+        },
+        {
+          "code": "LT-2",
+          "value": "54",
+          "name": "Capacitor Maintenance Time",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Main and control capacitors at 90 % of expected life"
+        },
+        {
+          "code": "EEP",
+          "value": "56",
+          "name": "SI-S EEPROM Error",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "SI-S option EEPROM error"
+        },
+        {
+          "code": "EF1",
+          "value": "57",
+          "name": "External Fault (input terminal S1)",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S1 (alarm setting)"
+        },
+        {
+          "code": "EF2",
+          "value": "58",
+          "name": "External Fault (input terminal S2)",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "External fault on input S2 (alarm setting)"
+        },
+        {
+          "code": "HbbF",
+          "value": "59",
+          "name": "Safe Disable Input",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "One Safe Disable input open while the other is closed: wiring or circuit fault"
+        },
+        {
+          "code": "Hbb",
+          "value": "60",
+          "name": "Safe Disable Input",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Both Safe Disable inputs open"
+        },
+        {
+          "code": "oL5",
+          "value": "61",
+          "name": "Mechanical Weakening Detection 1",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Overtorque matching L6-08 mechanical weakening conditions"
+        },
+        {
+          "code": "UL5",
+          "value": "62",
+          "name": "Mechanical Weakening Detection 2",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Undertorque matching L6-08 mechanical weakening conditions"
+        },
+        {
+          "code": "PA1",
+          "value": "63",
+          "name": "PLC Alarm",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Option PLC alarm 1"
+        },
+        {
+          "code": "PA2",
+          "value": "64",
+          "name": "PLC Alarm",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Option PLC alarm 2"
+        },
+        {
+          "code": "voF",
+          "value": "65",
+          "name": "Output Voltage Detection Fault",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Output voltage detection problem"
+        },
+        {
+          "code": "TrPC",
+          "value": "66",
+          "name": "IGBT Maintenance Time (90%)",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "IGBTs at 90 % of expected life"
+        },
+        {
+          "code": "LT-3",
+          "value": "67",
+          "name": "Soft Charge Bypass Relay Maintenance Time",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Soft-charge bypass relay at 90 % of expected life"
+        },
+        {
+          "code": "LT-4",
+          "value": "68",
+          "name": "IGBT Maintenance Time (50%)",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "IGBTs at 50 % of expected life"
+        },
+        {
+          "code": "boL",
+          "value": "69",
+          "name": "Braking Transistor Overload",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Braking transistor overloaded: wrong resistor or regen unit on +1/+3"
+        },
+        {
+          "code": "oH5",
+          "value": "72",
+          "name": "Motor Overheat (NTC Input)",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Motor NTC temperature above L1-16 / L1-18"
+        },
+        {
+          "code": "dWAL",
+          "value": "73",
+          "name": "DriveWorksEZ Fault",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Alarm raised by the DriveWorksEZ program"
+        },
+        {
+          "code": "THo",
+          "value": "77",
+          "name": "Thermistor Disconnect",
+          "action": "Drive keeps running unless set to stop; ALM LED blinks",
+          "reset": "Clears when the condition is gone",
+          "causes": "Motor thermistor disconnected"
+        },
+        {
+          "code": "CrST",
+          "name": "Cannot reset",
+          "action": "Reset refused",
+          "reset": "Remove the Run command, then reset",
+          "causes": "Fault reset given while a Run command is active"
+        },
+        {
+          "code": "PASS",
+          "name": "MEMOBUS/Modbus test mode complete",
+          "action": "Display only",
+          "reset": "Ends when the test jumper/input is removed",
+          "causes": "Self-test (H1 = 67) finished normally"
+        }
+      ]
+    },
+    {
+      "name": "Operator programming errors oPE (00BFH)",
+      "codes": [
+        {
+          "code": "oPE01",
+          "value": "1",
+          "name": "Drive capacity setting fault",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "o2-04 does not match the actual drive model"
+        },
+        {
+          "code": "oPE02",
+          "value": "2",
+          "name": "Parameter setting range error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "A parameter is outside its allowed range; U1-18 shows which one"
+        },
+        {
+          "code": "oPE03",
+          "value": "3",
+          "name": "Multi-function input selection error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "Same function on two H1 inputs, Up without Down, or conflicting N.O./N.C. pairs"
+        },
+        {
+          "code": "oPE04",
+          "value": "4",
+          "name": "Initialization required",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "Drive, control board or terminal board was swapped and stored settings no longer match"
+        },
+        {
+          "code": "oPE05",
+          "value": "5",
+          "name": "Run command / reference source selection error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "b1-01/b1-02 point to an option card or pulse input that is not fitted or not set up"
+        },
+        {
+          "code": "oPE06",
+          "value": "6",
+          "name": "Control method selection error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "A control mode needing a PG card is selected (A1-02) but no PG card is installed"
+        },
+        {
+          "code": "oPE07",
+          "value": "7",
+          "name": "Multi-function analog input selection error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "Two analog inputs set to the same function, or conflicting PID settings"
+        },
+        {
+          "code": "oPE08",
+          "value": "8",
+          "name": "Parameter selection error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "A function was set that the selected control mode cannot use"
+        },
+        {
+          "code": "oPE09",
+          "value": "9",
+          "name": "PID control selection fault",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "Contradictory PID settings, e.g. sleep function with an unsuitable stopping method"
+        },
+        {
+          "code": "oPE10",
+          "value": "10",
+          "name": "V/f data setting error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "E1 V/f pattern points do not follow the required order"
+        },
+        {
+          "code": "oPE11",
+          "value": "11",
+          "name": "Carrier frequency setting error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "C6-02 to C6-05 carrier settings contradict each other"
+        },
+        {
+          "code": "oPE13",
+          "value": "13",
+          "name": "Pulse monitor selection error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "H6-07 pulse monitor scaling 0 while H6-06 selects a frequency monitor"
+        },
+        {
+          "code": "oPE15",
+          "value": "15",
+          "name": "Torque control setting error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "Torque control enabled together with a speed/torque switch input or other unsupported setting"
+        },
+        {
+          "code": "oPE16",
+          "value": "16",
+          "name": "Energy saving constants error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "Calculated energy-saving coefficients in AOLV/PM out of range"
+        },
+        {
+          "code": "oPE18",
+          "value": "18",
+          "name": "Online tuning parameter setting error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "With online tuning (A1-02 = 2) motor data such as E2-02, E2-06 or E2-03 set too low"
+        },
+        {
+          "code": "oPE20",
+          "value": "20",
+          "name": "PG-F3 setting error",
+          "action": "Drive will not run; no fault relay output",
+          "reset": "Clears when the conflicting settings are corrected",
+          "causes": "Encoder resolution, max frequency and pole count give more than 50 kHz on the PG-F3"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Fault and alarm numbers are Tables C.6 and C.7 of the manual converted from hex to decimal; names and causes come from Tables 6.9-6.15.",
+    "Table C.7 is printed with misaligned columns; the alarm numbers here follow the map (alarms 0001H = Uv up to 004DH = THo). CALL and PGo each appear under two numbers.",
+    "Table C.6 prints oFC01 as 0303H (771) while the A and B ports use xx01H; read 770 or 771 as oFC01.",
+    "Table C.6 and C.7 label ov as \"Drive Overheat Warning\"; the fault and alarm chapters define ov as DC bus overvoltage.",
+    "The fault history is not kept for CPF00, CPF01, CPF06, CPF24, oFA00, oFb00, oFC00, Uv1, Uv2 and Uv3. CPF00/CPF01 (keypad link errors) and oFA03/oFA04-type option faults are not in the Modbus fault table.",
+    "Some codes (oL1-oL4, UL3, UL4, FbL, FbH, CE, bUS, EF0, EF1-EF8, oH3) can be either a fault or an alarm depending on their stop-method parameter.",
+    "Auto-tuning errors (Er-xx, End) and copy errors (CPEr, CSEr...) are display-only and have no Modbus register."
+  ],
+  "source": {
+    "title": "YASKAWA AC Drive A1000 Technical Manual",
+    "doc_number": "SIEP C710616 41H",
+    "url": "https://www.yaskawa.com/delegate/getAttachment?documentId=SIEPC71061641&cmd=documents&documentName=SIEPC71061641.pdf",
+    "pages": "399-403 (code overview), 404-424 (faults), 425-433 (alarms), 434-438 (oPE), 447-448 (fault reset), 729-731 (Tables C.6, C.7)"
+  },
+  "extra_sources": [],
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,2550 @@
+{
+  "slug": "acx580-fault-codes",
+  "title": "ABB ACH580, ACS580 and ACQ580 fault and warning codes",
+  "short_title": "ACx580 fault codes",
+  "controller": "ACH580 HVAC, ACS580 general purpose and ACQ580 pump drives (primary control program family)",
+  "applies_to": [
+    "ach580",
+    "acs580",
+    "acq580"
+  ],
+  "summary": "ABB ACx580 drives use 4-digit hexadecimal event codes: faults are mostly numeric (2310 Overcurrent, 3220 DC link undervoltage), warnings start with A (A2B1), application events with D and pure log events with B. Over Modbus only the code is available: read 04.01 for the fault that tripped the drive and 04.06 for the first active warning. Faults latch and need a reset; warnings clear themselves.",
+  "reading": [
+    "Active fault: 04.01 Tripping fault at 400401 (wire address 400), plus 04.02/04.03 for further active faults. Active warnings: 04.06-04.08 at 400406-400408. History: 04.11-04.13 latest faults, 04.16 latest warning.",
+    "The fault and warning parameters are uint16 with 1 = 1 scaling and a 0000h-FFFFh range, so the register holds the code itself as a 16-bit number: read it, print it in hex and you get the code on the panel. The Modbus value column gives the same number in decimal (2310h = 8976, A2B1h = 41649). 0 means no fault.",
+    "Status word (400004) bit 3 TRIPPED goes to 1 on a fault and bit 7 ALARM on a warning, so poll that first and read group 04 only when a bit is set.",
+    "Reset over Modbus: raise control word bit 7 (RESET) from 0 to 1 after the cause is gone. When start/stop and reference come from the embedded fieldbus the reset always works; if start/stop is wired to digital inputs, set 31.11 Fault reset selection = EFB MCW bit 7 to allow it.",
+    "Faults that say so in the list need a control unit reboot (96.08 Control board boot, or power off/on) before they can be reset.",
+    "Some events carry an auxiliary code that narrows the cause; it is shown on the panel and in Drive composer, not in the 04.xx registers."
+  ],
+  "registers": [
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 400,
+      "use": "04.01 Tripping fault (code that caused the trip)"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 401,
+      "use": "04.02 Active fault 2"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 402,
+      "use": "04.03 Active fault 3"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 405,
+      "use": "04.06 Active warning 1"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 406,
+      "use": "04.07 Active warning 2"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 407,
+      "use": "04.08 Active warning 3"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 410,
+      "use": "04.11 Latest fault (stored)"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 411,
+      "use": "04.12 2nd latest fault"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 412,
+      "use": "04.13 3rd latest fault"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 415,
+      "use": "04.16 Latest warning"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 3,
+      "use": "Status word: bit 3 TRIPPED, bit 7 ALARM (warning)"
+    },
+    {
+      "model": "ach580",
+      "table": "holding_register",
+      "address": 0,
+      "use": "Control word: bit 7 RESET on 0->1 edge"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 400,
+      "use": "04.01 Tripping fault (code that caused the trip)"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 401,
+      "use": "04.02 Active fault 2"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 402,
+      "use": "04.03 Active fault 3"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 405,
+      "use": "04.06 Active warning 1"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 406,
+      "use": "04.07 Active warning 2"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 407,
+      "use": "04.08 Active warning 3"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 410,
+      "use": "04.11 Latest fault (stored)"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 411,
+      "use": "04.12 2nd latest fault"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 412,
+      "use": "04.13 3rd latest fault"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 415,
+      "use": "04.16 Latest warning"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 3,
+      "use": "Status word: bit 3 TRIPPED, bit 7 ALARM (warning)"
+    },
+    {
+      "model": "acs580",
+      "table": "holding_register",
+      "address": 0,
+      "use": "Control word: bit 7 RESET on 0->1 edge"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 400,
+      "use": "04.01 Tripping fault (code that caused the trip)"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 401,
+      "use": "04.02 Active fault 2"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 402,
+      "use": "04.03 Active fault 3"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 405,
+      "use": "04.06 Active warning 1"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 406,
+      "use": "04.07 Active warning 2"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 407,
+      "use": "04.08 Active warning 3"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 410,
+      "use": "04.11 Latest fault (stored)"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 411,
+      "use": "04.12 2nd latest fault"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 412,
+      "use": "04.13 3rd latest fault"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 415,
+      "use": "04.16 Latest warning"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 3,
+      "use": "Status word: bit 3 TRIPPED, bit 7 ALARM (warning)"
+    },
+    {
+      "model": "acq580",
+      "table": "holding_register",
+      "address": 0,
+      "use": "Control word: bit 7 RESET on 0->1 edge"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Faults: system",
+      "codes": [
+        {
+          "code": "1080",
+          "name": "Backup/Restore timeout",
+          "value": "4224",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Panel or PC tool stopped talking to the drive during a backup or restore."
+        },
+        {
+          "code": "1081",
+          "name": "Rating ID fault",
+          "value": "4225",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Drive software could not read the drive rating ID."
+        }
+      ]
+    },
+    {
+      "name": "Faults: current and earth",
+      "codes": [
+        {
+          "code": "2281",
+          "name": "Calibration",
+          "value": "8833",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Current measurement offset or U2/W2 difference too large after calibration."
+        },
+        {
+          "code": "2310",
+          "name": "Overcurrent",
+          "value": "8976",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Output current above the internal trip limit: heavy load, too short acceleration, motor or cable fault, or wrong motor data. An earth fault or supply phase loss can also cause it."
+        },
+        {
+          "code": "2330",
+          "name": "Earth leakage",
+          "value": "9008",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Unbalanced output current, usually an earth fault in the motor or motor cable. Capacitors or surge absorbers in the motor cable can also cause it."
+        },
+        {
+          "code": "2340",
+          "name": "Short circuit",
+          "value": "9024",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Short circuit in the motor cable or motor."
+        },
+        {
+          "code": "2381",
+          "name": "IGBT overload",
+          "value": "9089",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "IGBT junction temperature rising too fast (overload protection of the output stage)."
+        }
+      ]
+    },
+    {
+      "name": "Faults: DC link, supply and motor phases",
+      "codes": [
+        {
+          "code": "3130",
+          "name": "Input phase loss",
+          "value": "12592",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.21",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "DC voltage ripple from a missing supply phase or blown input fuse."
+        },
+        {
+          "code": "3181",
+          "name": "Wiring or earth fault",
+          "value": "12673",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.23",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Supply and motor cables swapped (supply on motor terminals), or an earth fault."
+        },
+        {
+          "code": "3210",
+          "name": "DC link overvoltage",
+          "value": "12816",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "DC-link voltage too high: fast deceleration or regenerating load, or supply overvoltage. Longer deceleration, overvoltage control or a brake chopper/resistor help."
+        },
+        {
+          "code": "3220",
+          "name": "DC link undervoltage",
+          "value": "12832",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "DC-link voltage too low: missing supply phase, blown fuse, rectifier fault or low supply."
+        },
+        {
+          "code": "3381",
+          "name": "Output phase loss",
+          "value": "13185",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.19",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Motor not connected on all three output phases (31.19 sets the reaction)."
+        },
+        {
+          "code": "3385",
+          "name": "Autophasing",
+          "value": "13189",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Autophasing routine for a permanent magnet or synchronous reluctance motor failed."
+        }
+      ]
+    },
+    {
+      "name": "Faults: temperature",
+      "codes": [
+        {
+          "code": "4110",
+          "name": "Control board temperature",
+          "value": "16656",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Control unit temperature too high."
+        },
+        {
+          "code": "4210",
+          "name": "IGBT overtemperature",
+          "value": "16912",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Estimated IGBT temperature too high: check load, cooling and ambient."
+        },
+        {
+          "code": "4290",
+          "name": "Cooling",
+          "value": "17040",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Drive module temperature too high: cooling air, fans, ambient."
+        },
+        {
+          "code": "42F1",
+          "name": "IGBT temperature",
+          "value": "17137",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "IGBT temperature too high."
+        },
+        {
+          "code": "4310",
+          "name": "Excess temperature",
+          "value": "17168",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Power unit module temperature too high."
+        },
+        {
+          "code": "4380",
+          "name": "Excess temperature difference",
+          "value": "17280",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Large temperature difference between the IGBTs of different phases."
+        },
+        {
+          "code": "4981",
+          "name": "External temperature",
+          "value": "18817",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Measured temperature 1 (motor sensor) above its fault limit."
+        },
+        {
+          "code": "4982",
+          "name": "External temperature",
+          "value": "18818",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Measured temperature 2 above its fault limit."
+        },
+        {
+          "code": "4990",
+          "name": "CPTC-02 not found",
+          "value": "18832",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Thermistor protection module enabled but not detected."
+        },
+        {
+          "code": "4991",
+          "name": "Safe motor temperature",
+          "value": "18833",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Thermistor protection module reports motor overtemperature."
+        }
+      ]
+    },
+    {
+      "name": "Faults: drive hardware and STO",
+      "codes": [
+        {
+          "code": "5080",
+          "name": "Fan",
+          "value": "20608",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Cooling fan feedback missing."
+        },
+        {
+          "code": "5081",
+          "name": "Auxiliary fan broken",
+          "value": "20609",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Auxiliary cooling fan stuck or disconnected."
+        },
+        {
+          "code": "5089",
+          "name": "SMT circuit malfunction",
+          "value": "20617",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5090",
+          "name": "STO hardware failure",
+          "value": "20624",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "STO hardware diagnostics found a hardware failure."
+        },
+        {
+          "code": "5091",
+          "name": "Safe torque off",
+          "value": "20625",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.22",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Safe torque off active: STO circuit opened (31.22 sets fault or warning)."
+        },
+        {
+          "code": "5092",
+          "name": "PU logic error",
+          "value": "20626",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Power unit memory cleared."
+        },
+        {
+          "code": "5093",
+          "name": "Rating ID mismatch",
+          "value": "20627",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Drive hardware does not match the stored rating, for example after a firmware update or memory unit swap."
+        },
+        {
+          "code": "5094",
+          "name": "Measurement circuit temperature",
+          "value": "20628",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Internal temperature measurement problem."
+        },
+        {
+          "code": "5098",
+          "name": "I/O communication loss",
+          "value": "20632",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "50A0",
+          "name": "Fan",
+          "value": "20640",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Cooling fan stuck or disconnected."
+        },
+        {
+          "code": "5681",
+          "name": "PU communication",
+          "value": "22145",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Communication errors between control unit and power unit."
+        },
+        {
+          "code": "5682",
+          "name": "Power unit lost",
+          "value": "22146",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Connection between control unit and power unit lost."
+        },
+        {
+          "code": "5691",
+          "name": "Measurement circuit ADC",
+          "value": "22161",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Measurement circuit fault."
+        },
+        {
+          "code": "5692",
+          "name": "PU board powerfail",
+          "value": "22162",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Power unit power supply failure."
+        },
+        {
+          "code": "5693",
+          "name": "Measurement circuit DFF",
+          "value": "22163",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Measurement circuit fault."
+        },
+        {
+          "code": "5697",
+          "name": "Charging feedback",
+          "value": "22167",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Charging feedback signal missing."
+        },
+        {
+          "code": "5698",
+          "name": "Unknown PU fault",
+          "value": "22168",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Power unit logic reported a fault the software does not know."
+        }
+      ]
+    },
+    {
+      "name": "Faults: software, parameters and communication",
+      "codes": [
+        {
+          "code": "6181",
+          "name": "FPGA version incompatible",
+          "value": "24961",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Firmware and FPGA versions do not match."
+        },
+        {
+          "code": "6200",
+          "name": "Checksum mismatch",
+          "value": "25088",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 96.54",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Parameter checksum does not match an approved checksum (96.68-96.72)."
+        },
+        {
+          "code": "6306",
+          "name": "FBA A mapping file",
+          "value": "25350",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Fieldbus adapter A mapping file could not be read."
+        },
+        {
+          "code": "6481",
+          "name": "Task overload",
+          "value": "25729",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Internal fault (task overload)."
+        },
+        {
+          "code": "6487",
+          "name": "Stack overflow",
+          "value": "25735",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Internal fault (stack overflow)."
+        },
+        {
+          "code": "64A1",
+          "name": "Internal file load",
+          "value": "25761",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Internal file read error."
+        },
+        {
+          "code": "64A4",
+          "name": "Rating ID fault",
+          "value": "25764",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Rating ID load error."
+        },
+        {
+          "code": "64A6",
+          "name": "Adaptive program",
+          "value": "25766",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Error running the adaptive program."
+        },
+        {
+          "code": "64B1",
+          "name": "Internal SSW fault / Internal SSW",
+          "value": "25777",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": ""
+        },
+        {
+          "code": "64B2",
+          "name": "User set fault",
+          "value": "25778",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "User parameter set could not be loaded."
+        },
+        {
+          "code": "64B3",
+          "name": "Macro parameterization error",
+          "value": "25779",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": ""
+        },
+        {
+          "code": "64E1",
+          "name": "Kernel overload",
+          "value": "25825",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Operating system error."
+        },
+        {
+          "code": "6581",
+          "name": "Parameter system",
+          "value": "25985",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Parameter load or save failed."
+        },
+        {
+          "code": "6591",
+          "name": "Backup/Restore timeout",
+          "value": "26001",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Panel or PC tool stopped talking to the drive during a backup or restore."
+        },
+        {
+          "code": "65A1",
+          "name": "FBA A parameter conflict",
+          "value": "26017",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "The PLC asks for a function the drive does not have, or it is not activated."
+        },
+        {
+          "code": "6681",
+          "name": "EFB comm loss",
+          "value": "26241",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 58.14",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Embedded fieldbus (Modbus) communication break longer than 58.16 while the drive is controlled from it (58.14 sets the reaction)."
+        },
+        {
+          "code": "6682",
+          "name": "EFB config file",
+          "value": "26242",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Embedded fieldbus configuration file could not be read."
+        },
+        {
+          "code": "6683",
+          "name": "EFB invalid parameterization",
+          "value": "26243",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Embedded fieldbus settings in group 58 are inconsistent with the selected protocol."
+        },
+        {
+          "code": "6684",
+          "name": "EFB load fault",
+          "value": "26244",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Embedded fieldbus protocol firmware could not be loaded (version mismatch)."
+        },
+        {
+          "code": "6685",
+          "name": "EFB fault 2",
+          "value": "26245",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "6686",
+          "name": "EFB fault 3",
+          "value": "26246",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "6882",
+          "name": "Text 32-bit table overflow",
+          "value": "26754",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "6885",
+          "name": "Text file overflow",
+          "value": "26757",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Faults: motor, brake, speed and option modules",
+      "codes": [
+        {
+          "code": "7081",
+          "name": "Control panel loss",
+          "value": "28801",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 49.05",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Panel or PC tool that has control stopped communicating (49.05 sets the reaction)."
+        },
+        {
+          "code": "7082",
+          "name": "I/O module comm loss",
+          "value": "28802",
+          "action": "ACS580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Communication with the I/O extension module lost."
+        },
+        {
+          "code": "7085",
+          "name": "Incompatible option module",
+          "value": "28805",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Fieldbus option module not supported."
+        },
+        {
+          "code": "7086",
+          "name": "AI Overvoltage",
+          "value": "28806",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Overvoltage on an analog input; the input was switched to voltage mode for protection."
+        },
+        {
+          "code": "7100",
+          "name": "Excitation current",
+          "value": "28928",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "7121",
+          "name": "Motor stall",
+          "value": "28961",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.24",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Motor running in the stall region: excessive load or not enough motor power (31.24 sets the reaction)."
+        },
+        {
+          "code": "7122",
+          "name": "Motor overload",
+          "value": "28962",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Average motor current above the motor nominal current for too long (motor overload protection)."
+        },
+        {
+          "code": "7181",
+          "name": "Brake resistor",
+          "value": "29057",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Brake resistor broken or not connected."
+        },
+        {
+          "code": "7183",
+          "name": "BR excess temperature",
+          "value": "29059",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Brake resistor temperature above the fault limit (43.11)."
+        },
+        {
+          "code": "7184",
+          "name": "Brake resistor wiring",
+          "value": "29060",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "7191",
+          "name": "BC short circuit",
+          "value": "29073",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Short circuit in the brake chopper IGBT."
+        },
+        {
+          "code": "7192",
+          "name": "BC IGBT excess temperature",
+          "value": "29074",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Brake chopper IGBT temperature above the internal fault limit."
+        },
+        {
+          "code": "7310",
+          "name": "Overspeed",
+          "value": "29456",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Motor faster than allowed: wrong min/max speed, too little braking torque, or load change in torque control."
+        },
+        {
+          "code": "73B0",
+          "name": "Emergency ramp failed",
+          "value": "29616",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Emergency stop did not finish in the expected time."
+        },
+        {
+          "code": "73F0",
+          "name": "Overfrequency",
+          "value": "29680",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Maximum allowed output frequency exceeded."
+        },
+        {
+          "code": "7510",
+          "name": "FBA A communication",
+          "value": "29968",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 50.02",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Cyclic communication with fieldbus adapter A (or its PLC) lost (50.02 sets the reaction)."
+        },
+        {
+          "code": "7580",
+          "name": "INU-LSU comm loss",
+          "value": "30080",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 60.79",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "7583",
+          "name": "Line side unit faulted",
+          "value": "30083",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "7584",
+          "name": "LSU charge failed",
+          "value": "30084",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Faults: supervision",
+      "codes": [
+        {
+          "code": "8001",
+          "name": "ULC underload fault",
+          "value": "32769",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal stayed under the user load curve too long."
+        },
+        {
+          "code": "8002",
+          "name": "ULC overload fault",
+          "value": "32770",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal stayed over the user load curve too long."
+        },
+        {
+          "code": "80A0",
+          "name": "AI supervision",
+          "value": "32928",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Analog signal outside the supervision limits set for that input (12.03/12.04)."
+        },
+        {
+          "code": "80B0",
+          "name": "Signal supervision 1",
+          "value": "32944",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal supervision function 1 raised a fault (group 32)."
+        },
+        {
+          "code": "80B1",
+          "name": "Signal supervision 2",
+          "value": "32945",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal supervision function 2 raised a fault (group 32)."
+        },
+        {
+          "code": "80B2",
+          "name": "Signal supervision 3",
+          "value": "32946",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal supervision function 3 raised a fault (group 32)."
+        },
+        {
+          "code": "80B3",
+          "name": "Signal supervision 4",
+          "value": "32947",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal supervision function 4 raised a fault (group 32)."
+        },
+        {
+          "code": "80B4",
+          "name": "Signal supervision 5",
+          "value": "32948",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal supervision function 5 raised a fault (group 32)."
+        },
+        {
+          "code": "80B5",
+          "name": "Signal supervision 6",
+          "value": "32949",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Signal supervision function 6 raised a fault (group 32)."
+        }
+      ]
+    },
+    {
+      "name": "Faults: external events",
+      "codes": [
+        {
+          "code": "9081",
+          "name": "External fault 1",
+          "value": "36993",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.01",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "External event 1 source went active (31.01)."
+        },
+        {
+          "code": "9082",
+          "name": "External fault 2",
+          "value": "36994",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.03",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "External event 2 source went active (31.03)."
+        },
+        {
+          "code": "9083",
+          "name": "External fault 3",
+          "value": "36995",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.05",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "External event 3 source went active (31.05)."
+        },
+        {
+          "code": "9084",
+          "name": "External fault 4",
+          "value": "36996",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.07",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "External event 4 source went active (31.07)."
+        },
+        {
+          "code": "9085",
+          "name": "External fault 5",
+          "value": "36997",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 31.09",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "External event 5 source went active (31.09)."
+        }
+      ]
+    },
+    {
+      "name": "Faults: application (pump, PFC, compressor)",
+      "codes": [
+        {
+          "code": "D401",
+          "name": "Max cleaning fault",
+          "value": "54273",
+          "action": "ACS580 and ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 83.35",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Maximum number of pump cleanings reached in the set time (83.35)."
+        },
+        {
+          "code": "D402",
+          "name": "High level",
+          "value": "54274",
+          "action": "ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 76.93",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D403",
+          "name": "Low level",
+          "value": "54275",
+          "action": "ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 76.92",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D404",
+          "name": "Running dry",
+          "value": "54276",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 82.20",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Dry run protection tripped (82.20)."
+        },
+        {
+          "code": "D405",
+          "name": "Pipe fill-timeout",
+          "value": "54277",
+          "action": "Fault: drive trips, motor coasts/stops. Programmable in 82.25",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Soft pipe fill did not reach the setpoint in time (82.25)."
+        },
+        {
+          "code": "D406",
+          "name": "Maximum flow protection",
+          "value": "54278",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 80.17",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D407",
+          "name": "Minimum flow protection",
+          "value": "54279",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 80.18",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D408",
+          "name": "Outlet minimum pressure",
+          "value": "54280",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 82.30",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D409",
+          "name": "Outlet maximum pressure",
+          "value": "54281",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 82.35",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D40A",
+          "name": "Inlet minimum pressure",
+          "value": "54282",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops. Programmable in 82.40",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D40B",
+          "name": "Damper timeout",
+          "value": "54283",
+          "action": "ACH580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D40C",
+          "name": "Cavitation detected",
+          "value": "54284",
+          "action": "ACS580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Pump cavitation detected: not enough liquid at the inlet."
+        },
+        {
+          "code": "D40D",
+          "name": "Multipump run permissive timeout",
+          "value": "54285",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D420",
+          "name": "Reverse flow detected / Check valve leak",
+          "value": "54304",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D4B2",
+          "name": "No flow",
+          "value": "54450",
+          "action": "ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D520",
+          "name": "Check valve leak",
+          "value": "54560",
+          "action": "ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "D58B",
+          "name": "Gas pressure outside limits",
+          "value": "54667",
+          "action": "ACH580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Faults: safety, ID run and trips by fieldbus",
+      "codes": [
+        {
+          "code": "FA81",
+          "name": "Safe torque off 1",
+          "value": "64129",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Safe torque off circuit 1 open."
+        },
+        {
+          "code": "FA82",
+          "name": "Safe torque off 2",
+          "value": "64130",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Safe torque off circuit 2 open."
+        },
+        {
+          "code": "FF61",
+          "name": "ID run",
+          "value": "65377",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": "Motor ID run did not complete."
+        },
+        {
+          "code": "FF63",
+          "name": "STO diagnostics failure.",
+          "value": "65379",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": ""
+        },
+        {
+          "code": "FF81",
+          "name": "FB A force trip",
+          "value": "65409",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Fault trip command received through fieldbus adapter A."
+        },
+        {
+          "code": "FF8E",
+          "name": "EFB force trip",
+          "value": "65422",
+          "action": "Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": "Fault trip command received through the embedded fieldbus."
+        }
+      ]
+    },
+    {
+      "name": "Warnings",
+      "codes": [
+        {
+          "code": "A2A1",
+          "name": "Current calibration",
+          "value": "41633",
+          "action": "ACS580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Current offset and gain calibration will run at the next start."
+        },
+        {
+          "code": "A2B1",
+          "name": "Overcurrent",
+          "value": "41649",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Output current above the internal limit: heavy load, too short acceleration, motor or cable fault, or wrong motor data."
+        },
+        {
+          "code": "A2B3",
+          "name": "Earth leakage",
+          "value": "41651",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Unbalanced output current, usually an earth fault in the motor or motor cable."
+        },
+        {
+          "code": "A2B4",
+          "name": "Short circuit",
+          "value": "41652",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Short circuit in the motor cable or motor."
+        },
+        {
+          "code": "A2BA",
+          "name": "IGBT overload",
+          "value": "41658",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "IGBT junction temperature rising too fast (overload protection of the output stage)."
+        },
+        {
+          "code": "A3A1",
+          "name": "DC link overvoltage",
+          "value": "41889",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "DC-link voltage too high while the drive is stopped (supply voltage too high)."
+        },
+        {
+          "code": "A3A2",
+          "name": "DC link undervoltage",
+          "value": "41890",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "DC-link voltage too low while the drive is stopped."
+        },
+        {
+          "code": "A3AA",
+          "name": "DC not charged",
+          "value": "41898",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "DC link has not charged to operating level yet (supply off or low)."
+        },
+        {
+          "code": "A490",
+          "name": "Incorrect temperature sensor setup",
+          "value": "42128",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Temperature sensor setup does not match the I/O settings."
+        },
+        {
+          "code": "A491",
+          "name": "External temperature",
+          "value": "42129",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Measured temperature 1 above its warning limit."
+        },
+        {
+          "code": "A492",
+          "name": "External temperature",
+          "value": "42130",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Measured temperature 2 above its warning limit."
+        },
+        {
+          "code": "A4A0",
+          "name": "Control board temperature",
+          "value": "42144",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Control unit temperature above the warning limit."
+        },
+        {
+          "code": "A4A1",
+          "name": "IGBT overtemperature",
+          "value": "42145",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Estimated IGBT temperature too high: check load, cooling and ambient."
+        },
+        {
+          "code": "A4A9",
+          "name": "Cooling",
+          "value": "42153",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Drive module temperature too high: cooling air, fans, ambient."
+        },
+        {
+          "code": "A4B0",
+          "name": "Excess temperature",
+          "value": "42160",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Power unit module temperature too high."
+        },
+        {
+          "code": "A4B1",
+          "name": "Excess temperature difference",
+          "value": "42161",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Large temperature difference between the IGBTs of different phases."
+        },
+        {
+          "code": "A4F6",
+          "name": "IGBT temperature",
+          "value": "42230",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "IGBT temperature too high."
+        },
+        {
+          "code": "A581",
+          "name": "Fan",
+          "value": "42369",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Cooling fan feedback missing."
+        },
+        {
+          "code": "A582",
+          "name": "Auxiliary fan missing",
+          "value": "42370",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Auxiliary cooling fan stuck or disconnected."
+        },
+        {
+          "code": "A5A0",
+          "name": "Safe torque off",
+          "value": "42400",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Safe torque off active: STO circuit opened (31.22 sets fault or warning)."
+        },
+        {
+          "code": "A5EA",
+          "name": "Measurement circuit temperature",
+          "value": "42474",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Internal temperature measurement problem."
+        },
+        {
+          "code": "A5EB",
+          "name": "PU",
+          "value": "42475",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Power unit power supply failure."
+        },
+        {
+          "code": "A5ED",
+          "name": "Measurement circuit ADC",
+          "value": "42477",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A5EE",
+          "name": "Measurement circuit DFF",
+          "value": "42478",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A5EF",
+          "name": "PU state feedback",
+          "value": "42479",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A5F0",
+          "name": "Charging feedback",
+          "value": "42480",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Charging feedback signal missing."
+        },
+        {
+          "code": "A682",
+          "name": "Flash erase speed exceeded",
+          "value": "42626",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A686",
+          "name": "Checksum mismatch",
+          "value": "42630",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Parameter checksum does not match an approved checksum (96.68-96.72)."
+        },
+        {
+          "code": "A687",
+          "name": "Checksum configuration",
+          "value": "42631",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A6A4",
+          "name": "Motor nominal value / Motor nominal",
+          "value": "42660",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor parameters are set wrong or the drive is not sized for the motor."
+        },
+        {
+          "code": "A6A5",
+          "name": "No motor data",
+          "value": "42661",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor data (group 99) not set."
+        },
+        {
+          "code": "A6A6",
+          "name": "Voltage category unselected",
+          "value": "42662",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Supply voltage range (95.01) not defined."
+        },
+        {
+          "code": "A6A7",
+          "name": "System time not set",
+          "value": "42663",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "System time not set; timed functions and log dates are wrong."
+        },
+        {
+          "code": "A6B0",
+          "name": "User lock is open",
+          "value": "42672",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A6B1",
+          "name": "User pass code not confirmed",
+          "value": "42673",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A6D1",
+          "name": "FBA A parameter conflict",
+          "value": "42705",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "The PLC asks for a function the drive does not have, or it is not activated."
+        },
+        {
+          "code": "A6E5",
+          "name": "AI parametrization",
+          "value": "42725",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Analog input hardware current/voltage setting does not match the parameter setting."
+        },
+        {
+          "code": "A6E6",
+          "name": "ULC configuration",
+          "value": "42726",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "User load curve configuration error."
+        },
+        {
+          "code": "A6E7",
+          "name": "IPC configuration warning",
+          "value": "42727",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A6E8",
+          "name": "IPC version mismatch",
+          "value": "42728",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A780",
+          "name": "Motor stall",
+          "value": "42880",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor running in the stall region: excessive load or not enough motor power."
+        },
+        {
+          "code": "A783",
+          "name": "Motor overload",
+          "value": "42883",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor current too high (motor overload protection)."
+        },
+        {
+          "code": "A784",
+          "name": "Motor disconnect",
+          "value": "42884",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "All three output phases are disconnected from the motor."
+        },
+        {
+          "code": "A792",
+          "name": "Brake resistor wiring",
+          "value": "42898",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A793",
+          "name": "BR excess temperature",
+          "value": "42899",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Brake resistor temperature above the warning limit (43.12)."
+        },
+        {
+          "code": "A794",
+          "name": "BR data",
+          "value": "42900",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Brake resistor data not entered."
+        },
+        {
+          "code": "A79C",
+          "name": "BC IGBT excess temperature",
+          "value": "42908",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Brake chopper IGBT temperature above the internal warning limit."
+        },
+        {
+          "code": "A7A2",
+          "name": "Mechanical brake opening failed",
+          "value": "42914",
+          "action": "ACS580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A7AB",
+          "name": "Extension I/O configuration failure",
+          "value": "42923",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A7AC",
+          "name": "I/O module internal error",
+          "value": "42924",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A7C1",
+          "name": "FBA A communication",
+          "value": "42945",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Cyclic communication with fieldbus adapter A (or its PLC) lost."
+        },
+        {
+          "code": "A7CE",
+          "name": "EFB comm loss",
+          "value": "42958",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Embedded fieldbus (Modbus) communication break longer than 58.16 (58.14 = Warning)."
+        },
+        {
+          "code": "A7EE",
+          "name": "Panel loss",
+          "value": "42990",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Panel or PC tool that has control stopped communicating (49.05 sets the reaction)."
+        },
+        {
+          "code": "A88F",
+          "name": "Cooling fan",
+          "value": "43151",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Cooling fan maintenance timer limit reached."
+        },
+        {
+          "code": "A891",
+          "name": "Limit word 1",
+          "value": "43153",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A892",
+          "name": "Torque",
+          "value": "43154",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "A8A0",
+          "name": "AI supervision",
+          "value": "43168",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Analog signal outside the supervision limits set for that input (12.03/12.04)."
+        },
+        {
+          "code": "A8A1",
+          "name": "RO life warning",
+          "value": "43169",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Relay output has switched more times than recommended."
+        },
+        {
+          "code": "A8A2",
+          "name": "RO toggle warning",
+          "value": "43170",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Relay output is switching faster than recommended."
+        },
+        {
+          "code": "A8B0",
+          "name": "ABB Signal supervision 1",
+          "value": "43184",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal supervision function 1 raised a warning (group 32)."
+        },
+        {
+          "code": "A8B1",
+          "name": "ABB Signal supervision 2",
+          "value": "43185",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal supervision function 2 raised a warning (group 32)."
+        },
+        {
+          "code": "A8B2",
+          "name": "ABB Signal supervision 3",
+          "value": "43186",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal supervision function 3 raised a warning (group 32)."
+        },
+        {
+          "code": "A8B3",
+          "name": "ABB Signal supervision 4",
+          "value": "43187",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal supervision function 4 raised a warning (group 32)."
+        },
+        {
+          "code": "A8B4",
+          "name": "ABB Signal supervision 5",
+          "value": "43188",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal supervision function 5 raised a warning (group 32)."
+        },
+        {
+          "code": "A8B5",
+          "name": "ABB Signal supervision 6",
+          "value": "43189",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal supervision function 6 raised a warning (group 32)."
+        },
+        {
+          "code": "A8BE",
+          "name": "ULC overload warning",
+          "value": "43198",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal above the user overload curve."
+        },
+        {
+          "code": "A8BF",
+          "name": "ULC underload warning",
+          "value": "43199",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Signal below the user underload curve."
+        },
+        {
+          "code": "A981",
+          "name": "External warning 1",
+          "value": "43393",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "External event 1 source went active (31.01)."
+        },
+        {
+          "code": "A982",
+          "name": "External warning 2",
+          "value": "43394",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "External event 2 source went active (31.03)."
+        },
+        {
+          "code": "A983",
+          "name": "External warning 3",
+          "value": "43395",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "External event 3 source went active (31.05)."
+        },
+        {
+          "code": "A984",
+          "name": "External warning 4",
+          "value": "43396",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "External event 4 source went active (31.07)."
+        },
+        {
+          "code": "A985",
+          "name": "External warning 5",
+          "value": "43397",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "External event 5 source went active (31.09)."
+        },
+        {
+          "code": "AF80",
+          "name": "INU-LSU comm loss",
+          "value": "44928",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AF85",
+          "name": "Line side unit warning",
+          "value": "44933",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AF88",
+          "name": "Season configuration warning",
+          "value": "44936",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AF8D",
+          "name": "Process PID autotune",
+          "value": "44941",
+          "action": "ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AF90",
+          "name": "Speed controller autotuning",
+          "value": "44944",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFAA",
+          "name": "Autoreset",
+          "value": "44970",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "A fault is about to be reset by the autoreset function."
+        },
+        {
+          "code": "AFE1",
+          "name": "Emergency stop (off2) / Emergency stop",
+          "value": "45025",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Emergency stop (Off2) command received."
+        },
+        {
+          "code": "AFE2",
+          "name": "Emergency stop (off1 or off3) / Emergency stop or off3)",
+          "value": "45026",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Emergency stop (Off1 or Off3) command received."
+        },
+        {
+          "code": "AFE9",
+          "name": "Start delay",
+          "value": "45033",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Start delay running; the motor will start after the delay."
+        },
+        {
+          "code": "AFEB",
+          "name": "Run enable missing",
+          "value": "45035",
+          "action": "ACS580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "No run enable signal (20.12)."
+        },
+        {
+          "code": "AFED",
+          "name": "Enable to rotate / Run permissive",
+          "value": "45037",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFEE",
+          "name": "Start interlock 1",
+          "value": "45038",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFEF",
+          "name": "Start interlock 2",
+          "value": "45039",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFF0",
+          "name": "Start interlock 3",
+          "value": "45040",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFF1",
+          "name": "Start interlock 4",
+          "value": "45041",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFF2",
+          "name": "Run permissive forced warning",
+          "value": "45042",
+          "action": "ACH580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFF3",
+          "name": "Start interlock forced warning",
+          "value": "45043",
+          "action": "ACH580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFF5",
+          "name": "Override new start required",
+          "value": "45045",
+          "action": "ACH580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AFF6",
+          "name": "Identification run",
+          "value": "45046",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor identification run will happen at the next start."
+        },
+        {
+          "code": "AFF8",
+          "name": "Motor heating active",
+          "value": "45048",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Motor pre-heating is on."
+        },
+        {
+          "code": "AFFE",
+          "name": "Override active",
+          "value": "45054",
+          "action": "ACH580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Warnings: application (pump, PFC, compressor)",
+      "codes": [
+        {
+          "code": "D501",
+          "name": "No more available PFC motors",
+          "value": "54529",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "No more PFC motors can start (interlocked or in Hand)."
+        },
+        {
+          "code": "D502",
+          "name": "All motors interlocked",
+          "value": "54530",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "All motors in the PFC system are interlocked."
+        },
+        {
+          "code": "D503",
+          "name": "VSD controlled PFC motor interlocked",
+          "value": "54531",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "The motor on this drive is interlocked in the PFC system."
+        },
+        {
+          "code": "D504",
+          "name": "Damper timeout",
+          "value": "54532",
+          "action": "ACH580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D505",
+          "name": "Max cleaning warning",
+          "value": "54533",
+          "action": "ACS580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Maximum number of pump cleanings reached in the set time."
+        },
+        {
+          "code": "D506",
+          "name": "Pump cleaning not possible",
+          "value": "54534",
+          "action": "ACS580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D507",
+          "name": "Pump cleaning needed",
+          "value": "54535",
+          "action": "ACS580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D508",
+          "name": "High level",
+          "value": "54536",
+          "action": "ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D509",
+          "name": "Low level",
+          "value": "54537",
+          "action": "ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D50A",
+          "name": "Running dry",
+          "value": "54538",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Dry run protection active."
+        },
+        {
+          "code": "D50B",
+          "name": "Pipe fill-timeout",
+          "value": "54539",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Soft pipe fill did not reach the setpoint in time."
+        },
+        {
+          "code": "D50C",
+          "name": "Maximum flow protection",
+          "value": "54540",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D50D",
+          "name": "Minimum flow protection",
+          "value": "54541",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D50E",
+          "name": "Outlet minimum pressure",
+          "value": "54542",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D50F",
+          "name": "Outlet maximum pressure",
+          "value": "54543",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D510",
+          "name": "Inlet minimum pressure",
+          "value": "54544",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D511",
+          "name": "Cavitation control",
+          "value": "54545",
+          "action": "ACS580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D58B",
+          "name": "Gas pressure outside limits",
+          "value": "54667",
+          "action": "ACS580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D590",
+          "name": "Compressor Restart delay / Restart delay",
+          "value": "54672",
+          "action": "Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D591",
+          "name": "Min. run time",
+          "value": "54673",
+          "action": "ACH580 and ACS580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D5B2",
+          "name": "No flow",
+          "value": "54706",
+          "action": "ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "D602",
+          "name": "Cavitation tune completed",
+          "value": "54786",
+          "action": "ACS580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Supply unit (IGBT / ultra-low-harmonic line-side unit)",
+      "codes": [
+        {
+          "code": "2E00",
+          "name": "Overcurrent",
+          "value": "11776",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "2E01",
+          "name": "Earth leakage",
+          "value": "11777",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "2E02",
+          "name": "Short circuit",
+          "value": "11778",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": ""
+        },
+        {
+          "code": "3E00",
+          "name": "Input phase loss",
+          "value": "15872",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "3E04",
+          "name": "DC link overvoltage",
+          "value": "15876",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "3E05",
+          "name": "DC link undervoltage",
+          "value": "15877",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "4E02",
+          "name": "IGBT temperature",
+          "value": "19970",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5E01",
+          "name": "Aux fan missing",
+          "value": "24065",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5E05",
+          "name": "Rating ID mismatch",
+          "value": "24069",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reboot the control unit (96.08 Control board boot) or cycle power, then reset",
+          "causes": ""
+        },
+        {
+          "code": "5E06",
+          "name": "Main contactor fault",
+          "value": "24070",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5E08",
+          "name": "Power unit lost",
+          "value": "24072",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5E09",
+          "name": "PU board powerfail",
+          "value": "24073",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5E10",
+          "name": "Charging feedback",
+          "value": "24080",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5E14",
+          "name": "Measurement circuit temperature",
+          "value": "24084",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "5EA2",
+          "name": "Charging circuit failure",
+          "value": "24226",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "6E21",
+          "name": "Macro parameterization error",
+          "value": "28193",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "7E11",
+          "name": "DDCS controller comm loss",
+          "value": "32273",
+          "action": "ACH580 and ACQ580 only. Fault: drive trips, motor coasts/stops",
+          "reset": "Reset after the cause is cleared (panel, 31.11 source, or fieldbus control word bit 7)",
+          "causes": ""
+        },
+        {
+          "code": "AE01",
+          "name": "Overcurrent",
+          "value": "44545",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE02",
+          "name": "Earth leakage",
+          "value": "44546",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE09",
+          "name": "DC link overvoltage",
+          "value": "44553",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE0A",
+          "name": "DC link undervoltage",
+          "value": "44554",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE0B",
+          "name": "DC not charged",
+          "value": "44555",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE14",
+          "name": "Excess temperature",
+          "value": "44564",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE16",
+          "name": "IGBT temperature",
+          "value": "44566",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE19",
+          "name": "Measurement circuit temperature",
+          "value": "44569",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE24",
+          "name": "Voltage category unselected",
+          "value": "44580",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE56",
+          "name": "INU-LSU comm loss",
+          "value": "44630",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE58",
+          "name": "Emergency stop (off2)",
+          "value": "44632",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE78",
+          "name": "Fan",
+          "value": "44664",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "AE80",
+          "name": "Auxiliary fan missing",
+          "value": "44672",
+          "action": "ACH580 and ACQ580 only. Warning: drive keeps running",
+          "reset": "Clears itself when the cause is gone",
+          "causes": ""
+        },
+        {
+          "code": "BE02",
+          "name": "MCB maintenance notice",
+          "value": "48642",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        }
+      ]
+    },
+    {
+      "name": "Pure events (event log only)",
+      "codes": [
+        {
+          "code": "64FF",
+          "name": "Fault reset",
+          "value": "25855",
+          "action": "Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": "A fault was reset (event entry)."
+        },
+        {
+          "code": "B5A0",
+          "name": "STO event",
+          "value": "46496",
+          "action": "Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": "Safe torque off went active (event entry)."
+        },
+        {
+          "code": "B5A2",
+          "name": "Power applied",
+          "value": "46498",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        },
+        {
+          "code": "B681",
+          "name": "Hand mode selected",
+          "value": "46721",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        },
+        {
+          "code": "B682",
+          "name": "Off mode selected",
+          "value": "46722",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        },
+        {
+          "code": "B683",
+          "name": "Auto mode selected",
+          "value": "46723",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        },
+        {
+          "code": "B686",
+          "name": "Checksum mismatch",
+          "value": "46726",
+          "action": "Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": "Parameter checksum does not match an approved checksum (event)."
+        },
+        {
+          "code": "B687",
+          "name": "Auto start command",
+          "value": "46727",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        },
+        {
+          "code": "B688",
+          "name": "Auto stop command",
+          "value": "46728",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        },
+        {
+          "code": "B689",
+          "name": "Modulating started",
+          "value": "46729",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        },
+        {
+          "code": "B68A",
+          "name": "Modulating stopped",
+          "value": "46730",
+          "action": "ACH580 and ACQ580 only. Pure event: written to the event log only",
+          "reset": "No reset needed",
+          "causes": ""
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The three drives share most codes. Rows marked with model names exist only in those manuals: the ACH580 and ACQ580 lists add the supply-unit codes (xExx, AExx) of the ultra-low-harmonic -31/-34 versions; the ACQ580 adds pump functions (level, flow, pressure protections), the ACH580 adds HVAC override and interlock events.",
+    "Programmable means the reaction (fault, warning or none) is set in the named parameter.",
+    "D-codes are listed as fault or warning according to the table they appear in; for example D404 is the dry-run fault and D50A the dry-run warning.",
+    "With 96.78 legacy ACx550 Modbus mapping the register layout changes; fault codes are still the 04.xx values above only in the standard mapping."
+  ],
+  "source": {
+    "title": "ACH580 HVAC control program firmware manual",
+    "doc_number": "3AXD50000027537 Rev J",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AXD50000027537&LanguageCode=en&DocumentPartId=1&Action=Launch",
+    "pages": "Fault tracing pp. 245-284 (warnings from p. 248, faults from p. 263); 04.xx p. 402; 31.11 p. 531"
+  },
+  "extra_sources": [
+    {
+      "title": "ACS580 standard control program firmware manual",
+      "doc_number": "3AXD50000016097 Rev J",
+      "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AXD50000016097&LanguageCode=en&DocumentPartId=1&Action=Launch",
+      "pages": "Fault tracing pp. 537-567 (warnings p. 540, faults p. 553); 04.xx p. 227; 31.11 p. 352"
+    },
+    {
+      "title": "ACQ580 pump control program firmware manual",
+      "doc_number": "3AXD50000035867 Rev H",
+      "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AXD50000035867&LanguageCode=en&DocumentPartId=1&Action=Launch",
+      "pages": "Fault tracing pp. 197-235 (warnings p. 200, faults p. 216)"
+    }
+  ],
+  "updated": "2026-12-10"
+}

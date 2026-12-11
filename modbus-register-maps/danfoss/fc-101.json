@@ -1596,7 +1596,37 @@
   ],
   "gotchas": [
    "Register numbers in the manual are 1-based; subtract 1 in the request."
-  ]
+  ],
+  "startup": [
+   "Wire RS-485 to terminal 68 (P+) and 69 (N-) on the control board with terminal 61 as common, clamp the screen, and set the BUS TER. switch ON only at the two bus ends.",
+   "Set 8-30 Protocol = [2] Modbus RTU first: changing 8-30 can change the 8-32/8-33 defaults, which refer to the FC protocol.",
+   "Then set 8-31 Address (1-247; cannot be changed while the motor runs), 8-32 Baud Rate (19200 is the Modbus default) and 8-33 Parity / Stop Bits.",
+   "Check 8-02 Control Source = FC port and 8-01 Control Site, and press [Auto On] so the drive accepts bus control.",
+   "Set 8-03 Control Timeout Time and 8-04 Control Timeout Function (0 Off, 1 Freeze, 2 Stop, 3 Jog, 4 Max speed, 5 Stop and trip, 20 N2 override release).",
+   "Write coils 1-16 (control word, bit 10 set) and 17-32 (reference) with function 15, then read status coils 33-48."
+  ],
+  "field_notes": [
+   "A trip lock can only be cleared by switching the mains off and on; a normal trip resets from [Reset], a digital input, the serial bus or 14-20 auto reset. After [Reset] on the keypad press [Auto On] or [Hand On] to run again.",
+   "15-30 Alarm Log: Error Code is a Uint8 array (0-255) at register 15300: write the index to register 9 (address 8) first; 0 is the newest entry.",
+   "The design guide coil table marks status coils 37-39 as not used, while its FC-profile status word table lists bit 6 as trip lock; use coil 36 (alarm) and the alarm log instead of a trip-lock bit.",
+   "Alarm 17 Control word time-out is only raised when 8-04 is not Off.",
+   "The FC 101 alarm list is shorter than the FC 102 list and its 16-90..16-93 alarm/warning word bits are laid out differently; do not reuse FC 102 bit maps."
+  ],
+  "sources": [
+   {
+    "title": "VLT HVAC Basic Drive FC 101 Programming Guide",
+    "doc_number": "MG18B502",
+    "url": "https://files.danfoss.com/download/Drives/MG18B502.pdf",
+    "pages": "8-30..8-36 pp. 62-63; 15-30 p. 79; alarm list and words pp. 98-101; reset rules p. 98"
+   },
+   {
+    "title": "VLT HVAC Basic Drive FC 101 Design Guide",
+    "doc_number": "MG18C502",
+    "url": "https://files.danfoss.com/download/Drives/MG18C502.pdf",
+    "pages": "RS-485 network connection p. 80; coil table p. 77 (PDF); FC-profile status word p. 95"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/danfoss/fc-101",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

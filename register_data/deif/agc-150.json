@@ -3590,7 +3590,46 @@
         "address": 5,
         "why": "Remote start/stop and breaker commands"
       }
-    ]
+    ],
+    "startup": [
+      "RS-485: set Ext. comm. ID 7511 (port 2: 7521, default 3) and speed 7512 / 7522 under Communication > RS485.",
+      "Turn on the communication error alarm 7516 / 7526, set its timer 7513 / 7523 (1-100 s) and choose the fail class 7517 / 7527.",
+      "Ethernet: set the IP under Settings > Communication > Ethernet setup or on the utility software's Ethernet (TCP/IP) page.",
+      "Check the link with FC04 on input register 500 (application version) and 501-538 (generator values).",
+      "If the BMS wants a compact block, use the Modbus configurator in the utility software to copy any addresses from 500-1999 into input registers 0-499.",
+      "For alarms, read input registers 28000-28099 and translate each non-zero value with the Address column of the Parameters tab in the utility software.",
+      "Acknowledge an alarm with FC05: write 1 to coil 6000 + its utility-software address."
+    ],
+    "field_notes": [
+      "The alarm list at 28000-28099 returns the utility-software Address of each active alarm, not the parameter number. DEIF's examples: 103 is parameter 2180 GB Pos fail and 236 is 3490 Emergency STOP. Export that lookup from the utility software for your software version.",
+      "Parameters are not in the Modbus tables. Their address is an area start plus the utility-software Address (for over-voltage 1, parameter 1150, the Address is 12, so 6012 reads its acknowledged state with FC02).",
+      "Measurement scaling and parameter scaling can differ: the frequency measurement uses 2 decimals but the nominal frequency parameter uses 1.",
+      "Fail class can be read and written per alarm over Modbus (area 14000); the manual's example returns 1 for Warning and writes 4 for Shutdown.",
+      "Caution from DEIF: in AUTO, a genset held off by an alarm starts by itself once the cause is gone and the alarm is acknowledged.",
+      "Alarms can be inhibited per alarm (GB ON/OFF, run status, generator voltage above/below 30 %, MB ON/OFF, M-Logic inhibits), so an alarm may stay off while its value is out of range.",
+      "Safety stop has no effect in stand-alone applications, and Trip MB/GB only trips the mains breaker when the genset controller controls one."
+    ],
+    "sources": [
+      {
+        "title": "AGC 150 Modbus server user manual",
+        "doc_number": "4189341435-B",
+        "url": "https://deif-cdn-umbraco.azureedge.net/media/w25puznj/agc-150-modbus-server-user-manual-4189341435-uk.pdf",
+        "pages": "4-14"
+      },
+      {
+        "title": "AGC 150 Stand-alone Designer's handbook",
+        "doc_number": "4189341315D",
+        "url": "https://deif-cdn-umbraco.azureedge.net/media/odrgresm/agc-150-stand-alone-designers-handbook-4189341315-uk.pdf",
+        "pages": "36-38 (fail classes, inhibits, alarm list monitoring)"
+      },
+      {
+        "title": "AGC 150 Stand-alone Operator's manual",
+        "doc_number": "4189341311-C",
+        "url": "https://deif-cdn-umbraco.azureedge.net/media/e0vk522p/agc-150-stand-alone-operators-manual-4189341311-uk.pdf",
+        "pages": "21-22 (alarm handling, logs)"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "verified": {
     "date": "2026-11-19",

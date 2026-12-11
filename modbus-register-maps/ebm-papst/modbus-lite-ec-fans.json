@@ -693,7 +693,34 @@
   "gotchas": [
    "Input and holding registers overlap in address (both from D000); use function 04 for live values and 03 for settings.",
    "Selecting 8N1 breaks the 11-bit frame rule of the Modbus serial specification; prefer 8E1 or 8N2."
-  ]
+  ],
+  "startup": [
+   "Connect RS-485 and set the master to the fan's serial format (19200 baud 8E1 unless changed in D149/D14A).",
+   "Read the reference values once: maximum speed D119, DC-link voltage reference D1A0 and current reference D1A1.",
+   "If a setting needs customer authorisation, write the password to D002-D004 first.",
+   "Set Source set value D101 = 1 so the fan follows Modbus instead of the 0-10 V input.",
+   "If the fan must do something safe when the BMS stops talking, set fail-safe on/off D15C = 1, the fail-safe set value D15D, the time lag D15E (100 ms steps) and the running direction D15B.",
+   "Write the set value to D001 and poll input registers D010 (speed), D011 (motor status) and D012 (warnings) with function 04.",
+   "Clear latched errors by writing 0x0004 (bit 2 'Reset errors') to D000; the fan clears the bit itself."
+  ],
+  "field_notes": [
+   "Fail-safe with source RS485: if no command reaches the fan for the D15E time lag, it runs at D15D and turns in the D15B direction (0 = anti-clockwise, 1 = clockwise, 2 = keep the configured direction). With source 0-10 V it watches the input voltage instead.",
+   "D000 bit 0 (user software reset) re-initialises the software without dropping the bus; bit 3 (full reset) restarts from boot and the fan ignores commands for a few seconds.",
+   "Motor status bit 4 'FB' (fan bad) is set with every error, so it works as a single summary alarm bit.",
+   "A warning in D012 is a pre-stage: the limit for the matching error is almost reached.",
+   "Running monitor: if the speed drops below the limit in D145 the error relay drops and warning bit n_Low sets; D145 = 0 switches the monitor off. Relay dropout delay is D153 in seconds.",
+   "Error history: D184 holds the first error in the fan's life, D186-D19E the last 13 errors with operating-hour stamps, and D182 points to the newest entry. Phase failure, DC-link undervoltage and 'fan bad' are not stored there.",
+   "Shedding function (D150, attempts in D152) rocks a frozen impeller in both directions with rising modulation; if it still fails, the fan reports 'Locked motor'."
+  ],
+  "sources": [
+   {
+    "title": "MODBUS parameters ebm-papst series 84 / 112 / 150 / 200 Lite (MODBUS Lite Basic Functionality V5.01)",
+    "doc_number": "V5.01",
+    "url": "https://www.ebmpapst.com/content/dam/ebm-papst/loc/europe/gb/modbus-parameter-specifications/MODBUS%20Lite%20Basic%20Functionality%20V5_01.pdf",
+    "pages": "2.2 Reset p. 28, 2.31 running monitor p. 47, 2.32 interface p. 48-49, 2.33-2.38 shedding / relay / fail-safe pp. 51-54, 2.42 error history pp. 57-58, 3.9-3.10 motor status and warning pp. 65-66"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "manufacturer_slug": "ebm-papst",
  "model_slug": "modbus-lite-ec-fans",

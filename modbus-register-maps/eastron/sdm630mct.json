@@ -1880,7 +1880,42 @@
   "gotchas": [
    "CT and PT ratios (40063 / 40065) need the password first and are not settable on MID versions.",
    "The meter does not answer broadcasts (address 0)."
-  ]
+  ],
+  "startup": [
+   "Wire RS485 A to A and B to B in a daisy chain with screened twisted pair, screen to the Gnd terminal. Fit 120 ohm (0.25 W or more) at both ends; a closed loop needs none. Up to 32 nodes and 1200 m.",
+   "On the meter, long-press the E button to enter set-up and enter the password (1000 by default; the display shows Err if it is wrong).",
+   "Set the Modbus address (001-247), baud (2400-38400, default 9600), parity (default none) and stop bits.",
+   "Set CT: choose the CT secondary (5 A or 1 A), then the CT ratio. Set PT only if VTs are used (PT secondary default 400 V).",
+   "Set the supply system (3P4W default, 3P3W or 1P2W) and the demand interval (0, 5, 8, 10, 15, 20, 30 or 60 min, default 60).",
+   "If a CT was mounted backwards, flip that phase under SET sys cont (current direction, default Frd) instead of rewiring.",
+   "First read: function 04, start 0, 2 registers (phase 1 volts). Then poll in blocks of 60 registers or fewer.",
+   "To change protected settings over Modbus: write the password as a float to 40025 (wire 0x0018), check 40015 (0x000E) reads 1, write the setting with function 16, then write any value to 40015 to lock again."
+  ],
+  "field_notes": [
+   "The password unlock lasts one minute. Reading the Password or Password Lock register restarts that minute; writing the lock register or power-cycling locks again.",
+   "Word order can be flipped by writing 2141.0 to the meter's Register Order register: the meter learns the order from how that float arrives. The document does not give that register's address. If every float suddenly reads as nonsense, suspect this before the wiring.",
+   "A single-register read does not raise an exception: for SCADA compatibility the meter answers with an instrument-type value. A poll that 'works' with count 1 is not returning a measurement.",
+   "Reset over Modbus is register 461457 (wire 0xF010): 0x0000 clears maximum demand, 0x0003 clears the resettable energy registers 30385-30395. The main import/export totals are not reset this way.",
+   "Demand period 0 turns the demand registers into live values and the max-demand registers into a plain maximum since the last demand reset.",
+   "Energy is a 32-bit float (display tops out at 9,999,999.9 kWh). A float keeps about 7 significant digits, so above 1,000,000 kWh each step is about 0.06 kWh; poll the resettable energy if you need fine resolution on a large total.",
+   "The protocol gives the CT ratio register a range of 1-2000, while the user manual's display menu allows 0001-9999. Ratios above 2000 may have to be set on the display.",
+   "The -TCP variant uses Modbus TCP on port 502 with DHCP off by default and IP 192.168.1.200."
+  ],
+  "sources": [
+   {
+    "title": "Eastron SDM630MCT Smart Meter Modbus Protocol Implementation V1.7",
+    "doc_number": "V1.7",
+    "url": "https://www.eastroneurope.com/images/uploads/products/protocol/SDM630MCT_MODBUS_Protocol_V1.7.pdf",
+    "pages": "1-2, 6-9, 9-12"
+   },
+   {
+    "title": "SDM630MCT Series User Manual",
+    "doc_number": "2024 V1.0",
+    "url": "https://www.eastrongroup.com/eastrongroup/2024/08/21/eastronsdm630mctseriesusermanual.pdf",
+    "pages": "6, 15-26"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/eastron/sdm630mct",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

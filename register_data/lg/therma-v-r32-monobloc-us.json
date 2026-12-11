@@ -722,7 +722,32 @@
     ],
     "gotchas": [
       "While a 3rd-party Modbus controller is in use, the LG controller cannot run the unit at the same time."
-    ]
+    ],
+    "startup": [
+      "Switch the unit off, open the front panels and find the indoor control box.",
+      "Check the white CN_MODBUS harness is pushed fully into CN_COM on the indoor PCB.",
+      "Wire the RS-485 pair to terminal block 3: 26 = A, 27 = B.",
+      "Set DIP switch No.1 of option switch 1 to ON (Modbus function as slave for a 3rd-party controller). OFF makes the PCB a master for LG extension modules.",
+      "Power up and set the unit ID under Installer setting > Modbus Address on the LG controller.",
+      "If the BMS will write the energy state (40010), set Installer setting > Energy state to 'Use Modbus'.",
+      "Set the master to 9600 bps, no parity, 1 stop bit and read input register 30001 (wire 0) and discrete inputs 10001-10017 (wire 0-16) to prove the link."
+    ],
+    "field_notes": [
+      "Energy state input 40010 only changes setpoints when Installer setting > Energy state is set to 'Use Modbus'; the other choice uses the TB_SG1/TB_SG2 digital inputs.",
+      "The optional LG meter interface sits on the same terminals 26/27 and takes its own Modbus address (B0 or B1) in Installer setting > Meter Interface; keep your unit ID clear of it.",
+      "Discrete input 10014 is the simple error flag; input register 30001 carries the error number. The manual does not spell out the register's number format, so confirm it against the CH code on the controller during commissioning.",
+      "CH14 (flow switch) is the error the manual warns about most: pump capacity set to Minimum, poor air purge or a badly set bypass valve all cause it.",
+      "Installer setting > Current Flow Rate shows the measured flow (7-80 L/min), handy for checking the flow value read over Modbus."
+    ],
+    "sources": [
+      {
+        "title": "Installation Manual - Air-to-Water Heat Pump (THERMA V)",
+        "doc_number": "MFL68026615 Rev.02",
+        "url": "https://media.us.lg.com/m/448e6747eb2bae77/original/IM_MFL68026615_02_240405_05_WEB-pdf.pdf",
+        "pages": "p. 56 and 100 (CH14 causes), p. 71 3rd-party controller wiring, p. 102 option switch 1, p. 164 energy state, p. 170-173 Modbus address and memory map, p. 176-177 meter interface and flow rate, p. 179 bypass valve"
+      }
+    ],
+    "notes_updated": "2026-12-10"
   },
   "verified": {
     "date": "2026-11-19",

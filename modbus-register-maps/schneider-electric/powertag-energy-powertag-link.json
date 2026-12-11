@@ -1438,7 +1438,34 @@
   "gotchas": [
    "The gateway flags a communication-loss alarm when it hears nothing from a device for 6 times that device's communication period.",
    "The guide lists two misprinted hex addresses; trust the decimal register numbers."
-  ]
+  ],
+  "startup": [
+   "Before commissioning, update the gateway firmware with EcoStruxure Power Commission (EPC). Modbus TCP and the radio link drop out during the upgrade.",
+   "Pair the PowerTag sensors to the gateway with EPC or the gateway webpages (selective, free or controlled pairing).",
+   "The gateway takes its IP by DHCP by default; set a static IPv4 address on the webpages if the BMS needs a fixed address.",
+   "Check Settings > Communication: the Modbus/TCP service is enabled by default on port 502.",
+   "Note each sensor's Modbus server address (1-247) from its device settings. That address is the unit ID for its registers; unit ID 255 reads the gateway's own identification registers.",
+   "Set the wireless communication period (default 5 s, 5-60 s for PowerTag Energy). Larger systems need a longer period; the guide gives a weighting formula per device type.",
+   "First read: unit ID = sensor address, function 03 at register 3000 (wire 2999), 2 registers (phase A current)."
+  ],
+  "field_notes": [
+   "Values refresh only once per communication period (5 s by default). Polling faster returns the same data. Voltage-loss alarms are sent at once and do not wait for the period.",
+   "The gateway accepts up to 8 simultaneous Modbus TCP connections (plus 2 HTTPS and 5 HTTP); keep BMS, EPC and test tools within that budget.",
+   "Modbus TCP/IP filtering (static IP only) limits write access to up to 10 listed IP addresses. Turn it on once the BMS address is known.",
+   "Partial (resettable) energy is reset by writing to the matching 'set partial counter' register (for example 3260 for partial active energy delivered + received) with function 16, 4 registers, INT64. The total energy counters cannot be reset.",
+   "Per-sensor alarm bits are in register 3300 (wire 3299), with a validity word at 3298. The gateway also keeps summary alarm bitmaps per device from register 35001 with a global change counter.",
+   "Reset button: 5-10 s (status LED blinks green) keeps the settings; over 10 s (blinks red) restores factory settings and cancels every pairing, so all Modbus addresses must be set again. Do not cut power until the red blinking has stopped for 30 s.",
+   "A sensor is flagged communication loss after 6 missed communication periods, so with a 60 s period it takes 6 minutes before the gateway reports it."
+  ],
+  "sources": [
+   {
+    "title": "PowerTag Link Gateway User Guide",
+    "doc_number": "DOCA0157EN-09 (10/2025)",
+    "url": "https://download.se.com/files?p_Doc_Ref=DOCA0157EN",
+    "pages": "21-28, 33-36, 57, 61, 84-88, 95-101, 114-115, 133-134, 149"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/schneider-electric/powertag-energy-powertag-link",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

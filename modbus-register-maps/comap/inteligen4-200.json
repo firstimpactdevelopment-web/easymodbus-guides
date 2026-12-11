@@ -275,7 +275,35 @@
    "Write the argument and code exactly as listed: a different argument with code 1 or 2 is a different action. A refused command (for example when the controller is not in MAN) returns 0x00000002 in 4207-4208.",
    "Engine start/stop, fault and horn reset and the GCB/MCB toggle commands behave like the front-panel buttons; a toggle acts on whatever state the breaker is in, so prefer the explicit on/off arguments.",
    "Do not use setpoints for continuous regulation or rewrite them rapidly; ComAp asks for the RemoteControl registers (5000/5001/5200) to be used instead."
-  ]
+  ],
+  "startup": [
+   "Open the controller archive in InteliConfig and export the Modbus register tables (Values, Binaries, Setpoints). That export is the map for this unit; addresses change with the configuration and firmware, so redo it after every change.",
+   "For setpoints you want over Modbus, assign free Modbus registers in InteliConfig under Controller Configuration > Others > MODBUS, then export again.",
+   "Serial: set RS485 Mode to MODBUS (default is Direct), then RS485 Modbus Speed and RS485 Modbus Mode. On a CM-RS232-485 module use COM1 Mode / COM2 Mode and the matching speed setpoint.",
+   "Ethernet: fit a CM3-Ethernet module, set its IP settings and set MODBUS Server to ENABLED. If the firewall is on, add a rule for TCP port 502.",
+   "Set Modbus Server Address (1-247) as the unit ID.",
+   "Give write access to the Modbus client role (role 8) for every command or setpoint the BMS must write; reads need no extra rights.",
+   "Test with a read from the export, for example the battery voltage value with FC03, and apply the Dec column (Dec 1 means divide by 10).",
+   "For commands, write the password to 4211 if the command is protected, then the argument to 4207-4208 and the code to 4209, and read 4207-4208 back to check the result."
+  ],
+  "field_notes": [
+   "Address areas are fixed even though the content is not: 0-999 binary objects (FC01/02), 1000-2999 values (FC03/04), 3000-3999 setpoints (FC03/04 read, FC06/16 write), 4200-7167 reserved registers with fixed meaning.",
+   "The export lists a 'Dec' column per value: shift the decimal point that many places. The guide's example reads 240 from the battery voltage register and turns it into 24.0 V.",
+   "Writes are checked against user roles. Role 8 is the Modbus client; a command or setpoint that is not granted to role 8 is refused even with the right address.",
+   "The alarm list can be read without the export: 4214 holds the number of entries, and 16 records of 27 registers each start at 4215. Each record holds the level (1 yellow, 2 red, 3 sensor fail), a status byte (bit 0 active, bit 1 confirmed) and the alarm text in UTF-8. Register 4204 picks the text language.",
+   "Fault reset over Modbus (code 1, argument 0x08F70000) acts like the panel button. In AUTO or TEST the gen-set can start by itself once no red alarm is left after the reset.",
+   "The Modbus/TCP chapter allows 2 clients at once, while the interfaces table lists 3 Modbus clients on Ethernet. Plan for 2.",
+   "The factory default password and access code are 0; while they are unchanged the controller raises 'Wrn Default Password'."
+  ],
+  "sources": [
+   {
+    "title": "InteliGen4 200 Global Guide (SW version 2.2.0)",
+    "doc_number": "",
+    "url": "https://www.comap-control.com/productfile/4aa6341a-0ba7-4064-8404-3d048728c9bd",
+    "pages": "132-133 (firewall), 168-171 (alarm handling, alarm types, alarm list), 211 and 220 (interfaces, user roles), 232-243 (Modbus chapter), 751 (default password alarm)"
+   }
+  ],
+  "notes_updated": "2026-12-10"
  },
  "page": "https://easymodbus.com/modbus-register-maps/comap/inteligen4-200",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",
