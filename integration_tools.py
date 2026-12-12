@@ -306,9 +306,9 @@ def register(TOOLS):
     TOOLS.extend([
         dict(
             slug="sunspec-home-assistant-generator",
-            title="SunSpec to Home Assistant generator (scale factors applied) | Easy Modbus",
+            title="SunSpec to Home Assistant YAML generator | Easy Modbus",
             question="SunSpec to Home Assistant YAML generator",
-            description="Pick the SunSpec models your inverter, meter or battery has (any official model: 1, 101-103, 160, 201-214, 701-715, 802-805 and more), set the base address and unit ID, and get Home Assistant YAML that applies every scale factor and hides not-implemented values. Free, in your browser.",
+            description="Pick the SunSpec models your inverter, meter or battery has, set the base address and unit ID, and get Home Assistant YAML with every scale factor applied.",
             intro_html="""<p>SunSpec inverters (SMA, Fronius, SolarEdge, Kostal and many more) send most values as a whole number plus a separate
     scale-factor register: the real value is the number times ten to the power of the scale factor. Home Assistant's Modbus integration cannot do
     that on its own. This page writes a file that reads both registers and adds a template sensor that does the sum. <span class="badge-beta">Beta</span></p>
@@ -327,9 +327,9 @@ def register(TOOLS):
         ),
         dict(
             slug="sunspec-register-dump-reader",
-            title="SunSpec register dump reader: find the models and decode the values | Easy Modbus",
+            title="SunSpec register dump reader and decoder | Easy Modbus",
             question="SunSpec register dump reader",
-            description="Paste holding registers read from a SunSpec inverter, meter or battery. The page finds the SunS marker, lists every model in the chain and decodes each value with its scale factor. Free, in your browser.",
+            description="Paste holding registers from a SunSpec inverter, meter or battery: it finds the SunS marker, lists every model and decodes each value with its scale factor.",
             intro_html="""<p>Not sure which SunSpec models your inverter, meter or battery has, or where they start? Read a block of registers
     with any Modbus tool and paste it here. The page finds the "SunS" marker, walks the model chain (ID, length, ID, length ...) to the end
     marker, and decodes every point: scale factors applied, enums and bit fields named, not-implemented values marked. <span class="badge-beta">Beta</span></p>
@@ -344,9 +344,9 @@ def register(TOOLS):
         ),
         dict(
             slug="modbus-config-generator",
-            title="Modbus register map to Home Assistant YAML generator | Easy Modbus",
+            title="Modbus to Home Assistant YAML generator | Easy Modbus",
             question="Modbus register map to Home Assistant YAML generator",
-            description="Pick a device from the register-map library and get a ready Home Assistant Modbus configuration with the right addresses, data types, word order, scale and units. Free, runs in your browser.",
+            description="Pick a device from the register-map library and get a Home Assistant Modbus config with the right addresses, data types, word order, scale and units.",
             intro_html="""<p>Typing a register map into Home Assistant by hand is where the mistakes come from: one wrong
     word order and a voltage reads as nonsense. Pick a device from the library, tick the registers you want, and this page writes the
     <code>modbus:</code> block for you: address, data type, scale, units and word order for every register. <span class="badge-beta">Beta</span></p>
@@ -363,9 +363,9 @@ def register(TOOLS):
         ),
         dict(
             slug="modbus-frame-builder-decoder",
-            title="Modbus frame builder and decoder (RTU, TCP, ASCII, CRC) | Easy Modbus",
+            title="Modbus RTU/TCP frame builder and decoder | Easy Modbus",
             question="Modbus frame builder and decoder",
-            description="Build a Modbus request as RTU, TCP or ASCII with the CRC or LRC filled in, or paste hex from a capture and see every field, the checksum result and the register values. Free, in your browser.",
+            description="Build a Modbus RTU, TCP or ASCII request with the CRC or LRC filled in, or paste hex from a capture to see every field, the checksum result and the values.",
             intro_html="""<p>Build any common request and get the exact bytes with the CRC (RTU), MBAP header (TCP) or LRC (ASCII)
     already worked out, or paste a frame from a serial monitor or Wireshark and see what it says: unit, function,
     address, quantity, exception codes, whether the checksum is right, and the register values with 32-bit readings
@@ -381,9 +381,9 @@ def register(TOOLS):
         ),
         dict(
             slug="modbus-read-grouping-optimizer",
-            title="Modbus read-grouping optimizer: fewest requests for a register list | Easy Modbus",
+            title="Modbus read-grouping optimizer: fewest read requests",
             question="Modbus read-grouping optimizer",
-            description="Paste the registers you need and get the fewest Modbus read requests that cover them, honouring the 125-register limit and a sensible gap. Free, runs in your browser.",
+            description="Paste the registers you need and get the fewest Modbus read requests that cover them, within the 125-register limit and a sensible gap. Free, in your browser.",
             intro_html="""<p>Reading 40 registers one at a time can be several times slower than reading them in a handful of blocks, but a block
     that crosses an unmapped address makes some devices answer with an error. Paste what you need; this finds the
     smallest number of requests, reads through small gaps only where that is cheaper than a new request at your baud
@@ -398,9 +398,9 @@ def register(TOOLS):
         ),
         dict(
             slug="modbus-word-order-finder",
-            title="Modbus word-order and scale finder (ABCD, CDAB) | Easy Modbus",
+            title="Modbus word-order and scale finder (ABCD, CDAB)",
             question="Modbus word-order and scale finder",
-            description="Enter the raw register values and the number the device display shows, and find which data type, word order (ABCD, CDAB, BADC, DCBA) and scale gives that number. Also has a slope and intercept calculator for sensor calibration. Free, in your browser.",
+            description="Enter raw register values and the number the display shows to find the data type, word order (ABCD, CDAB, BADC, DCBA) and scale, plus a slope/intercept tool.",
             intro_html="""<p>You can read the registers but not the manual. If you know roughly what the value should be (the number on the
     device's display, say), enter the raw registers and it tries 16-bit, 32-bit and 64-bit integers and floats in all
     four word orders and common scales, and lists the readings that land on your number. <span class="badge-beta">Beta</span></p>

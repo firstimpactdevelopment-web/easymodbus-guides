@@ -357,6 +357,49 @@ def dated(h):
     return re.sub(r'("date(?:Published|Modified)": ")[0-9-]+', lambda m: m.group(1) + UPDATED, h)
 
 
+TITLE_MAX, DESC_MAX = 60, 155
+
+
+def _short_label(label, room):
+    """Cut a long model label at a word boundary, dropping a dangling '(' part."""
+    out = ""
+    for w in label.split():
+        nxt = (out + " " + w).strip()
+        if len(nxt) > room:
+            break
+        out = nxt
+    while out.count("(") > out.count(")"):
+        out = out[:out.rfind("(")].rstrip()
+    if out != label and ")" in out:
+        out = out[:out.rfind(")") + 1]  # end on a complete "(...)" part, e.g. "Meter (Single Phase)"
+    return out.rstrip(" ,;:-") or label[:room].rstrip()
+
+
+def model_title(mid, label):
+    """Search title, at most TITLE_MAX characters: keyword first, brand only if it fits."""
+    head = "SunSpec model %d: " % mid
+    for lab in (label, _short_label(label, TITLE_MAX - len(head))):
+        base = head + lab
+        for t in (base + " register map | Easy Modbus", base + " | Easy Modbus", base + " register map", base):
+            if len(t) <= TITLE_MAX:
+                return t
+    return base[:TITLE_MAX]
+
+
+def model_description(mid, label, n_pts, has_groups):
+    """Meta description, at most DESC_MAX characters; longer labels get the shorter wording."""
+    head = "SunSpec model %d (%s): all %d points with register offsets, types, units" % (mid, label, n_pts)
+    extra = "repeating groups" if has_groups else "not-implemented values"
+    for d in (head + ", scale factors and %s. CSV/JSON download and a Home Assistant generator." % extra,
+              head + " and scale factors. CSV/JSON download and a Home Assistant generator.",
+              head + " and scale factors. CSV and JSON download.",
+              "SunSpec model %d (%s): %d points with offsets, types, units and scale factors. CSV and JSON download." % (
+                  mid, label, n_pts)):
+        if len(d) <= DESC_MAX:
+            return d
+    return d
+
+
 def build(write, page):
     models = load()
     ids = list(models)
@@ -370,11 +413,9 @@ def build(write, page):
         desc0 = (g.get("desc") or "").strip()
         slug = "sunspec/model-%d" % mid
         n_pts = len(flat_rows(d))
-        title = "SunSpec model %d: %s register map | Easy Modbus" % (mid, label)
+        title = model_title(mid, label)
         question = "SunSpec model %d: %s" % (mid, label)
-        description = ("SunSpec model %d (%s): all %d points with register offsets, types, units, scale factors and %s. "
-                       "CSV and JSON download, plus a Home Assistant generator." % (
-                           mid, label, n_pts, "repeating groups" if g.get("groups") else "not-implemented values"))
+        description = model_description(mid, label, n_pts, bool(g.get("groups")))
         def _norm(t):
             return re.sub(r"\b(model|the)\b|[^a-z0-9]", "", t.lower())
         extra = desc0 if desc0 and _norm(desc0) != _norm(label) else ""
@@ -421,7 +462,7 @@ def build(write, page):
   <p class="muted">%d models. Source: SunSpec Alliance model definitions, <a href="https://github.com/sunspec/models">github.com/sunspec/models</a>
   (Apache License 2.0), commit 90b4a33 (20 August 2026).</p>""" % ("\n\n".join(secs), len(models))
     write("sunspec/index.html", dated(page(
-        "sunspec/index", "All SunSpec models: register maps for every model ID | Easy Modbus",
+        "sunspec/index", "SunSpec register maps for every model ID | Easy Modbus",
         "Every SunSpec model, point by point",
         "<p>All %d official SunSpec information models, from Common (1) and the inverter models (101-113) to meters (201-220), "
         "the 700-series DER models and batteries (801-809). Each page lists every point with its offset, type, units and scale factor, "
@@ -430,8 +471,8 @@ def build(write, page):
         [("sunspec-register-dump-reader", "SunSpec register dump reader"),
          ("sunspec-home-assistant-generator", "SunSpec to Home Assistant generator"),
          ("solar/index", "Solar inverter and home battery Modbus hub")],
-        "Reference pages for all %d official SunSpec Modbus models: every point with offset, type, units and scale factor, "
-        "repeating groups explained, CSV and JSON downloads." % len(models))))
+        "All %d official SunSpec Modbus models, one page each: every point with offset, type, units and scale factor, "
+        "plus CSV and JSON downloads." % len(models))))
     paths.insert(0, "sunspec/index.html")
     llms.insert(0, "- [All SunSpec models](%s/sunspec/index): reference pages for every official SunSpec model." % BASE_URL)
     return paths, llms

@@ -28,9 +28,9 @@ G = []
 # ---------------------------------------------------------------- Home Assistant
 G.append(dict(
     slug="guides/modbus-to-home-assistant",
-    title="How to add a Modbus device to Home Assistant (step by step) | Easy Modbus",
+    title="How to add a Modbus device to Home Assistant | Easy Modbus",
     question="How do I add a Modbus device to Home Assistant?",
-    description="Step-by-step with screenshots: pick your device in the free generator, tick the registers, copy the Modbus configuration into Home Assistant, restart, and find your sensors.",
+    description="Step-by-step with screenshots: pick your device in the free generator, tick the registers, paste the Modbus config into Home Assistant and find your sensors.",
     answer_html="""<p>Home Assistant reads Modbus devices from a <code>modbus:</code> block in
     <code>configuration.yaml</code>. Writing that block by hand means looking up every register address, data type, scale and
     word order. The free <a href="../modbus-config-generator.html">Home Assistant generator</a> writes it for you from the
@@ -120,9 +120,9 @@ G.append(dict(
 # ---------------------------------------------------------------- frames
 G.append(dict(
     slug="guides/how-to-read-a-modbus-frame",
-    title="How to build and read a Modbus frame (RTU, TCP, ASCII) | Easy Modbus",
+    title="How to build and read a Modbus frame | Easy Modbus",
     question="How do I build or read a raw Modbus message?",
-    description="Step-by-step with screenshots: build a Modbus request with the CRC filled in, or paste bytes from a capture and see what each one means and whether the checksum is right.",
+    description="Step-by-step with screenshots: build a Modbus RTU, TCP or ASCII request with the CRC filled in, or paste captured bytes and see what each one means.",
     answer_html="""<p>A Modbus message is a short run of bytes: who it is for, what to do, which register, how many, and a
     checksum. The free <a href="../modbus-frame-builder-decoder.html">frame builder and decoder</a> builds a request for you with the
     checksum filled in, and takes bytes you paste from a serial monitor or Wireshark and explains each one.</p>""",
@@ -177,7 +177,7 @@ G.append(dict(
 # ---------------------------------------------------------------- grouping
 G.append(dict(
     slug="guides/speed-up-modbus-polling",
-    title="How to make Modbus polling faster: group your reads | Easy Modbus",
+    title="Make Modbus polling faster: group your reads | Easy Modbus",
     question="How do I make Modbus polling faster?",
     description="Step-by-step with screenshots: paste the registers you need and get the fewest Modbus read requests, with the time saved at your baud rate.",
     answer_html="""<p>Most of the time in a Modbus poll is spent on the overhead of each request, not on the data. Reading
@@ -219,7 +219,7 @@ G.append(dict(
 # ---------------------------------------------------------------- word order + scale
 G.append(dict(
     slug="guides/modbus-value-wrong-word-order-and-scale",
-    title="Modbus value wrong? Find the word order and scale | Easy Modbus",
+    title="Modbus value wrong? Find the word order and scale",
     question="My Modbus value is wrong: how do I find the word order and scale?",
     description="Step-by-step with screenshots: enter the raw registers and the number the device shows, and find which data type, word order (ABCD, CDAB) and scale gives it.",
     answer_html="""<p>A 32-bit number takes two Modbus registers, and manufacturers store the two halves in different orders.
@@ -262,7 +262,7 @@ G.append(dict(
 # ---------------------------------------------------------------- calibration
 G.append(dict(
     slug="guides/calibrate-sensor-slope-intercept",
-    title="Calibrate a sensor: slope and intercept from two points | Easy Modbus",
+    title="Calibrate a sensor: slope and intercept from two points",
     question="How do I calibrate a sensor with slope and intercept?",
     description="Step-by-step with a screenshot: measure two known points, enter them, and get the slope and intercept that turn a raw sensor reading into the real value.",
     answer_html="""<p>A sensor's raw reading usually relates to the real value by a straight line:

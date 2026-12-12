@@ -65,9 +65,9 @@ def register(GUIDES):
     n, maps_html = _hub_body()
     GUIDES.append(dict(
         slug="solar/index",
-        title="Solar inverter and home battery Modbus register maps + Home Assistant | Easy Modbus",
+        title="Solar inverter and home battery Modbus register maps",
         question="Solar inverter and home battery Modbus maps for Home Assistant",
-        description="Verified Modbus register maps for solar inverters, hybrid inverters, home batteries and SunSpec meters, with Home Assistant files that apply scale factors and stay read-only unless you opt in.",
+        description="Modbus register maps for solar inverters, hybrid inverters, home batteries and SunSpec meters, with Home Assistant files that apply the scale factors.",
         answer_html="""<p>This is the solar corner of the Easy Modbus library: register maps for inverters, home batteries,
     charge controllers and SunSpec meters, each checked line by line against the maker's own document before it is published.
     Every map has a CSV and JSON download and a button that writes the Home Assistant file for you. Generated files are
@@ -112,9 +112,9 @@ def register(GUIDES):
 
     GUIDES.append(dict(
         slug="guides/rs485-vs-tcp-solar-modbus",
-        title="RS-485 or Modbus TCP for a solar inverter or battery? | Easy Modbus",
+        title="RS-485 or Modbus TCP for a solar inverter or battery?",
         question="Should I connect my inverter over RS-485 or Modbus TCP?",
-        description="When to use the inverter's network port (Modbus TCP) and when to wire RS-485 through a USB adapter or an RS-485-to-Ethernet gateway, with the wiring rules that save a weekend.",
+        description="When to use the inverter's network port (Modbus TCP) and when to wire RS-485 through a USB adapter or gateway, with the wiring rules that save a weekend.",
         answer_html="""<p>If the inverter or battery offers Modbus TCP on its own network port, use that: no extra hardware,
     no wiring, and the device's documentation usually names the port and unit ID. Use RS-485 when the device only has a serial
     port, when TCP has to be switched on by an installer, or when the network port is busy with the maker's cloud link. RS-485 needs
@@ -161,9 +161,9 @@ def register(GUIDES):
 
     GUIDES.append(dict(
         slug="guides/solarman-stick-vs-direct-modbus",
-        title="Inverter WiFi logger stick or direct Modbus for Home Assistant? | Easy Modbus",
+        title="Inverter WiFi stick or direct Modbus for Home Assistant?",
         question="Should I read my inverter through its WiFi logger stick or over direct Modbus?",
-        description="What the plug-in WiFi data logger on many hybrid inverters does, how Home Assistant can read through it, and why a direct RS-485 or TCP connection is usually more reliable.",
+        description="What the plug-in WiFi data logger on many hybrid inverters does, how Home Assistant reads through it, and why direct RS-485 or TCP is usually more reliable.",
         answer_html="""<p>Many hybrid inverters ship with a plug-in WiFi or LAN data logger ("stick") that sends data to the maker's cloud.
     Some of those loggers also answer local requests that carry Modbus frames inside the logger's own protocol, and community
     Home Assistant integrations use that. It works without any wiring, but you depend on the logger's firmware. A direct
@@ -199,9 +199,9 @@ def register(GUIDES):
 
     GUIDES.append(dict(
         slug="guides/read-battery-state-of-charge-modbus",
-        title="How to read home battery state of charge over Modbus | Easy Modbus",
+        title="Read home battery state of charge over Modbus | Easy Modbus",
         question="How do I read my battery's state of charge over Modbus?",
-        description="Where battery state of charge lives in SunSpec (models 124 and 802) and in maker-specific maps, how scale factors change the number, and how to show it in Home Assistant as a battery sensor.",
+        description="Where battery state of charge lives in SunSpec (models 124 and 802) and maker maps, how scale factors change it, and how to show it in Home Assistant.",
         answer_html="""<p>State of charge (SoC) is almost always a single 16-bit register holding a percentage. On SunSpec devices it is
     <code>ChaState</code> in the storage model 124 or <code>SoC</code> in the battery model 802, and you must multiply it by ten to the power of
     its scale-factor register (<code>ChaState_SF</code> or <code>SoC_SF</code>). On maker-specific maps the document gives a fixed scale such as
@@ -234,9 +234,9 @@ def register(GUIDES):
 
     GUIDES.append(dict(
         slug="guides/modbus-solar-home-assistant-energy-dashboard",
-        title="Modbus inverter data in the Home Assistant Energy dashboard | Easy Modbus",
+        title="Modbus inverter data in the Home Assistant Energy dashboard",
         question="How do I get Modbus inverter data into the Home Assistant Energy dashboard?",
-        description="The Energy dashboard needs energy sensors (kWh or Wh) with the right device and state class. How to use the inverter's energy counters, and what to do when the map only has power.",
+        description="The Energy dashboard needs kWh or Wh sensors with the right device and state class. How to use the inverter's energy counters, and what to do with only power.",
         answer_html="""<p>The Energy dashboard only accepts energy sensors: a unit of Wh or kWh, <code>device_class: energy</code> and a
     <code>state_class</code> of <code>total_increasing</code> (or <code>total</code>). Use the inverter's own energy counters (lifetime yield, grid import,
     grid export, battery charge and discharge) where the map has them. If it only has power in watts, add a Riemann sum

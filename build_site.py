@@ -1502,7 +1502,7 @@ GUIDES.append(dict(
     slug="guides/how-to-write-to-a-modbus-register",
     title="How to write to a Modbus register safely | Easy Modbus",
     question="How do I write to a Modbus register safely, and put it back afterwards?",
-    description="How to write a value to a Modbus holding register or coil: which function code to use, how scaling and word order change the raw value, reading it back, and putting it back.",
+    description="How to write a value to a Modbus holding register or coil: which function code to use, how scaling and word order change the raw value, and reading it back.",
     answer_html="""<p>Use <strong>function code 06</strong> to write one holding
     register, <strong>16</strong> to write several (a 32-bit value needs two, so it is
     always 16), and <strong>05</strong> to switch a single coil. Before writing,
@@ -1597,7 +1597,7 @@ GUIDES.append(dict(
     slug="guides/modbus-poll-alternative",
     title="Free Modbus Poll alternatives | Easy Modbus",
     question="What is a good free alternative to Modbus Poll?",
-    description="Modbus Poll is a paid Windows master with a time-limited trial. The free tools people use instead, what they are good at, and the step none of them does for you.",
+    description="Modbus Poll is a paid Windows master with a time-limited trial. The free tools people use instead, what each is good at, and the step none of them does.",
     answer_html="""<p>Modbus Poll is a good, mature Modbus master, and if you live
     at a Windows desk it is worth what it costs. But it is paid, Windows-only, and a
     master only &mdash; simulating a slave is a second product (Modbus Slave) bought
@@ -2124,7 +2124,7 @@ GUIDES.append(dict(
     slug="guides/read-eastron-sdm-modbus",
     title="Read Eastron SDM120/SDM630 over Modbus | Easy Modbus",
     question="How do I read an Eastron SDM power meter over Modbus?",
-    description="Eastron SDM120/SDM220/SDM630 meters report each value as a 32-bit float over Modbus. The settings, function code, word order, and how to read them over a network.",
+    description="Eastron SDM120/SDM220/SDM630 meters send each value as a 32-bit float. The Modbus settings, function code, word order, and how to read them over a network.",
     answer_html="""<p>Eastron's SDM range &mdash; the SDM120, SDM220, SDM630 and their
     relatives &mdash; is one of the most common Modbus devices in the field, and it is
     refreshingly consistent: <strong>every measurement is a 32-bit IEEE-754 float</strong>,
@@ -2483,8 +2483,8 @@ INDEX = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<title>Modbus Register Maps &amp; Lists, Free | Easy Modbus</title>
-<meta name="description" content="Free Modbus register maps for {{NMODELS}} meters, drives, generator controllers, inverters and HVAC units: 0-based addresses, data types, word order, scaling. CSV/JSON.">
+<title>Modbus Register Maps for Meters, Drives &amp; More | Easy Modbus</title>
+<meta name="description" content="Free Modbus register maps for {{NMODELS}} meters, drives, inverters, generator controllers and HVAC units: addresses, data types, word order, scaling.">
 <link rel="canonical" href="{{BASE}}/index.html">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="HxMj_NPDl3R9Axg40Y-NMb3WkXU5nK-otX92OkhI3Z4">
