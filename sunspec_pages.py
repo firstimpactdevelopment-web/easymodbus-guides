@@ -388,13 +388,14 @@ def model_title(mid, label):
 
 def model_description(mid, label, n_pts, has_groups):
     """Meta description, at most DESC_MAX characters; longer labels get the shorter wording."""
-    head = "SunSpec model %d (%s): all %d points with register offsets, types, units" % (mid, label, n_pts)
+    lab = label if len(label) <= 40 else _short_label(label, 40)  # comma, not brackets: labels have their own (...)
+    head = "SunSpec model %d, %s: all %d points with register offsets, types, units" % (mid, lab, n_pts)
     extra = "repeating groups" if has_groups else "not-implemented values"
     for d in (head + ", scale factors and %s. CSV/JSON download and a Home Assistant generator." % extra,
               head + " and scale factors. CSV/JSON download and a Home Assistant generator.",
               head + " and scale factors. CSV and JSON download.",
-              "SunSpec model %d (%s): %d points with offsets, types, units and scale factors. CSV and JSON download." % (
-                  mid, label, n_pts)):
+              "SunSpec model %d, %s: %d points with offsets, types, units and scale factors. CSV and JSON download." % (
+                  mid, lab, n_pts)):
         if len(d) <= DESC_MAX:
             return d
     return d
