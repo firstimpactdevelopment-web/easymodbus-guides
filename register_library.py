@@ -146,10 +146,23 @@ def load_crosslinks(models):
 
 
 def crosslinks_html(m):
-    out = []
+    """Links that share a sentence are joined into it ("... A, B and C on Easy BACnet.")."""
+    groups = []
     for e in m.get("_xlinks") or []:
-        before, _, after = e["sentence_en"].partition("{a}")
-        out.append('%s<a href="%s">%s</a>%s' % (esc(before), esc(e["to_url"]), esc(e["to_label"]), esc(after)))
+        for g in groups:
+            if g[0] == e["sentence_en"]:
+                g[1].append(e)
+                break
+        else:
+            groups.append((e["sentence_en"], [e]))
+    out = []
+    for sentence, es in groups:
+        if len(es) > 1:
+            sentence = sentence.replace(" register map on ", " register maps on ").replace(" points list on ", " points lists on ")
+        before, _, after = sentence.partition("{a}")
+        links = ['<a href="%s">%s</a>' % (esc(e["to_url"]), esc(e["to_label"])) for e in es]
+        a = links[0] if len(links) == 1 else ", ".join(links[:-1]) + " and " + links[-1]
+        out.append(esc(before) + a + esc(after))
     return "<p>%s</p>" % " ".join(out) if out else ""
 
 
