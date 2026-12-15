@@ -106,7 +106,52 @@
   ],
   "gotchas": [
    "New RS485 settings take effect only after the update command 3052h or a power cycle."
-  ]
+  ],
+  "startup": [
+   "Power the WM down before fitting or removing the RS485 communication module (M C 485 232) on the base; modules are joined and separated only with supply and load disconnected.",
+   "Wire the RS485 two-wire bus in parallel. Terminate only the last analyzer with a jumper between B+ and T on the module, and terminate the host end as well, even on a short point-to-point run.",
+   "On a WM20, check the rotary selector on the back of the main unit is at position 1; at position 7 the configuration is locked and neither the keypad nor software can change settings.",
+   "Open the programming menu (on a WM30 or WM40, hold the programming key for at least 2 s) and enter the password at the first page (Password? on a WM20). CHANGE PAS on the WM30, Change pass on the WM20, sets a new value from 0 to 9999.",
+   "On a WM20, enable the M C 485 232 module by hand in the Modules page; the Ethernet, BACnet and Profibus modules are detected and enabled automatically. The manual notes the RS485/RS232 module is enabled only if no other communication module is fitted.",
+   "Set System, Ct ratio and Pt ratio (1 to 9999 from the keypad; a 300/5 A CT is entered as 60).",
+   "In the RS485232 sub-menu set Address (1-247), Baudrate (9.6/19.2/38.4/115.2 kbps) and Parity (None/Odd/Even); the port runs 8 data bits and 1 stop bit.",
+   "First read: input register 000Bh (manual 300012, wire address 11). It returns 65 on a WM30, 66 on a WM40 and 98 on a WM20. Then read V L1-N at 0050h (manual 300081, wire 80) as a float.",
+   "On a WM20 or WM30, if you change the serial settings over Modbus instead (1130h-1132h, wire 4400-4402; the protocol lists these for WM30 and WM20 only), write 1 to 3052h (wire 12370) or power-cycle, then wait at least 6 s before talking at the new settings."
+  ],
+  "field_notes": [
+   "On WM20 and WM30 the RS485 setting codes written over Modbus start at 0: baud 0=9600, 1=19200, 2=38400, 3=115200 and parity 0=none, 1=odd, 2=even. Unknown values fall back to 0, and an address outside 1-247 is set to 1.",
+   "Allow up to 1000 ms for a reply. The protocol gives a typical answer time of 23 ms at 9600 bps and under 4 ms at 115200 bps. After 2-3 missed replies, treat the unit as offline or wrongly addressed.",
+   "Phase sequence at 008Eh (wire 142) is a float, not a code: +1 means L1-L2-L3 and -1 means wrong sequence. The display also has a phase-sequence error icon.",
+   "Alarms are user-set virtual alarms, not fixed codes. Their on/off states are bits in status register 4000h (manual 316385, wire 16384, not in this map): bit 0 = alarm 1 and so on. Bits 0-1 exist on all three models, bits 2-3 on WM30/WM40, bits 4-15 on WM40 only.",
+   "EEEE on the display means a value is over its maximum, often because CT or VT ratios are wrong. A virtual alarm can still trip on a variable showing EEEE, so check the CT/VT settings before chasing a false alarm.",
+   "CT and VT ratios are floats at 1018h and 101Ah (manual 304121 and 304123, wire 4120 and 4122), range 1.0 to 9999.0. They are not in this map; read them when energy totals look off by a fixed factor.",
+   "On a WM20 the total energy meters can be reset from the keypad (Energy pos / Energy neg in the Reset sub-menu, password needed), but partial meters are reset only over communication.",
+   "To see whether traffic reaches the unit, watch the RX/TX icon on the display and the RX/TX LEDs on the communication module."
+  ],
+  "sources": [
+   {
+    "title": "WM20-WM30-WM40 Communication Protocol",
+    "doc_number": "Internal version rev. 4.0",
+    "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/OTHERSTUFF/COMPRO/WM20_WM30_WM40_CP.pdf",
+    "pages": "functions and broadcast pp. 4, 8; RS485 notes and timing p. 9; data format p. 10; ID codes p. 12; phase sequence p. 13; CT/VT ratio registers p. 24; RS485 module registers pp. 26-27; commands pp. 37-39; virtual alarm status p. 39"
+   },
+   {
+    "title": "WM20 Instruction manual (02/05/2022)",
+    "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/MANUALS/ENG/WM20_IM_USE.pdf",
+    "pages": "rotary selector and lock icon pp. 9-10; settings menu pp. 14-16; resets and troubleshooting pp. 21-22; module enabling p. 26"
+   },
+   {
+    "title": "WM30 96 instruction manual (programming and use)",
+    "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/MANUALS/ENG/WM30_IM_USE.pdf",
+    "pages": "keypad and programming access p. 3; display icons p. 4; programming menu and module handling p. 9; RS485 termination and module LEDs p. 20 (PDF page numbers)"
+   },
+   {
+    "title": "WM40 96 instruction manual (programming and use)",
+    "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/MANUALS/ENG/WM40_IM_USE.pdf",
+    "pages": "RS485 termination and mounting p. 22; RS485 module data format and unit load p. 25 (PDF page numbers)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "registers": [
   {

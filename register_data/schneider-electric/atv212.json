@@ -1386,7 +1386,43 @@
    "FA00/FA01 are not retained: after a power loss the drive comes back with no communication priority and a zero reference until the master writes them again.",
    "CMOd and FMOd can only be changed while the drive is stopped; a write while running returns exception 04.",
    "F803 = 0 or F851 = 1 disables communication-loss protection; use only for commissioning."
-  ]
+  ],
+  "startup": [
+   "With the drive powered off, run RS-485 double-shielded twisted-pair cable (Schneider TSX CSA type, 100 m maximum) to the open-style terminal (B +, A -, GND, SCR shield). Setting SW103 to Term switches in the drive's built-in 120 ohm termination resistor. Only move the switches with power off.",
+   "Leave the RJ45 socket for the graphic display unless the master has to use it. It is set up for the display at the factory. To command over RJ45, set F807 = 0 with the drive stopped. On RJ45, wire only D0, D1 and common, because pin 7 carries 10 Vdc for the display.",
+   "In [PROGRAMMING MENU] > [COMMUNICATION MENU] COM, set F802 (1-247, unique on the trunk), then F820/F821 (or F800/F801 for RJ45). Set F829 = 1 [Mdb RTU] on the open-style port. F829 only applies when F807 = 1. F802, F803 and F807 act as soon as they are set; baud, parity and F829 only after a power cycle, so cycle power now.",
+   "First test read: function 3, quantity 1, at FE45 Command mode status (wire 65093) and FE46 Setpoint mode status (wire 65094). With factory CMOd/FMOd they show 0 (terminal board) and 1 (VIA). Once serial communication is the source they show 2 and 4.",
+   "Pick the control scheme with the site: CMOd = 2 / FMOd = 4 (drive stopped); terminals in CMOd/FMOd with FA00 bits 15/14 taking priority; LI R set to 48 [Forced local] (F112 = 48) to hand control back to the terminals; or F112 = 38 [Frequency source] with F207 as the second speed source (commands from Modbus, setpoint switched by LI R).",
+   "Set the comm-loss behaviour: F803 time-out (factory 3 s) and F851 (factory 4 = trip). The timer only arms after the first valid frame addressed to this drive. A drive that has never heard from the master will not trip on comm loss. The manuals disagree on F851 values 0-3: the Modbus manual (p. 29) says they avoid an Err8 trip, while a note in the programming manual (p. 149) says only setting 1 is honoured on Modbus and the rest trip. Pull the cable once during commissioning to see what this drive does.",
+   "First control write: write the speed to FA01 (wire 64001) in 0.01 Hz, for example 3000 = 30.00 Hz. Then write FA00 (wire 64000). Read back Fd01 (wire 64769): bit 10 = 1 means running, and bit 15 must be 0 (remote). A 1 in bit 15 means the drive is in local mode (operation panel), not taking remote commands.",
+   "Fault test: read FC90 (wire 64656), which returns 0 when healthy. After a trip, set bit 13 of FA00 to reset (keep the priority bits you use, e.g. E000h with bits 15/14 set). Then clear bit 13 and write the run command again."
+  ],
+  "field_notes": [
+   "FC90 and the trip history FE10-FE13 (wire 64656 and 65040-65043) return the decimal trip number, not the keypad text. The numbers have gaps: for example 24 = Err5, 27 = Err8, 14 = OL2, 29 = UC, 41 = EtYP. Use the fault table to decode them.",
+   "Comm loss shows as Err5 (value 24, [Com RJ45 fault]) when the RJ45 port is the command channel, and as Err8 (value 27, [Network error fault]) on the open-style port. Which code you see tells you which F807 channel the drive was listening to.",
+   "OL1 (drive overload) and OL2 (motor overload) cannot be reset until the calculated cooling time has run out: 30 s for OL1 and 120 s for OL2 after the trip. The programming manual says no external reset is accepted before then, so an earlier FA00 bit 13 reset will not clear them.",
+   "EtYP (value 41, [Drive fault]) is not cleared by a normal reset. The programming manual clears it with [Parameter reset] tYP = 6. tYP = 4 clears the trip history, so FE10-FE13 go blank after that.",
+   "A local-to-remote change (LOC/REM key) makes the drive act at once on whatever remote run command and reference are present. So the master should already hold FA00/FA01 in the state it wants before anyone switches back to remote. F295 (bumpless, factory on) only covers the remote-to-local direction.",
+   "FC91 (wire 64657) holds pre-alarm bits. These do not stop the drive: bit 0 overcurrent, 1 drive overload, 2 motor overload, 3 overheat, 4 overvoltage, 5 main circuit undervoltage, 7 undercurrent, 8 over-torque, 10 run-hours reached. FE79 (wire 65145) flags fan life (bit 0), board life (bit 1) and DC capacitor life (bit 2).",
+   "The 2012 Modbus manual's trip table lacks codes that the 2025 programming manual lists: CApF, E-38, E-39, EPtF, M020 and pSrF. No register values are published for these, nor for Err1 and CFI2. If FC90 returns a number that is not in the table, note it together with the code on the keypad.",
+   "The two manuals disagree on value 47 (SOUt). Read in order, the Modbus manual's table pairs SOUt with 'VIA cable break'. The programming manual calls SOUt a permanent-magnet motor step-out and gives the VIA signal fault as E-18 (value 50). Check the keypad when 47 or 50 appears.",
+   "Status word Fd01 bit 1 = tripped (this includes retry and trip-hold states), bit 2 = alarm, bit 3 = MOFF (main circuit undervoltage), bit 13 = standby with ST on. FE01 (wire 65025) is the same word frozen at the last trip, which is handy for seeing what the drive was doing when it tripped."
+  ],
+  "sources": [
+   {
+    "title": "Altivar 212 Variable speed drives - Modbus communication manual",
+    "doc_number": "S1A53844 (09/2012)",
+    "url": "https://download.schneider-electric.com/files?p_Doc_Ref=S1A53844",
+    "pages": "Hardware and wiring pp. 12-14; communication parameters p. 20; control source options pp. 21-26; comm time-out and Mdb com stat p. 28; F851 p. 29; function limits p. 33; FA00/FA20 bits pp. 48-49; FA01 p. 50; status words pp. 51-52; FC91/FE79 p. 53; trip code table p. 54"
+   },
+   {
+    "title": "Altivar 212 Variable speed drives - Programming manual",
+    "doc_number": "S1A53838 (06/2025)",
+    "url": "https://download.schneider-electric.com/files?p_Doc_Ref=S1A53838",
+    "pages": "tYP parameter reset p. 66; CMOd/FMOd and F295 pp. 87-88; serial communication parameters pp. 148-149; detected fault table pp. 180-183; alarm and pre-alarm codes pp. 184-186; clearing faults (OL1/OL2 cooling time) p. 187"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "verified": {
   "date": "2026-10-25",

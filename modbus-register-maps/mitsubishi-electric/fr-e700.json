@@ -1264,7 +1264,37 @@
   ],
   "gotchas": [
    "Pr.122 = 0 (initial) makes the drive trip E.PUE the moment it goes to NET mode."
-  ]
+  ],
+  "startup": [
+   "Cable the RS-485 pairs to the PU connector: pin 3 RDA, 6 RDB (receive), 5 SDA, 4 SDB (send), 1/7 SG. Never link pins 2 and 8 (parameter unit power) between drives. For a 2-wire master, link the receive and send pins as the manual's two-wire figure shows.",
+   "A terminating resistor cannot be fitted in the PU connector, so run a multi-drop line through RS-485 distributors and put the 100 ohm terminator only at the drive farthest from the master.",
+   "Set Pr.549 = 1, Pr.117 station (1-247), Pr.118 speed (48, 96, 192 or 384 = 4800-38400 bps) and Pr.120 parity (0 = none with 2 stop bits, 1 = odd, 2 = even, both 1 stop bit).",
+   "Set Pr.122 before you go to NET mode (initial 0 trips E.PUE as soon as the drive switches to NET), and choose Pr.502 for the comms-loss reaction.",
+   "Make the PU connector the NET command source: Pr.550 = 2, or 9999 with no communication option fitted. Keep Pr.338 = 0 and Pr.339 = 0 so start and frequency commands come from the network.",
+   "Decide how NET mode is reached: Pr.340 = 1 or 10 starts the drive in NET mode, otherwise write H0014 to 40010 (wire 9) after each power-up or reset.",
+   "Reset the drive or cycle power; changed communication parameters are not used until a reset.",
+   "First read: 40010 (wire 9) = H0004 means NET mode; 40009 (wire 8) is status and 40501 (wire 500) the last fault. First command: write the speed to 40014 (wire 13, 0.01 Hz), then H0002 to 40009 (forward). Check 40201 (wire 200) and write H0000 to 40009 to drop the run command."
+  ],
+  "field_notes": [
+   "Pr.120 = 0 means no parity AND 2 stop bits on this drive. A master set to 8N1 sees framing errors. 8N1 is not offered: use even or odd parity with 1 stop bit, or no parity with 2 stop bits.",
+   "Speed is limited to 4800, 9600, 19200 or 38400 bps (Pr.118). With Pr.549 = 1 and Pr.118 = 384 the FR-PU04/FR-PU07 parameter unit no longer works, so change settings from the built-in panel.",
+   "A comms loss on this drive shows as E.PUE (PU disconnection), not E.SER. Pr.502: 0 or 3 = coast and trip, 1 = decelerate then trip with fault output, 2 = decelerate, show E.PUE without fault output, and restart automatically when comms return.",
+   "Writing to 40002 (wire 1) resets the drive and gets no reply; recovery takes about 1 s. Make sure the start command is off before any reset, or the motor restarts.",
+   "Fault records 40501-40508 (wire 500-507) keep the code in the low byte (H10 = E.OC1). Writing any value to 40501 clears all eight records. The E700 list is shorter than the A800 one; codes such as E.SER do not exist here.",
+   "On an FR-PU04 parameter unit, E.ILF, E.IOH, E.AIE, E.USB, E.PE2 and E.SAF all show as Fault 14 (E.14). The Modbus fault record still holds the real code (for example HC7 = E.AIE), so trust the register over the PU04 display.",
+   "Parity, framing, overrun, short-frame and CRC errors get no reply; each adds 1 to Pr.343 (wire 1342) and turns on the LF output if assigned. Exceptions are 01 function, 02 address (no parameter, or read/write not allowed), 03 value.",
+   "Response times: monitor, command and RAM frequency under 20 ms; parameter read/write and EEPROM frequency under 50 ms; parameter clear under 5 s. Space polls with these in mind on slow 4800-9600 bps lines.",
+   "The manual marks several monitors and fault items as depending on the build date (for example cumulative power 2 at 40263, wire 262). Check the drive's SERIAL number as the manual describes before relying on them on an older unit."
+  ],
+  "sources": [
+   {
+    "title": "FR-E700 Instruction Manual (Applied)",
+    "doc_number": "IB(NA)-0600277ENG-G",
+    "url": "https://dl.mitsubishielectric.com/dl/fa/document/manual/inv/ib0600277eng/ib0600277engg.pdf",
+    "pages": "Pr.340 p. 206; Pr.550/Pr.338/Pr.339 p. 207; PU connector pin-out p. 213; terminating resistor and two-wire connection pp. 214-215; reset after communication setup p. 216; computer-link fault data table p. 231; Modbus parameters Pr.117-Pr.549 and Pr.502 p. 234; specifications and data check time p. 235; exception codes and error check items p. 242; system registers and control word p. 243; fault history and fault code list p. 245; E.14 display on FR-PU04 p. 285; reset method p. 292; fault list p. 293; fault causes pp. 294-304 (printed page numbers; PDF page = printed + 2)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/mitsubishi-electric/fr-e700",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

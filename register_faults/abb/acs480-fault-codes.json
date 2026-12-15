@@ -1,0 +1,1179 @@
+{
+  "slug": "acs480-fault-codes",
+  "title": "ABB ACS480 fault and warning codes",
+  "short_title": "ACS480 fault codes",
+  "controller": "ACS480 general purpose drives (standard control program, embedded Modbus RTU)",
+  "applies_to": [
+    "acs480"
+  ],
+  "summary": "The ACS480 uses 4-digit hexadecimal event codes: faults are mostly numeric (2310 Overcurrent), warnings start with A, pump/compressor application events with D, and log-only events with B or 64FF. Faults latch, trip the drive and need a reset (some need a control unit reboot first); warnings clear themselves when the cause goes away.",
+  "reading": [
+    "Active faults: 04.01 Tripping fault at 400401 (wire 400), 04.02 and 04.03 at 400402-400403 (wire 401-402). Active warnings: 04.06-04.08 at 400406-400408 (wire 405-407). Stored: 04.11-04.13 latest faults (wire 410-412), 04.16 latest warning (wire 415).",
+    "These registers range 0000h-FFFFh with 1 = 1 scaling: the register returns the hex event code as a 16-bit number. The value column gives that number in decimal (2310h = 8976, A7CEh = 42958); show the register in hex to see the code as printed. 0 = none. Only the code is sent over fieldbus; auxiliary codes stay on the panel and in Drive composer.",
+    "Status word 400004 (wire 3, ABB Drives profile): bit 3 TRIPPED and bit 7 ALARM.",
+    "Reset over Modbus: rising edge of control word 400001 (wire 0) bit 7. Works whenever start/stop and reference come from the fieldbus; otherwise set 31.11 Fault reset selection = EFB MCW bit 7. A reset is logged as event 64FF."
+  ],
+  "registers": [
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 400,
+      "use": "04.01 Tripping fault"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 401,
+      "use": "04.02 Active fault 2"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 402,
+      "use": "04.03 Active fault 3"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 405,
+      "use": "04.06 Active warning 1"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 406,
+      "use": "04.07 Active warning 2"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 407,
+      "use": "04.08 Active warning 3"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 410,
+      "use": "04.11 Latest fault"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 411,
+      "use": "04.12 2nd latest fault"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 412,
+      "use": "04.13 3rd latest fault"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 415,
+      "use": "04.16 Latest warning"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 3,
+      "use": "Status word: bit 3 TRIPPED, bit 7 ALARM"
+    },
+    {
+      "model": "acs480",
+      "table": "holding_register",
+      "address": 0,
+      "use": "Control word: bit 7 RESET on 0->1 edge"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Faults",
+      "codes": [
+        {
+          "code": "1080",
+          "name": "Backup/Restore timeout",
+          "value": "4224"
+        },
+        {
+          "code": "1081",
+          "name": "Rating ID fault",
+          "causes": "Software could not read the drive rating ID.",
+          "value": "4225"
+        },
+        {
+          "code": "2310",
+          "name": "Overcurrent",
+          "causes": "Output current over internal limit.",
+          "value": "8976"
+        },
+        {
+          "code": "2330",
+          "name": "Earth leakage",
+          "causes": "Load unbalance, usually earth fault in motor or cable.",
+          "value": "9008"
+        },
+        {
+          "code": "2381",
+          "name": "IGBT overload",
+          "value": "9089"
+        },
+        {
+          "code": "3130",
+          "name": "Input phase loss",
+          "action": "Programmable: 31.21 Supply phase loss",
+          "value": "12592"
+        },
+        {
+          "code": "3181",
+          "name": "Wiring or earth fault",
+          "action": "Programmable: 31.23 Wiring or earth fault",
+          "value": "12673"
+        },
+        {
+          "code": "3210",
+          "name": "DC link overvoltage",
+          "value": "12816"
+        },
+        {
+          "code": "3220",
+          "name": "DC link undervoltage",
+          "causes": "Missing supply phase or blown fuse.",
+          "value": "12832"
+        },
+        {
+          "code": "3381",
+          "name": "Output phase loss",
+          "action": "Programmable: 31.19 Motor phase loss",
+          "value": "13185"
+        },
+        {
+          "code": "3385",
+          "name": "Autophasing",
+          "causes": "Autophasing routine failed; see auxiliary code.",
+          "value": "13189"
+        },
+        {
+          "code": "4110",
+          "name": "Control board temperature",
+          "value": "16656"
+        },
+        {
+          "code": "4210",
+          "name": "IGBT overtemperature",
+          "value": "16912"
+        },
+        {
+          "code": "4290",
+          "name": "Cooling",
+          "value": "17040"
+        },
+        {
+          "code": "42F1",
+          "name": "IGBT temperature",
+          "value": "17137"
+        },
+        {
+          "code": "4310",
+          "name": "Excess temperature",
+          "value": "17168"
+        },
+        {
+          "code": "4380",
+          "name": "Excess temperature difference",
+          "value": "17280"
+        },
+        {
+          "code": "4981",
+          "name": "External temperature 1",
+          "causes": "Editable message text.",
+          "value": "18817"
+        },
+        {
+          "code": "4982",
+          "name": "External temperature 2",
+          "causes": "Editable message text.",
+          "value": "18818"
+        },
+        {
+          "code": "5080",
+          "name": "Fan",
+          "causes": "Cooling fan feedback missing.",
+          "value": "20608"
+        },
+        {
+          "code": "5089",
+          "name": "SMT circuit malfunction",
+          "value": "20617"
+        },
+        {
+          "code": "5090",
+          "name": "STO hardware failure",
+          "value": "20624"
+        },
+        {
+          "code": "5091",
+          "name": "Safe torque off",
+          "action": "Programmable: 31.22 STO indication run/stop",
+          "value": "20625"
+        },
+        {
+          "code": "5092",
+          "name": "PU logic error",
+          "causes": "Power unit memory cleared.",
+          "value": "20626"
+        },
+        {
+          "code": "5093",
+          "name": "Rating ID mismatch",
+          "value": "20627",
+          "reset": "Cycle the power to the drive; it may need repeating.",
+          "causes": "Drive hardware does not match the stored information, for example after a firmware update."
+        },
+        {
+          "code": "5094",
+          "name": "Measurement circuit temperature",
+          "value": "20628"
+        },
+        {
+          "code": "5098",
+          "name": "I/O communication loss",
+          "value": "20632"
+        },
+        {
+          "code": "50A0",
+          "name": "Fan",
+          "causes": "Fan stuck or disconnected.",
+          "value": "20640"
+        },
+        {
+          "code": "5682",
+          "name": "Power unit lost",
+          "causes": "Link between control unit and power unit lost.",
+          "value": "22146"
+        },
+        {
+          "code": "5691",
+          "name": "Measurement circuit ADC",
+          "value": "22161"
+        },
+        {
+          "code": "5692",
+          "name": "PU board powerfail",
+          "value": "22162"
+        },
+        {
+          "code": "5693",
+          "name": "Measurement circuit DFF",
+          "value": "22163"
+        },
+        {
+          "code": "5697",
+          "name": "Charging feedback",
+          "value": "22167"
+        },
+        {
+          "code": "5698",
+          "name": "Unknown PU fault",
+          "value": "22168"
+        },
+        {
+          "code": "6181",
+          "name": "FPGA version incompatible",
+          "reset": "Reboot control unit (96.08 Control board boot or power cycle)",
+          "value": "24961"
+        },
+        {
+          "code": "6200",
+          "name": "Checksum mismatch",
+          "value": "25088"
+        },
+        {
+          "code": "6306",
+          "name": "FBA A mapping file",
+          "value": "25350"
+        },
+        {
+          "code": "6481",
+          "name": "Task overload",
+          "reset": "Reboot control unit (96.08 Control board boot or power cycle)",
+          "value": "25729"
+        },
+        {
+          "code": "6487",
+          "name": "Stack overflow",
+          "reset": "Reboot control unit (96.08 Control board boot or power cycle)",
+          "value": "25735"
+        },
+        {
+          "code": "64A1",
+          "name": "Internal file load",
+          "reset": "Reboot control unit (96.08 Control board boot or power cycle)",
+          "value": "25761"
+        },
+        {
+          "code": "64A4",
+          "name": "Rating ID fault",
+          "value": "25764"
+        },
+        {
+          "code": "64A6",
+          "name": "Adaptive program",
+          "causes": "Adaptive program error; see auxiliary code.",
+          "value": "25766"
+        },
+        {
+          "code": "64B1",
+          "name": "Internal SSW fault",
+          "reset": "Reboot control unit (96.08 Control board boot or power cycle)",
+          "value": "25777"
+        },
+        {
+          "code": "64B2",
+          "name": "User set fault",
+          "value": "25778"
+        },
+        {
+          "code": "64B3",
+          "name": "Macro parameterization error",
+          "value": "25779"
+        },
+        {
+          "code": "64E1",
+          "name": "Kernel overload",
+          "reset": "Reboot control unit (96.08 Control board boot or power cycle)",
+          "value": "25825"
+        },
+        {
+          "code": "6581",
+          "name": "Parameter system",
+          "causes": "Parameter load or save failed; try 96.07.",
+          "value": "25985"
+        },
+        {
+          "code": "6591",
+          "name": "Backup/Restore timeout",
+          "value": "26001"
+        },
+        {
+          "code": "65A1",
+          "name": "FBA A parameter conflict",
+          "value": "26017"
+        },
+        {
+          "code": "6681",
+          "name": "EFB comm loss",
+          "action": "Programmable: 58.14 Communication loss action",
+          "value": "26241"
+        },
+        {
+          "code": "6682",
+          "name": "EFB config file",
+          "value": "26242"
+        },
+        {
+          "code": "6683",
+          "name": "EFB invalid parameterization",
+          "value": "26243"
+        },
+        {
+          "code": "6684",
+          "name": "EFB load fault",
+          "value": "26244"
+        },
+        {
+          "code": "6685",
+          "name": "EFB fault 2",
+          "causes": "Reserved for the EFB protocol application.",
+          "value": "26245"
+        },
+        {
+          "code": "6686",
+          "name": "EFB fault 3",
+          "causes": "Reserved for the EFB protocol application.",
+          "value": "26246"
+        },
+        {
+          "code": "6882",
+          "name": "Text 32-bit table overflow",
+          "value": "26754"
+        },
+        {
+          "code": "6885",
+          "name": "Text file overflow",
+          "value": "26757"
+        },
+        {
+          "code": "7081",
+          "name": "Control panel loss",
+          "action": "Programmable: 49.05 Communication loss action",
+          "value": "28801"
+        },
+        {
+          "code": "7082",
+          "name": "I/O module comm loss",
+          "value": "28802"
+        },
+        {
+          "code": "7085",
+          "name": "Incompatible option module",
+          "value": "28805"
+        },
+        {
+          "code": "7086",
+          "name": "AI Overvoltage",
+          "value": "28806"
+        },
+        {
+          "code": "7087",
+          "name": "I/O module configuration",
+          "reset": "Aux 0001: reboot the control unit to activate the new switch position. Aux 0002: set the switches to a supported combination (see 05.99).",
+          "causes": "BIO-01 S1/S2 DIP switch moved after power-up (aux code 0001) or set to an unsupported combination (aux code 0002).",
+          "value": "28807"
+        },
+        {
+          "code": "7121",
+          "name": "Motor stall",
+          "action": "Programmable: 31.24 Stall function",
+          "value": "28961"
+        },
+        {
+          "code": "7122",
+          "name": "Motor overload",
+          "value": "28962"
+        },
+        {
+          "code": "7183",
+          "name": "BR excess temperature",
+          "value": "29059"
+        },
+        {
+          "code": "7192",
+          "name": "BC IGBT excess temperature",
+          "value": "29074"
+        },
+        {
+          "code": "7310",
+          "name": "Overspeed",
+          "value": "29456"
+        },
+        {
+          "code": "73B0",
+          "name": "Emergency ramp failed",
+          "value": "29616"
+        },
+        {
+          "code": "73F0",
+          "name": "Overfrequency",
+          "value": "29680"
+        },
+        {
+          "code": "7510",
+          "name": "FBA A communication",
+          "action": "Programmable: 50.02 FBA A comm loss func",
+          "value": "29968"
+        },
+        {
+          "code": "8001",
+          "name": "ULC underload fault",
+          "value": "32769"
+        },
+        {
+          "code": "8002",
+          "name": "ULC overload fault",
+          "value": "32770"
+        },
+        {
+          "code": "80A0",
+          "name": "AI supervision",
+          "action": "Programmable: 12.03 AI supervision function",
+          "value": "32928"
+        },
+        {
+          "code": "80B0",
+          "name": "Signal supervision 1",
+          "causes": "Editable message text.",
+          "value": "32944"
+        },
+        {
+          "code": "80B1",
+          "name": "Signal supervision 2",
+          "causes": "Editable message text.",
+          "value": "32945"
+        },
+        {
+          "code": "80B2",
+          "name": "Signal supervision 3",
+          "causes": "Editable message text.",
+          "value": "32946"
+        },
+        {
+          "code": "80B3",
+          "name": "Signal supervision 4",
+          "causes": "Editable message text.",
+          "value": "32947"
+        },
+        {
+          "code": "80B4",
+          "name": "Signal supervision 5",
+          "causes": "Editable message text.",
+          "value": "32948"
+        },
+        {
+          "code": "80B5",
+          "name": "Signal supervision 6",
+          "causes": "Editable message text.",
+          "value": "32949"
+        },
+        {
+          "code": "9081",
+          "name": "External fault 1",
+          "action": "Programmable: 31.01",
+          "causes": "Editable message text.",
+          "value": "36993"
+        },
+        {
+          "code": "9082",
+          "name": "External fault 2",
+          "action": "Programmable: 31.03",
+          "causes": "Editable message text.",
+          "value": "36994"
+        },
+        {
+          "code": "9083",
+          "name": "External fault 3",
+          "action": "Programmable: 31.05",
+          "causes": "Editable message text.",
+          "value": "36995"
+        },
+        {
+          "code": "9084",
+          "name": "External fault 4",
+          "action": "Programmable: 31.07",
+          "causes": "Editable message text.",
+          "value": "36996"
+        },
+        {
+          "code": "9085",
+          "name": "External fault 5",
+          "action": "Programmable: 31.09",
+          "causes": "Editable message text.",
+          "value": "36997"
+        },
+        {
+          "code": "D401",
+          "name": "Max cleaning fault",
+          "action": "Programmable: 83.35 Cleaning count fault",
+          "value": "54273"
+        },
+        {
+          "code": "D404",
+          "name": "Running dry",
+          "action": "Programmable: 82.20 Dry run protection",
+          "value": "54276"
+        },
+        {
+          "code": "D405",
+          "name": "Pipe fill-timeout",
+          "action": "Programmable: 82.25 Soft pipe fill supervision",
+          "value": "54277"
+        },
+        {
+          "code": "D40C",
+          "name": "Cavitation detected",
+          "value": "54284"
+        },
+        {
+          "code": "FA81",
+          "name": "Safe torque off 1",
+          "causes": "STO circuit 1 open.",
+          "value": "64129"
+        },
+        {
+          "code": "FA82",
+          "name": "Safe torque off 2",
+          "causes": "STO circuit 2 open.",
+          "value": "64130"
+        },
+        {
+          "code": "FF61",
+          "name": "ID run",
+          "causes": "Motor ID run did not complete; see auxiliary code.",
+          "value": "65377"
+        },
+        {
+          "code": "FF63",
+          "name": "STO diagnostics failure",
+          "reset": "Reboot control unit (96.08 Control board boot or power cycle)",
+          "value": "65379"
+        },
+        {
+          "code": "FF81",
+          "name": "FB A force trip",
+          "causes": "Trip command from fieldbus adapter A.",
+          "value": "65409"
+        },
+        {
+          "code": "FF8E",
+          "name": "EFB force trip",
+          "causes": "Trip command from the embedded fieldbus.",
+          "value": "65422"
+        }
+      ]
+    },
+    {
+      "name": "Warnings",
+      "codes": [
+        {
+          "code": "A2A1",
+          "name": "Current calibration",
+          "causes": "Current offset/gain calibration runs at next start.",
+          "value": "41633"
+        },
+        {
+          "code": "A2B1",
+          "name": "Overcurrent",
+          "causes": "Output current over internal limit; also earth fault or supply phase loss.",
+          "value": "41649"
+        },
+        {
+          "code": "A2B3",
+          "name": "Earth leakage",
+          "causes": "Load unbalance, usually an earth fault in motor or cable.",
+          "value": "41651"
+        },
+        {
+          "code": "A2B4",
+          "name": "Short circuit",
+          "causes": "Short circuit in motor cable or motor.",
+          "value": "41652"
+        },
+        {
+          "code": "A2BA",
+          "name": "IGBT overload",
+          "causes": "IGBT junction-to-case temperature too high.",
+          "value": "41658"
+        },
+        {
+          "code": "A3A1",
+          "name": "DC link overvoltage",
+          "causes": "DC voltage too high while stopped.",
+          "value": "41889"
+        },
+        {
+          "code": "A3A2",
+          "name": "DC link undervoltage",
+          "causes": "DC voltage too low while stopped.",
+          "value": "41890"
+        },
+        {
+          "code": "A3AA",
+          "name": "DC not charged",
+          "causes": "DC link not yet at operating level.",
+          "value": "41898"
+        },
+        {
+          "code": "A490",
+          "name": "Incorrect temperature sensor setup",
+          "value": "42128"
+        },
+        {
+          "code": "A491",
+          "name": "External temperature 1",
+          "causes": "Editable message text.",
+          "value": "42129"
+        },
+        {
+          "code": "A492",
+          "name": "External temperature 2",
+          "causes": "Editable message text.",
+          "value": "42130"
+        },
+        {
+          "code": "A4A0",
+          "name": "Control board temperature",
+          "value": "42144"
+        },
+        {
+          "code": "A4A1",
+          "name": "IGBT overtemperature",
+          "causes": "Estimated IGBT temperature excessive.",
+          "value": "42145"
+        },
+        {
+          "code": "A4A9",
+          "name": "Cooling",
+          "causes": "Drive module temperature excessive.",
+          "value": "42153"
+        },
+        {
+          "code": "A4B0",
+          "name": "Excess temperature",
+          "causes": "Power unit module temperature excessive.",
+          "value": "42160"
+        },
+        {
+          "code": "A4B1",
+          "name": "Excess temperature difference",
+          "value": "42161"
+        },
+        {
+          "code": "A4F6",
+          "name": "IGBT temperature",
+          "causes": "Drive IGBT temperature excessive.",
+          "value": "42230"
+        },
+        {
+          "code": "A581",
+          "name": "Fan",
+          "causes": "Cooling fan feedback missing.",
+          "value": "42369"
+        },
+        {
+          "code": "A5A0",
+          "name": "Safe torque off",
+          "action": "Programmable: 31.22 STO indication run/stop",
+          "value": "42400"
+        },
+        {
+          "code": "A5EA",
+          "name": "Measurement circuit temperature",
+          "value": "42474"
+        },
+        {
+          "code": "A5EB",
+          "name": "PU board powerfail",
+          "causes": "Power unit supply failure.",
+          "value": "42475"
+        },
+        {
+          "code": "A5ED",
+          "name": "Measurement circuit ADC",
+          "value": "42477"
+        },
+        {
+          "code": "A5EE",
+          "name": "Measurement circuit DFF",
+          "value": "42478"
+        },
+        {
+          "code": "A5EF",
+          "name": "PU state feedback",
+          "causes": "Output phase state does not match control signals.",
+          "value": "42479"
+        },
+        {
+          "code": "A5F0",
+          "name": "Charging feedback",
+          "causes": "Charging feedback signal missing.",
+          "value": "42480"
+        },
+        {
+          "code": "A682",
+          "name": "Flash erase speed exceeded",
+          "causes": "Flash memory written too often, e.g. cyclic parameter writes.",
+          "value": "42626"
+        },
+        {
+          "code": "A686",
+          "name": "Checksum mismatch",
+          "causes": "Parameter checksum differs from approved checksum (96.68-96.72).",
+          "value": "42630"
+        },
+        {
+          "code": "A6A4",
+          "name": "Motor nominal value",
+          "causes": "Motor parameters set incorrectly; see auxiliary code.",
+          "value": "42660"
+        },
+        {
+          "code": "A6A5",
+          "name": "No motor data",
+          "causes": "Group 99 not set.",
+          "value": "42661"
+        },
+        {
+          "code": "A6A6",
+          "name": "Voltage category unselected",
+          "value": "42662"
+        },
+        {
+          "code": "A6A7",
+          "name": "System time not set",
+          "value": "42663"
+        },
+        {
+          "code": "A6B0",
+          "name": "User lock is open",
+          "value": "42672"
+        },
+        {
+          "code": "A6B1",
+          "name": "User pass code not confirmed",
+          "value": "42673"
+        },
+        {
+          "code": "A6D1",
+          "name": "FBA A parameter conflict",
+          "value": "42705"
+        },
+        {
+          "code": "A6E5",
+          "name": "AI parametrization",
+          "causes": "AI current/voltage hardware setting does not match parameters; reboot needed after change.",
+          "value": "42725"
+        },
+        {
+          "code": "A6E6",
+          "name": "ULC configuration",
+          "causes": "User load curve configuration error.",
+          "value": "42726"
+        },
+        {
+          "code": "A780",
+          "name": "Motor stall",
+          "action": "Programmable: 31.24 Stall function",
+          "value": "42880"
+        },
+        {
+          "code": "A783",
+          "name": "Motor overload",
+          "causes": "Motor current too high (35.51-35.53).",
+          "value": "42883"
+        },
+        {
+          "code": "A784",
+          "name": "Motor disconnect",
+          "causes": "All three output phases disconnected.",
+          "value": "42884"
+        },
+        {
+          "code": "A793",
+          "name": "BR excess temperature",
+          "causes": "Brake resistor temperature over warning limit.",
+          "value": "42899"
+        },
+        {
+          "code": "A794",
+          "name": "BR data",
+          "causes": "Brake resistor data not given.",
+          "value": "42900"
+        },
+        {
+          "code": "A79C",
+          "name": "BC IGBT excess temperature",
+          "value": "42908"
+        },
+        {
+          "code": "A7A2",
+          "name": "Mechanical brake opening failed",
+          "value": "42914"
+        },
+        {
+          "code": "A7AB",
+          "name": "Extension I/O configuration failure",
+          "value": "42923"
+        },
+        {
+          "code": "A7AC",
+          "name": "I/O Module internal error",
+          "value": "42924"
+        },
+        {
+          "code": "A7C1",
+          "name": "FBA A communication",
+          "action": "Programmable: 50.02 FBA A comm loss func",
+          "value": "42945"
+        },
+        {
+          "code": "A7CE",
+          "name": "EFB comm loss",
+          "action": "Programmable: 58.14 Communication loss action",
+          "value": "42958"
+        },
+        {
+          "code": "A7EE",
+          "name": "Panel loss",
+          "action": "Programmable: 49.05 Communication loss action",
+          "value": "42990"
+        },
+        {
+          "code": "A88F",
+          "name": "Cooling fan",
+          "causes": "Fan maintenance timer limit exceeded.",
+          "value": "43151"
+        },
+        {
+          "code": "A891",
+          "name": "Limit word 1",
+          "causes": "A limit in 30.01 Limit word 1 is active.",
+          "value": "43153"
+        },
+        {
+          "code": "A892",
+          "name": "Torque limit word",
+          "causes": "Torque limitation active in 30.02.",
+          "value": "43154"
+        },
+        {
+          "code": "A8A0",
+          "name": "AI supervision",
+          "action": "Programmable: 12.03 AI supervision function",
+          "value": "43168"
+        },
+        {
+          "code": "A8A1",
+          "name": "RO life warning",
+          "causes": "Relay has switched more times than recommended.",
+          "value": "43169"
+        },
+        {
+          "code": "A8A2",
+          "name": "RO toggle warning",
+          "causes": "Relay output switching faster than recommended.",
+          "value": "43170"
+        },
+        {
+          "code": "A8B0",
+          "name": "ABB Signal supervision 1",
+          "causes": "Editable message text.",
+          "value": "43184"
+        },
+        {
+          "code": "A8B1",
+          "name": "ABB Signal supervision 2",
+          "causes": "Editable message text.",
+          "value": "43185"
+        },
+        {
+          "code": "A8B2",
+          "name": "ABB Signal supervision 3",
+          "causes": "Editable message text.",
+          "value": "43186"
+        },
+        {
+          "code": "A8B3",
+          "name": "ABB Signal supervision 4",
+          "causes": "Editable message text.",
+          "value": "43187"
+        },
+        {
+          "code": "A8B4",
+          "name": "ABB Signal supervision 5",
+          "causes": "Editable message text.",
+          "value": "43188"
+        },
+        {
+          "code": "A8B5",
+          "name": "ABB Signal supervision 6",
+          "causes": "Editable message text.",
+          "value": "43189"
+        },
+        {
+          "code": "A8BE",
+          "name": "ULC overload warning",
+          "action": "Programmable: 37.03 ULC overload actions",
+          "value": "43198"
+        },
+        {
+          "code": "A8BF",
+          "name": "ULC underload warning",
+          "value": "43199"
+        },
+        {
+          "code": "A981",
+          "name": "External warning 1",
+          "causes": "Editable message text.",
+          "value": "43393"
+        },
+        {
+          "code": "A982",
+          "name": "External warning 2",
+          "causes": "Editable message text.",
+          "value": "43394"
+        },
+        {
+          "code": "A983",
+          "name": "External warning 3",
+          "causes": "Editable message text.",
+          "value": "43395"
+        },
+        {
+          "code": "A984",
+          "name": "External warning 4",
+          "causes": "Editable message text.",
+          "value": "43396"
+        },
+        {
+          "code": "A985",
+          "name": "External warning 5",
+          "causes": "Editable message text.",
+          "value": "43397"
+        },
+        {
+          "code": "AF88",
+          "name": "Season configuration warning",
+          "value": "44936"
+        },
+        {
+          "code": "AF90",
+          "name": "Speed controller autotuning",
+          "value": "44944"
+        },
+        {
+          "code": "AFAA",
+          "name": "Autoreset",
+          "causes": "A fault is about to be auto-reset (group 31).",
+          "value": "44970"
+        },
+        {
+          "code": "AFE1",
+          "name": "Emergency stop (off2)",
+          "value": "45025"
+        },
+        {
+          "code": "AFE2",
+          "name": "Emergency stop (off1 or off3)",
+          "value": "45026"
+        },
+        {
+          "code": "AFE9",
+          "name": "Start delay",
+          "value": "45033"
+        },
+        {
+          "code": "AFEB",
+          "name": "Run enable missing",
+          "causes": "No run enable signal; check 20.12.",
+          "value": "45035"
+        },
+        {
+          "code": "AFED",
+          "name": "Enable to rotate",
+          "causes": "Enable to rotate not received within 240 s.",
+          "value": "45037"
+        },
+        {
+          "code": "AFF6",
+          "name": "Identification run",
+          "causes": "ID run will occur at next start.",
+          "value": "45046"
+        },
+        {
+          "code": "AFF8",
+          "name": "Motor heating active",
+          "causes": "Motor pre-heating active (21.16).",
+          "value": "45048"
+        }
+      ]
+    },
+    {
+      "name": "Warnings: application (PFC, pump, compressor)",
+      "codes": [
+        {
+          "code": "D501",
+          "name": "No more available PFC motors",
+          "value": "54529"
+        },
+        {
+          "code": "D502",
+          "name": "All motors interlocked",
+          "value": "54530"
+        },
+        {
+          "code": "D503",
+          "name": "VSD controlled PFC motor interlocked",
+          "value": "54531"
+        },
+        {
+          "code": "D505",
+          "name": "Max cleaning warning",
+          "action": "Programmable: 83.35 Cleaning count fault",
+          "value": "54533"
+        },
+        {
+          "code": "D506",
+          "name": "Pump cleaning not possible",
+          "value": "54534"
+        },
+        {
+          "code": "D507",
+          "name": "Pump cleaning needed",
+          "value": "54535"
+        },
+        {
+          "code": "D50A",
+          "name": "Running dry",
+          "action": "Programmable: 82.20 Dry run protection",
+          "value": "54538"
+        },
+        {
+          "code": "D50B",
+          "name": "Pipe fill-timeout",
+          "action": "Programmable: 82.25 Soft pipe fill supervision",
+          "value": "54539"
+        },
+        {
+          "code": "D511",
+          "name": "Cavitation control",
+          "value": "54545"
+        },
+        {
+          "code": "D58B",
+          "name": "Gas pressure outside limits",
+          "value": "54667"
+        },
+        {
+          "code": "D590",
+          "name": "Restart delay",
+          "causes": "Compressor restart delay running (21.40).",
+          "value": "54672"
+        },
+        {
+          "code": "D591",
+          "name": "Min. run time",
+          "causes": "Compressor minimum run time (21.41).",
+          "value": "54673"
+        },
+        {
+          "code": "D602",
+          "name": "Cavitation tune completed",
+          "value": "54786"
+        }
+      ]
+    },
+    {
+      "name": "Pure events (event log)",
+      "codes": [
+        {
+          "code": "64FF",
+          "name": "Fault reset",
+          "causes": "Event: a fault was reset from panel, PC tool, fieldbus or I/O."
+        },
+        {
+          "code": "B686",
+          "name": "Checksum mismatch",
+          "causes": "Event: parameter checksum differs from approved checksum."
+        },
+        {
+          "code": "B5A0",
+          "name": "STO event",
+          "action": "Programmable: 31.22 STO indication run/stop"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Programmable means the reaction (fault, warning or none) is chosen in the listed parameter.",
+    "Pure events (64FF, B686, B5A0) are recorded in the event log; the manual does not say they appear in the 04.xx registers, so they carry no value.",
+    "With 96.78 Legacy Modbus mapping (550 compatibility mode) enabled, supported registers follow the ACS550 layout (list pp. 477-479); check that list before relying on the 04.xx addresses above."
+  ],
+  "source": {
+    "title": "ACS480 standard control program firmware manual",
+    "doc_number": "3AXD50000047399 Rev G",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AXD50000047399&LanguageCode=en&DocumentPartId=1&Action=Launch",
+    "pages": "Fault tracing pp. 519-547 (indications and reset pp. 519-521, warnings pp. 522-535, faults pp. 536-547); group 04 p. 229; 31.11 p. 339; reset by control word p. 568; 96.78 pp. 461, 477"
+  },
+  "updated": "2026-12-14"
+}

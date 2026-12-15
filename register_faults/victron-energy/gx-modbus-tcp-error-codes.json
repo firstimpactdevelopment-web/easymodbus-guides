@@ -1,0 +1,231 @@
+{
+  "slug": "gx-modbus-tcp-error-codes",
+  "title": "Victron GX Modbus-TCP error codes (VE.Bus error and solar charger error registers)",
+  "short_title": "GX Modbus-TCP error codes",
+  "controller": "VE.Bus inverter/chargers (Multi, Quattro) and solar chargers read through a Victron GX device (Cerbo GX, Venus GX, CCGX, Ekrano GX)",
+  "applies_to": [
+    "gx-modbus-tcp"
+  ],
+  "summary": "A GX device publishes one numeric error code per product: register 32 on the VE.Bus unit ID for the inverter/charger and register 788 on each solar charger's unit ID. 0 means no error; any other value is the code listed below. The register list gives no reset command for these codes. Separate VE.Bus alarm flags sit in 34-36 (0 = OK, 1 = warning, 2 = alarm), and battery alarms in 268-274 (0 = no alarm, 2 = alarm).",
+  "reading": [
+    "VE.Bus error: function 3 or 4, unit ID of the VE.Bus service (see Available services), register 32 (0-based wire address 32, sent as printed), 1 register, uint16.",
+    "Solar charger error: unit ID of that solar charger, register 788 (wire address 788), 1 register, uint16. Each MPPT has its own unit ID, so poll each one.",
+    "Reset: the register list defines no Modbus reset for these codes. Register 33 (switch position: 1 = charger only, 2 = inverter only, 3 = on, 4 = off) is the VE.Bus mode control in this map."
+  ],
+  "registers": [
+    {
+      "model": "gx-modbus-tcp",
+      "table": "holding_register",
+      "address": 32,
+      "use": "VE.Bus error code (VE.Bus unit ID)"
+    },
+    {
+      "model": "gx-modbus-tcp",
+      "table": "holding_register",
+      "address": 788,
+      "use": "Solar charger error code (solar charger unit ID)"
+    },
+    {
+      "model": "gx-modbus-tcp",
+      "table": "holding_register",
+      "address": 31,
+      "use": "VE.Bus state (2 = Fault)"
+    },
+    {
+      "model": "gx-modbus-tcp",
+      "table": "holding_register",
+      "address": 775,
+      "use": "Solar charger state (2 = Fault)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "VE.Bus error (register 32)",
+      "codes": [
+        {
+          "code": "VE.Bus Error 1",
+          "value": "1",
+          "name": "Device switched off because another phase in the system switched off"
+        },
+        {
+          "code": "VE.Bus Error 2",
+          "value": "2",
+          "name": "New and old MK2 types mixed in the system"
+        },
+        {
+          "code": "VE.Bus Error 3",
+          "value": "3",
+          "name": "Not all, or more than, the expected devices found in the system"
+        },
+        {
+          "code": "VE.Bus Error 4",
+          "value": "4",
+          "name": "No other device detected"
+        },
+        {
+          "code": "VE.Bus Error 5",
+          "value": "5",
+          "name": "Overvoltage on AC-out"
+        },
+        {
+          "code": "VE.Bus Error 6",
+          "value": "6",
+          "name": "Error in DDC program"
+        },
+        {
+          "code": "7",
+          "value": "7",
+          "name": "VE.Bus BMS connected, which needs an Assistant, but no Assistant found"
+        },
+        {
+          "code": "VE.Bus Error 10",
+          "value": "10",
+          "name": "System time synchronisation problem"
+        },
+        {
+          "code": "VE.Bus Error 14",
+          "value": "14",
+          "name": "Device cannot transmit data"
+        },
+        {
+          "code": "VE.Bus Error 16",
+          "value": "16",
+          "name": "Dongle missing"
+        },
+        {
+          "code": "VE.Bus Error 17",
+          "value": "17",
+          "name": "A device took master status because the original master failed"
+        },
+        {
+          "code": "VE.Bus Error 18",
+          "value": "18",
+          "name": "AC overvoltage on a slave's output while already switched off"
+        },
+        {
+          "code": "VE.Bus Error 22",
+          "value": "22",
+          "name": "This device cannot work as a slave"
+        },
+        {
+          "code": "VE.Bus Error 24",
+          "value": "24",
+          "name": "Switch-over system protection started"
+        },
+        {
+          "code": "VE.Bus Error 25",
+          "value": "25",
+          "name": "Firmware incompatibility: a connected device's firmware is too old to work with this one"
+        },
+        {
+          "code": "VE.Bus Error 26",
+          "value": "26",
+          "name": "Internal error"
+        }
+      ]
+    },
+    {
+      "name": "Solar charger error (register 788)",
+      "codes": [
+        {
+          "code": "1",
+          "value": "1",
+          "name": "Battery temperature too high"
+        },
+        {
+          "code": "2",
+          "value": "2",
+          "name": "Battery voltage too high"
+        },
+        {
+          "code": "3",
+          "value": "3",
+          "name": "Battery temperature sensor miswired (+)"
+        },
+        {
+          "code": "4",
+          "value": "4",
+          "name": "Battery temperature sensor miswired (-)"
+        },
+        {
+          "code": "5",
+          "value": "5",
+          "name": "Battery temperature sensor disconnected"
+        },
+        {
+          "code": "6",
+          "value": "6",
+          "name": "Battery voltage sense miswired (+)"
+        },
+        {
+          "code": "7",
+          "value": "7",
+          "name": "Battery voltage sense miswired (-)"
+        },
+        {
+          "code": "8",
+          "value": "8",
+          "name": "Battery voltage sense disconnected"
+        },
+        {
+          "code": "9",
+          "value": "9",
+          "name": "Battery voltage wire losses too high"
+        },
+        {
+          "code": "17",
+          "value": "17",
+          "name": "Charger temperature too high"
+        },
+        {
+          "code": "18",
+          "value": "18",
+          "name": "Charger over-current"
+        },
+        {
+          "code": "19",
+          "value": "19",
+          "name": "Charger current polarity reversed"
+        },
+        {
+          "code": "20",
+          "value": "20",
+          "name": "Bulk time limit reached"
+        },
+        {
+          "code": "22",
+          "value": "22",
+          "name": "Charger temperature sensor miswired"
+        },
+        {
+          "code": "23",
+          "value": "23",
+          "name": "Charger temperature sensor disconnected"
+        },
+        {
+          "code": "34",
+          "value": "34",
+          "name": "Input current too high"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "These are the codes the Modbus register list itself defines for registers 32 and 788 (list 3.81). The register returns the number in the value column; 0 = no error.",
+    "Victron's register list labels code 7 without the 'VE.Bus Error' prefix."
+  ],
+  "source": {
+    "title": "Modbus-TCP register list (CCGX-Modbus-TCP-register-list-3.81.xlsx)",
+    "doc_number": "Register list 3.81, Rev 54",
+    "url": "https://www.victronenergy.com/upload/documents/CCGX-Modbus-TCP-register-list-3.81.xlsx",
+    "pages": "Sheet 'Field list' rows for addresses 31, 32, 34-36, 268-274, 775 and 788 (dbus-unit column lists the codes)"
+  },
+  "extra_sources": [
+    {
+      "title": "GX Modbus-TCP Manual (victronenergy.com live docs, page ccgx:modbustcp_faq)",
+      "url": "https://www.victronenergy.com/live/ccgx:modbustcp_faq",
+      "pages": "HTML page, sections 1 (enable), 2.2 (unit IDs, Available services), 3 (function codes), 5 (mapping example, register 3 = 2302), 6.2-6.3 (last error, exception codes), 8 Q3/Q5/Q7 (block reads, parallel units, dbus-modbustcp log)"
+    }
+  ],
+  "updated": "2026-12-14"
+}

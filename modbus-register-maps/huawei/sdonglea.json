@@ -916,7 +916,36 @@
   "gotchas": [
    "Several registers are marked as supported only on the 4G dongle.",
    "Writing 0 to 40205 sends the reset command."
-  ]
+  ],
+  "startup": [
+   "Confirm the dongle model (SDongleA-01, -02-CN or -03-xx) and that its firmware is V100R001C00SPC100 or later. Registers marked 'Supported only by SDongleA-4G' (traffic, IMEI, carrier, network mode) apply to the 4G dongle only.",
+   "Address the dongle itself with logical device ID 100. Inverters, the power meter and other devices behind it use IDs 1-247; ID 0 is the broadcast address and gets no reply.",
+   "List what sits behind the dongle with function 0x2B, MEI type 0x0E, ReadDevId code 03, object 0x87: it returns the number of devices, and objects 0x88 onward describe each one (model, software version, SN, device number).",
+   "First test read: ID 100, function 03, register 37410 (printed address = 0-based wire address), quantity 1. 2 = WLAN, 3 = 4G, 5 = WLAN-FE.",
+   "Then read 37498 with quantity 2 (U32, gain 1000 = kW, so 1 count = 1 W) for total PV input power, and 37502-37505 for grid and battery power.",
+   "Set the client response timeout to at least 5 s, the time after which Huawei's document treats a request as timed out, and keep each frame within 256 bytes (125 registers per read).",
+   "Set the clock: write 43006 (time zone in minutes) and 42900 (DST on/off) before relying on local time. 40500 takes the time as UTC epoch seconds; 43311 = 1 enables NTP (default disabled).",
+   "To rescan for devices, write 0 to 47413, then poll 37411 until it reads 0 (search completed); 2 means the search failed."
+  ],
+  "field_notes": [
+   "The time zone register 43006 ships at 480 minutes (GMT+8, Beijing) and DST is disabled, so plant times read wrong in other regions until both are set.",
+   "Battery power 37504 (INT32, 2 registers) is positive while the battery charges and negative while it discharges; check the sign before summing it with PV and load power.",
+   "Besides the standard exception codes, Huawei returns 0x80 'NO PERMISSION' when an operation is refused because authentication failed or permission expired.",
+   "A write of 0 to 40205 (Reset) gets a normal reply first and the reset follows about 3 s later. If the reply is a failure message, no restart happens.",
+   "The 11-register Device operation block at 47402 (not in this map) targets one device by its SN: operation 0 deletes inverters, operation 1 resets inverter alarms.",
+   "The device-list object 0x88 onward carries a 'device number' attribute where 0 is the master device that holds the Modbus card; use it with the SN to match the devices to their logical IDs.",
+   "Huawei's read example (pp. 15-16) sends logical device ID 00, which the addressing table calls broadcast, while the register section says the dongle is 100. If 37410 does not answer on ID 100, check which ID your firmware actually accepts before assuming a wiring or network fault."
+  ],
+  "sources": [
+   {
+    "title": "SDongleA V100R001C00 MODBUS Interface Definitions",
+    "doc_number": "Issue 05 (2022-07-06)",
+    "url": "https://community.symcon.de/uploads/short-url/qyJdcRAZ1Ks4UonBY9Ddh3kXA4Y.pdf",
+    "pages": "printed p. 2 (models, firmware), pp. 3-9 (register table: 37410/37411 p. 4, 37504 p. 5, 40205 and 43006 p. 6, 47402/47413 p. 9), p. 10 (broadcast 0, slave 1-247), p. 11 (256-byte frame), p. 12 (ID 100 = SDongleA, 5 s timeout), pp. 13-14 (exception codes incl. 0x80), pp. 15-16 (read example frame, ID 00, 0x89C0), pp. 23-26 (FC 0x2B device identifiers and device list, object 0x87)",
+    "unofficial": true
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/huawei/sdonglea",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

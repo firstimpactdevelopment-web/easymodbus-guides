@@ -101,7 +101,42 @@
   "gotchas": [
    "Modbus is carried on the RS485 port; M-Bus variants use M-Bus instead.",
    "Writes to unsupported registers are not rejected; read back to confirm."
-  ]
+  ],
+  "startup": [
+   "Wire the RS-485 pair to the communication terminals per the diagram printed on the meter (0.5-1 mm2 conductors, 0.25 Nm). Do this with mains off, per the install procedure.",
+   "Power up. If the warning symbol shows, check the logs in the Status menu. Under Instantaneous Values, confirm voltage, current and power factor are plausible and that power is positive for a consuming load.",
+   "Go to Settings > RS-485 and set the protocol to Modbus. The display returns to the default menu after the protocol change, so re-enter RS-485 and step with the down button through baud rate, address and parity.",
+   "First test read: function 3, 2 registers at 0x8900 (wire address 35072, serial number). Compare it with the serial number on the front label. Then read 4 registers at 0x5000 (wire 20480) and compare with the import energy on the display.",
+   "Read the type designation at 0x8960 (wire 35168, 6 registers ASCII) and check it against item 7 on the label. The B21 manual does not decode the designation into Silver, Bronze or Steel, so test-read the export, reactive and tariff registers you plan to map: a value the meter does not have comes back as FFFF.",
+   "Set the clock if the site uses tariffs by time or reads logs: write all 3 registers of Date/Time 0x8A00 (wire 35328, not in this map) in one function 16 request (bytes: year, month, day, hour, minute, second). A partial write is not possible. Then read Day of week at 0x8A03 (wire 35331) as a check.",
+   "If the BMS will switch an output: set the port to Communication out in Settings > I/O, then write 1 or 0 to 0x6300 (wire 25344) or 0x6301 (wire 25345) and read it back.",
+   "If the BMS will select tariffs: set the tariff source to Comm in Settings > Tariff, then write 1-4 to Current tariff 0x8A07 (wire 35335) and read it back."
+  ],
+  "field_notes": [
+   "The B21 comes in three subgroups. Silver has tariffs, fixed I/O, resettable registers, import/export and reactive. Bronze has import/export with active and reactive energy. Steel is active import only. On a Steel or Bronze meter, expect the points it lacks to read as invalid.",
+   "The RTC can raise 'Date Not Set' and 'Time Not Set' warnings in the Event Log, and an RTC read failure is logged as System Log code 53.",
+   "The Settings Log keeps at most 80 entries and does not wrap. Once full, new CT/VT or number-of-elements settings (0x8C04-0x8C0A, 0x8CE5) are refused. Avoid repeated test writes to these registers.",
+   "The LCD shows 6 digits and rolls over to zeros, while the internal register keeps more digits that Modbus returns. A Modbus value larger than the display shows is expected.",
+   "Up to 25 alarms are set through a selector block. Write the alarm number (1-25) to 0x8C60, then read or write quantity (0x8C61, OBIS code), thresholds (0x8C64, signed 64-bit ON then OFF, normal mapping scaling), delays (0x8C6C, 32-bit ms) and actions (0x8C70). Active alarms are logged as event codes 2013-2037.",
+   "One B21 manual edition (cover Revision C, 2022-06-16, 183 pages) lists error/information/warning/alarm flag words at 0x8A13/0x8A19/0x8A1F/0x8A25 and log readout blocks from 0x6500. A shorter 162-page file with the same cover label and Revision D (2025-11-07) do not. Test-read them on the actual meter before relying on them.",
+   "The operations block also has 'Reset Previous values' at 0x8F1F (wire 36639) and 'Reset Demand' at 0x8F20 (wire 36640). Like every 0x8F.. command, write the value 1.",
+   "Exception codes: 01 means the function is not supported (only 3, 6 and 16 are accepted); 03 means a malformed request; 04 means an internal meter error."
+  ],
+  "sources": [
+   {
+    "title": "B21 User Manual",
+    "doc_number": "2CMC485004M0201 Revision D (2025-11-07)",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485004M0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+    "pages": "PDF pages: meter types/label p. 12-13; install + verify steps p. 18-19; default settings p. 19; button use p. 28; I/O + alarm menus p. 29-30; RS-485 menu p. 31-32; protocol Table 4:3 p. 33; tariff source menu p. 34; display roll-over p. 37; logs p. 43-44; event codes p. 45-46; pulse output data p. 48; comms data p. 49; energy 5000 p. 65; exception codes p. 63; readable range / write rules p. 64; outputs 6300 p. 69; date/time 8A00 p. 70; settings 8C04-8CE5 p. 71; operations 8F00-8F20 p. 72; alarm configuration 8C60 p. 74-75; I/O values p. 75; tariff source 8C90 p. 77-78"
+   },
+   {
+    "title": "B21 User Manual (earlier edition: cover reads Revision C 2022-06-16, 183 pages; served by the ABB library as DocumentRevisionId=B)",
+    "doc_number": "2CMC485004M0201 Revision C (2022-06-16), 183-page edition",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485004M0201&LanguageCode=en&DocumentPartId=&Action=Launch&DocumentRevisionId=B",
+    "pages": "PDF pages: error/information/warning/alarm flag registers 8A13-8A28 p. 70; event log header/data block mapping 6500-681E, category values and readout steps p. 83-85"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "registers": [
   {

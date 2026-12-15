@@ -45,7 +45,12 @@
     "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/OTHERSTUFF/COMPRO/EM330_EM340_ET330_ET340_CP.pdf",
     "pages": "Data format p. 7; tables pp. 9-18"
   },
-  "related_link": {"before": "The M-Bus versions of these meters have no registers; they answer with self-describing data records. The", "anchor": "Carlo Gavazzi EM330/EM340 M-Bus points list", "url": "https://mbuslibrary.com/meters/carlo-gavazzi/em330-em340-m1", "after": "is on MbusLibrary."},
+  "related_link": {
+    "before": "The M-Bus versions of these meters have no registers; they answer with self-describing data records. The",
+    "anchor": "Carlo Gavazzi EM330/EM340 M-Bus points list",
+    "url": "https://mbuslibrary.com/meters/carlo-gavazzi/em330-em340-m1",
+    "after": "is on MbusLibrary."
+  },
   "notes": [
     "Word order: the protocol states bytes are MSB first within a word and INT32/UINT32/UINT64 values are LSW first, so all 32-bit values are CDAB.",
     "One exception is printed in the identification table: an EM340 engineering sample (ID 340) uses MSW-LSW order. Production EM340 units report ID 341.",
@@ -106,7 +111,7 @@
       "INT32 values are low word first (CDAB).",
       "kW dmd registers are published in Watt x10.",
       "Exported energy (kWh(-)) only accumulates in measurement mode B (bidirectional) or on PFB models; in mode A both directions count as positive.",
-      "Stop-bit register: values 0 and 1 both mean one stop bit; 2 stop bits only with even parity."
+      "Stop-bit register: values 0 and 1 both mean one stop bit; the protocol table says 2 stop bits only with even parity, but its own note, the datasheet and the instruction sheets say only with no parity. Read 2003h back after setting."
     ],
     "setup": [
       "Defaults: address 1, 9600 baud, no parity, 1 stop bit.",
@@ -116,7 +121,56 @@
     "gotchas": [
       "Total energy reset (4001h) only works on non-MID X versions.",
       "The display shows EEE on overrange (value 7FFFFFFFh)."
-    ]
+    ],
+    "startup": [
+      "Run the bus on an AWG24 balanced pair with a third wire for GND. Connect a cable shield to GND, and ground GND only at the master end.",
+      "Open the parameter menu and confirm the password at PASS (P1); The information menu shows settings without a password.",
+      "Set SYStEM (P3: 3Pn, 3P or 2P). On EM330 also set Ct rAtIo (P4) and Ut rAtIo (P5), 1 to 1000 each, keeping the CT x VT product inside the model limit.",
+      "On X (non-MID) versions choose MEASurE (P6): A sums energy regardless of direction, b keeps imported and exported energy apart. Decide this before relying on the kWh(-) registers.",
+      "Set AddrESS (P14, 1-247), bAUd (P15, 9.6-115.2 kbps), PArITY (P16, Even/No) and StoP bit (P16-2). A value is applied as soon as it is confirmed; 'Err' means it was out of range.",
+      "Send a read and watch the display: the Rx segment lights when a valid command for this meter arrives, and Tx lights when it answers.",
+      "First read: input register 000Bh (manual 300012, wire address 11). Production EM340 returns 341, EM330 returns 331 or 332, ET330 335 or 336, ET340 345. A 340 is an engineering sample that sends MSW first.",
+      "Leave InStALL (P7) on and read the wrong-connection status at 1105h (wire 4357) under load. All bits must be 0 before you trust the energy totals.",
+      "Poll no faster than the meter allows: wait at least 40 ms after a reply before the next query, and allow up to 500 ms for an answer."
+    ],
+    "field_notes": [
+      "The wrong-connection enable register 1104h (wire 4356) is inverted: 0 = check ON, 1 = check OFF, any other value = ON.",
+      "Wrong-connection status 1105h bits: 0 wrong voltage sequence, 1-3 phase 1/2/3 inverted, 4 L1-L2 swapped, 5 L1-L3 swapped, 6 L2-L3 swapped, 7 all three swapped. EM/ET330 shows one bit at a time, EM/ET340 can show several; fix and re-read until all bits are 0.",
+      "The wiring check only works when each phase carries at least 10% of rated current and PF is above 0.766 inductive or 0.996 capacitive. On a lightly loaded panel a clean status does not prove the wiring. On the EM340 the current-direction part of the check runs only in measurement mode b.",
+      "Phase sequence at 0032h (wire 50) is 0 for L1-L2-L3 and 1 for L1-L3-L2, and is only meaningful on a 3-phase system.",
+      "In measurement mode A (and PFA models) current and power are always positive, so the W registers cannot show export. Only mode B (or PFB) gives negative A and W and fills kWh(-).",
+      "EEE blinking on the display means a value is over its limit; EEE steady means it depends on such a value. While EEE shows, the energy totals keep their value but stop counting.",
+      "Run hour meter, neutral current, THD enabling (1106h) and run-hour start-up current (1107h) are documented for the ET series and EM330 only, not EM340. Reset 4002h does not apply to EM340.",
+      "Configuration writes outside the documented range are not rejected: the meter falls back to the default (an invalid baud code gives 9.6 kbps, an invalid address gives 1). Read the register back after writing.",
+      "The documents disagree on 2 stop bits. The protocol table says 2 stop bits only with even parity, but the same page, the datasheet and the instruction sheet say 2 stop bits only with no parity. Read back 2002h and 2003h (wire 8194 and 8195) after setting."
+    ],
+    "sources": [
+      {
+        "title": "EM300 Series and ET300 Series Communication Protocol",
+        "doc_number": "Version 2 Revision 17",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/OTHERSTUFF/COMPRO/EM330_EM340_ET330_ET340_CP.pdf",
+        "pages": "functions and request limits pp. 3-4; RS485 notes and timing p. 6; sign convention pp. 7-8; limits and EEE p. 8; phase sequence and run hour meter p. 9; neutral current p. 10; ID codes p. 14; CT/VT limits p. 15; wrong-connection and THD/run-hour registers p. 16; serial settings and resets p. 17"
+      },
+      {
+        "title": "EM330 Installation and use instructions",
+        "doc_number": "Code 8022111",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/MANUALS/ENG/EM330_IM.pdf",
+        "pages": "English text on sheet page 1: menus, password, parameter table, connection check, measurement faults, RS485 note"
+      },
+      {
+        "title": "EM340 Installation and use instructions",
+        "doc_number": "Code 8022337",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/MANUALS/ENG/EM340_IM_ML.pdf",
+        "pages": "English text on sheet page 1: menus, parameter table, connection check (current-direction note), RS485 note"
+      },
+      {
+        "title": "EM330 datasheet",
+        "doc_number": "EM330 DS 030423",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/DATASHEET/ENG/EM330_DS_ENG.pdf",
+        "pages": "max CTxVT and wrong-connection detection p. 3; RS485 port specs, Rx/Tx segments p. 4; programming pages P3-P16 p. 8"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "registers": [
     {
@@ -1348,7 +1402,7 @@
       "values": {
         "0": "1 stop bit",
         "1": "1 stop bit (default)",
-        "2": "2 stop bits (even parity only)"
+        "2": "2 stop bits (parity rule disputed, see notes)"
       },
       "bits": null
     },

@@ -35,7 +35,12 @@
     "url": "https://cache.industry.siemens.com/dl/files/835/109746835/att_1123515/v2/MAN_L1V30415167B-06_en_en-US.pdf",
     "pages": "pp. 103-137 (Appendix A.1; measured values pp. 105-110, status pp. 128-129, settings pp. 130-133, comms pp. 133-134, commands p. 136); defaults pp. 80-81"
   },
-  "related_link": {"before": "The M-Bus version of this meter has no registers; it answers with self-describing data records. The", "anchor": "Siemens SENTRON PAC2200 M-Bus points list", "url": "https://mbuslibrary.com/meters/siemens/sentron-pac2200-mbus", "after": "is on MbusLibrary."},
+  "related_link": {
+    "before": "The M-Bus version of this meter has no registers; it answers with self-describing data records. The",
+    "anchor": "Siemens SENTRON PAC2200 M-Bus points list",
+    "url": "https://mbuslibrary.com/meters/siemens/sentron-pac2200-mbus",
+    "after": "is on MbusLibrary."
+  },
   "notes": [
     "The register tables do not name a word order. We record ABCD (high word first) on PAC2200-specific evidence from its own manual: the Modbus FC 0x64 example frames (Appendix A.1, pp. 125-127) transmit unsigned longs (stated as big endian), floats and doubles most-significant byte first, e.g. a Wh double as 41 41 B4 EB 44 67 2E 00, and the FC 0x03 status structure at offset 205 puts byte 0 at mask 0x01000000. The FC 0x03 register order itself is not printed, so confirm with a known reading on site. The same order is confirmed for the PAC3200 by Siemens examples 40614428.",
     "Addressing sources (PAC3200 examples): https://cache.industry.siemens.com/dl/files/428/40614428/att_923701/v2/40614428_Set22_DOC_v14_en.pdf ; https://cache.industry.siemens.com/dl/files/762/109779762/att_1028292/v1/109779762_LOGO_ModbusTCP_DOC_en.pdf ; S7-1200 library description: https://cache.industry.siemens.com/dl/files/428/40614428/att_15029/v1/40614428_librarydescription_s7-1200_modbustcp_v1d0_en.pdf",
@@ -2389,8 +2394,38 @@
     "gotchas": [
       "Exception code F0 means write protection is active.",
       "Latched diagnostic bits in offset 205 stay set until acknowledged through offset 60007.",
-      "Enabling or disabling password protection must be confirmed with the SW key on the device within 15 minutes."
-    ]
+      "The SW key is tied mainly to hardware write protection (manual pp. 65, 84); p. 58 also lists it for activating passwords from SENTRON powerconfig. Expect a PRESS SW prompt and press SW on the device within 15 minutes."
+    ],
+    "startup": [
+      "RS485 variant: wire Com, +/B and -/A with shielded cable, and ground the shield close to the meter. The manual describes only external termination: fit a 120 ohm resistor (p. 53 says at least 120 ohm) across -/A and +/B at the first and last node only.",
+      "The meter runs from the voltage it measures and has no separate supply, so apply the measuring voltage first. Under Settings, set Voltage Input CONNECTION TYPE (3P4W or 1P2W); this setting is not available on MID devices. On CT-connected devices, also set PRIMARY CURRENT and SECONDARY CURRENT under Current input (the basic settings are not available on 65 A devices).",
+      "TCP variant: open Settings > Communication > MODBUS TCP. DHCP is ON from the factory. To use a fixed address, turn DHCP OFF first, then enter IP, SN (subnet) and the gateway. Check PORT (default 502, range 0-65534) and IP FILTER (default OFF).",
+      "RTU variant: open Settings > Communication > MODBUS RTU and set ADDRESS (1-247, default 126), BAUD RATE (4800-115200, default 19200), FORMAT (8N1/8N2/8E1/8O1, default 8N2) and RESPONSE TIME (0-255 ms, default 0).",
+      "Before any write, look for the padlock in the display title. Check Extended > Password, which has separate DISPLAY and COMMUNICATION switches. Also check Write protection. Turning hardware write protection on or off needs the SW button pressed within 15 minutes of the PRESS SW prompt.",
+      "First test read: FC 0x03 or 0x04 at manual offset 1, quantity 2 (address 1 in our map). This is Voltage UL1-N as a float; compare it with the display. The PAC2200 manual does not state whether its offsets are 0- or 1-based, so this read is also your numbering check. Then read offset 205 (2 registers) for device status.",
+      "Clear the latched status bits (restart, energy counter reset, relevant parameter change, pulse rate) with an FC 0x06 write to offset 60007 (address 60007 in our map). Read 205 again, or discrete input 111, to confirm they cleared.",
+      "First control write, if the site uses bus tariff switching: write FC 0x06 to offset 60006, with 0 = main tariff and 1 = secondary tariff. Check offset 211 (Active tariff) after the current demand period ends, not right away."
+    ],
+    "field_notes": [
+      "Offsets and word order: the PAC2200 manual does not state whether its offsets are 0- or 1-based, and it does not state the register word order for FC 0x03/0x04 values. On a new site, read offset 1 (count 2) and check it against the display voltage before you map anything else.",
+      "Tariff changes over Modbus or the digital input take effect only when the current demand period ends. The two tariffs are for information and not for billing. A sync command (60005) is ignored if its period length does not match the one set in the meter.",
+      "On MID-approved devices you cannot reset energy values, set the voltage input or invert the current direction. CT ratios do not change the secondary total registers (961/965). New meters can show non-zero energy from factory testing.",
+      "Energy doubles (offsets 801-965) roll over at 1.0e+12 Wh/varh/VAh.",
+      "DHCP is ON from the factory, and while it is on the network settings are assigned automatically and cannot be set by hand. Register 62991 shows the DHCP state. Setting HTTP PORT to 0 turns the web server off.",
+      "Reset > FACTORY SETTINGS keeps the communication parameters and the energy secondary values. Reset > COMMUNICATION PARAMETERS is a separate item, and neither runs until you select EXECUTE. Over Modbus, offset 60001 resets the device but keeps the Modbus address.",
+      "If writes are rejected, read discrete inputs 130 (hardware write-protected) and 131 (Modbus write-protected); they are also bits 6 and 7 of byte 0 in offset 205. Hardware write protection can only be turned off at the meter; the bus cannot do it.",
+      "When there is no TCP communication, the manual's checklist is: IP address, subnet, Modbus TCP port (it may have been moved off 502), gateway, and any firewall. If the display shows 'MID VOID', the meter is defective and cannot be used for billing.",
+      "Readings stay available with password protection on; the password guards setting changes (including the password), changing or deleting values, deleting data and factory resets. The password is a 4-digit number. A forgotten password has to be replaced by Siemens Technical Support."
+    ],
+    "sources": [
+      {
+        "title": "SENTRON 7KM Power Monitoring Device PAC2200 Equipment Manual",
+        "doc_number": "L1V30415167B-06",
+        "url": "https://cache.industry.siemens.com/dl/files/835/109746835/att_1123515/v2/MAN_L1V30415167B-06_en_en-US.pdf",
+        "pages": "Security/MID pp. 15-16; RS485 and termination p. 29; RS485 cabling and termination pp. 52-53; SW button p. 58; basic settings p. 74; protection pp. 63-66; commissioning pp. 69-70; current input p. 75; MODBUS TCP p. 81; MODBUS RTU p. 82; password p. 83; reset and write protection p. 84; firmware p. 85; troubleshooting p. 86; exception codes p. 104; measured values pp. 105-109; FC 0x64 OID registers p. 125; 60000/60001 command table p. 136; status structures pp. 128-129; communication parameters pp. 133-134; commands p. 136"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-10-16",

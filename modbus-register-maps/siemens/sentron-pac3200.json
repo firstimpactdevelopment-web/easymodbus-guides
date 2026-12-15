@@ -3108,7 +3108,49 @@
   "gotchas": [
    "The factory protocol is SEAbus TCP, so a new meter does not answer Modbus until the protocol is changed.",
    "Latched diagnostic bits in offset 205 stay set until acknowledged through offset 60007."
-  ]
+  ],
+  "startup": [
+   "If the meter will use RS485, mount the PAC RS485 expansion module in slot MOD1 before the first power-up. MOD2 does nothing on the PAC3200. The module needs PAC3200 firmware V2.0x or later.",
+   "Apply the supply voltage. Under SETTINGS > BASIC PARAMETERS, set the connection type. Under VOLTAGE INPUTS set USE PTs?, PT PRIMARY and PT SECONDARY, and under CURRENT INPUTS set CT PRIMARY and CT SECONDARY. Each value takes effect as soon as you confirm it with F4.",
+   "Get the IP address, subnet and gateway from the network owner before you plug in the patch cable. The manual says not to connect the cable while these are unknown. The RJ45 socket on top expects a T-568B plug.",
+   "Go to SETTINGS > COMMUNICATION and enter IP-ADDR., SUBNET and GATEWAY. Change PROTOCOL from SEAbus TCP to MODBUS TCP. Leave with F1 and answer the restart prompt with F4. If you skip the restart, the new settings are saved but not used.",
+   "RS485 module only: go to SETTINGS > RS485 MODULE and set ADDRESS, BAUD RATE, SETTINGS (8N2/8E1/8O1/8N1), PROTOCOL = MODBUS RTU and RESPONSE TIME. Every node and the master must use the same baud rate, framing and protocol. Switch the module's built-in 120 ohm terminator on only at the two ends of the bus.",
+   "First test read: FC 0x03 or 0x04 at manual offset 1 (wire address 1), quantity 2. This is Voltage Va-n as a float, and it should match the meter display. Then read offset 205 (wire 205, 2 registers) for device status.",
+   "After every power-up the 'Restart of the device' bit (discrete input 111, byte 2 bit 3 of offset 205) is latched. Clear it by writing FC 0x06 to offset 60007 (wire 60007), then read 205 again to confirm.",
+   "First control write, if the site switches the digital output from the bus: set the output 'Action' mode to 2 = Remote output. This is manual offset 50035 (written with FC 0x10, like the other settings) and is not in our map. Then write FC 0x06 to offset 60008: 0 turns output 0 off, 1 turns it on. Read discrete input 300 to see the result."
+  ],
+  "field_notes": [
+   "The two reset groups that restart the meter are RESET > COMMUNICATION PARAM. and FACTORY DEFAULTS. COMMUNICATION PARAM. sets the IP address back to 0.0.0.0. FACTORY DEFAULTS also zeroes every energy counter and turns password protection off.",
+   "The energy doubles (offsets 801-837) roll over at 1.0e+12 Wh/varh/VAh. Offset 60004 resets them all with value 0, or one counter at a time with values 1-10 in the order of the 801-837 table.",
+   "The meter saves counter values to non-volatile memory every 5 minutes and max/min values every 5 seconds. After a power failure, the power demand calculation starts again from zero.",
+   "Demand values (offsets 501-519) can only be read over the bus; they never appear on the display. They describe the last completed period, and the manual says they can only be read while the next period is running. The period length is 1-60 min (default 15).",
+   "Tariff switching with offset 60006 (0 = high tariff, 1 = low tariff) takes effect at once when there is no demand synchronization. With synchronization, it waits for the end of the period. The PAC3200 has no clock of its own, so any time-of-day tariff change has to come from the master.",
+   "A demand sync write to offset 60005 must carry the same period length in minutes as the meter is set to (offset 50021). If the length differs, the meter ignores the command without an error.",
+   "RS485 module RESPONSE TIME is 0-255 ms, and 0 means Auto, which is the factory setting. Duplicate addresses on one bus can disturb communication with every node, not only the two that share the address.",
+   "The Siemens documents disagree on the RS485 module address range: the PAC3200 manual's RS485 MODULE menu page says 0-126, while its register table and the RS485 module manual say 1-247. A Siemens LOGO! application example also gives 192.168.111.32 as the PAC3200 default IP, which the PAC3200 manual does not state (it only says a COMMUNICATION PARAM. reset sets 0.0.0.0). Read the actual values in SETTINGS > RS485 MODULE and SETTINGS > COMMUNICATION, or read offsets 63019 and 63001, before you set up the master.",
+   "Password protection is set at the front panel; offset 63009 is read-only over Modbus. If the password is lost, Siemens Technical Support issues a new one. You need the MAC address from SETTINGS > COMMUNICATION."
+  ],
+  "sources": [
+   {
+    "title": "SENTRON PAC3200 Power Monitoring Device Manual",
+    "doc_number": "A5E01168664B-04",
+    "url": "https://cache.industry.siemens.com/dl/files/150/26504150/att_906558/v1/A5E01168664B-04_EN-US_122016_201612221316360495.pdf",
+    "pages": "Features p. 19; demand/tariffs pp. 32-33; power failure p. 36; Ethernet/Modbus TCP pp. 38-39; measured values pp. 40, 43; status pp. 45-46; settings pp. 47-48; communication parameters p. 58; commands pp. 61-62; slots p. 63; startup p. 91; basic parameters pp. 95-99; COMMUNICATION menu p. 140; reset pp. 148-149; RS485 MODULE p. 150; lost password p. 154"
+   },
+   {
+    "title": "SENTRON PAC RS485 Expansion Module Manual",
+    "doc_number": "A5E02091800B-01",
+    "url": "https://cache.industry.siemens.com/dl/files/965/28865965/att_37895/v1/SENTRON_PAC_RS485-Modul_Manual_01_US.pdf",
+    "pages": "Firmware requirement p. 16; wiring and termination pp. 24-25; factory settings and address change pp. 57-58; address range and settings p. 59; diagnostics LED p. 64"
+   },
+   {
+    "title": "LOGO! - Modbus/TCP Communication using the Example of SENTRON PAC (entry 109779762)",
+    "doc_number": "109779762 V1.0",
+    "url": "https://cache.industry.siemens.com/dl/files/762/109779762/att_1028292/v1/109779762_LOGO_ModbusTCP_DOC_en.pdf",
+    "pages": "Commissioning and default IP p. 12; register offset p. 13"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/siemens/sentron-pac3200",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

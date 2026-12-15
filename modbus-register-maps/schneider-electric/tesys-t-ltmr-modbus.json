@@ -1115,7 +1115,37 @@
   "gotchas": [
    "Broadcast writes can change configuration; avoid broadcast.",
    "A reserved register written with a non-zero value returns exception 03."
-  ]
+  ],
+  "startup": [
+   "Connect only one of the two Modbus connectors. The front RJ45 is the preferred one: pin 4 D1/D(B), pin 5 D0/D(A), pin 8 0VL. The 5-pin terminal is 1 D1, 2 D0, 3 shield, 4 V-, 5 not used. Fit a line terminator at each end of the bus, and ground the 0 V common at one point only.",
+   "Set the network port from the HMI or SoMove with the TeSys T DTM. Address 696 (1-247; the factory value 1 counts as undefined). Baud 695: 1200-19200 in baud, or 65535 = autodetect. Parity 694: 0 none, 1 even, 2 odd. Parity is ignored while baud is on autodetect.",
+   "Set comm loss timeout 693 (units 0.01 s, range 1-9999) and fallback 682. Fallback values: 0 hold LO1/LO2, 1 run (2-step mode only), 2 LO1/LO2 off, 3 LO1/LO2 on (overload, independent and custom modes only), 4 LO1 on and 5 LO2 on (not in 2-step). Which value fits is the site's decision.",
+   "First test read: function 3, 1 register at 455 (wire 455). Bit 0 = system ready, bit 14 = in remote. Then read 491 (network port baud rate) and 493 (network port parity) to see what the port is running at.",
+   "If an LTMCU operator unit is fitted, check Control setting register 683 (not in this map). Bits 5-6 select the remote channel (0 network, 1 terminal strip, 2 HMI), bit 8 the local channel, and bit 10 bump (0) or bumpless (1) transfer.",
+   "Configuration over Modbus (for example operating mode 540) works only in configuration mode. Set General configuration register 1 (601) bit 10 'Config via network port enable', then bit 0 = 1 to enter and 0 to exit the configuration menu. Outside that state, a register write returns exception 02 and a bit write is dropped with no error.",
+   "First control write: write 704 = 1 (bit 0 run forward). Confirm 455 bit 1 (system on) and bit 7 (motor running, current above 10 % FLC). Write 704 = 0 to stop. In overload mode, bits 0 and 1 of 704 drive LO1 and LO2 directly.",
+   "Trip reset test: read 451 (0 = none). When 455 bit 5 'Trip reset authorized' is 1 and the wait in 450 has counted down, write 704 bit 3 (value 8). Then write 704 back to 0."
+  ],
+  "field_notes": [
+   "Decode 451 (trip) and 460 (alarm) with separate tables. Most numbers match, but 10 is 'Test' trip in 451 and 'HMI port' alarm in 460, and 11 is 'HMI port error' trip in 451 and 'LTMR internal temperature' alarm in 460.",
+   "Network-related codes: trip 109 = network port comm error, 555 = network port configuration error, 100-104 = network port internal error. The alarm list uses 109 for network port comm loss and 555 for network port configuration.",
+   "Thermal overload reset mode is in 602 bits 0-2: 1 = manual/HMI, 2 = remote by network, 4 = automatic. This is the same register that holds the word-order bit 10. Change one bit with read-modify-write so the endian setting is not overwritten.",
+   "System status register 2 (456) flags conditions that hold off a reset or restart: bit 2 = a trip needs a power cycle, bit 4 = rapid cycle lockout, bit 9 = motor transition lockout, bit 8 = network port comm loss.",
+   "Trips on comm loss are enabled by 631 bit 15 (Network port trip enable). The matching alarm is 632 bit 15. Check both when a controller does not react to a dead PLC link, or reacts in a way nobody expected.",
+   "The last five trips are stored at 150 (n-0), 180, 210, 240 and 270. Each record holds the trip code, thermal level, phase current ratios, frequency and a BCD date/time (4 registers). None of these are in this map; read them for post-trip analysis.",
+   "Lifetime counters: 102-114 count trips by type, 122 total trips, 123 total alarms, 115 auto-resets. They help separate a nuisance trip from a pattern.",
+   "Write traps that return exception 03: a non-zero value written to a reserved bit or register, and 704 bit 6 (low speed) when the operating mode is not a two-speed mode.",
+   "To get scattered points in one request, use the user map. Write the wanted addresses into 800-898, then read 900-998. The guide's example packs the trip registers 452/453, alarm registers 461/462, minimum wait time 450 and the 2-word average current 500/501 into one read of 900-906."
+  ],
+  "sources": [
+   {
+    "title": "TeSys T LTMR Motor Management Controller - Modbus Communication Guide",
+    "doc_number": "DOCA0130EN-03 (02/2024)",
+    "url": "https://download.se.com/files?p_Doc_Ref=DOCA0130EN",
+    "pages": "Connectors and pinout pp. 13-14; wiring rules p. 15; restart warning p. 20; port settings pp. 22-23; LED check p. 24; functions and read/write examples pp. 25-27; exceptions pp. 27-28; user map p. 28; notes A/B/C p. 30; DT_ExtBaudRate/DT_ExtParity pp. 34-35; DT_TripCode pp. 35-36; DT_OutputFallbackStrategy, DT_ResetMode, DT_AlarmCode pp. 36-38; statistics and trip history pp. 39-42; trips/status/alarms pp. 46-50; configuration pp. 52-58; settings (683, 693-696) p. 60; commands 704/705 p. 61"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/schneider-electric/tesys-t-ltmr-modbus",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

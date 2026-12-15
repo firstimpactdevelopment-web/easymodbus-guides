@@ -1054,7 +1054,48 @@
   "gotchas": [
    "The gateway detects ATA, ATW or Lossnay by itself; the Lossnay map applies only when the system type reads 2.",
    "Outdoor and room temperatures only read correctly when the matching sensor flag (338 / 339) reads 1 (equipped)."
-  ]
+  ],
+  "startup": [
+   "Check the unit is on the A1M+ Lossnay list (Appendix C): LGH-15 to 200RVX-E1, LGH-150 to 250RVXT-E1, VL-250 to 500CZPVU-R/L-E. Other Lossnay types are not listed.",
+   "With power off, set DIP 7 ON (Modbus RTU), DIP 1-5 for the node address and DIP 6 ON for 9600 baud / no parity (or OFF to use holding registers 5 and 6). Do not leave DIP 1-5 all OFF; see the field notes.",
+   "Wire RS-485 A, B and GND (all three) with shielded data cable, shield to GND at one end only, daisy-chained. Termination: fit jumper J1 on board revisions 3 and 4; on revision 5 fit a 120 ohm resistor across A and B at the first and last device.",
+   "If the Ethernet port will not be used, open the converter's web page at http://192.168.92.114, untick 'No Network Self Reboot', click Save and reboot. Otherwise the converter restarts about every 30 s.",
+   "Power up. The AC ACK LED should flash (talking to the Lossnay); the RS-485 ACK LED flashes once valid Modbus traffic arrives. A steady, non-flashing LED points at the connection or settings for that port.",
+   "First read: input register 9 (Modicon 30010) must read 2 (Lossnay). Then read the capability flags in holding 333-335 and 338-339 (Modicon 40334-40336, 40339-40340) before deciding which points to use.",
+   "First write: holding 300 (Modicon 40301) = 1 to start the unit, then read holding 319-321 (actual ventilation mode and actual supply/extract fan speeds) to confirm it is running.",
+   "Add holding 311 (Modicon 40312, decimal fault code) to the alarm poll: 8000 = no fault, 6999 = converter cannot talk to the Lossnay, any other value is a Lossnay error code."
+  ],
+  "field_notes": [
+   "The A1M+ reboots itself every 20-30 s when it sees no Ethernet link while 'No Network Self Reboot' is ticked. On RS-485-only jobs this looks like random Modbus dropouts; untick it in the web page.",
+   "To reset the web password, start the reset from the login page and toggle DIP switch 1 when the page asks. Network setting changes need Save plus a reboot before they take effect.",
+   "The manual disagrees with itself on DIP 1-5 all OFF: the p. 16 note says address 1 is assumed, but the node-address table on the same page reserves 0x00 for the bootloader, and p. 28 says all switches at zero select bootloader mode (fixed IP 192.168.92.114, no Modbus or BACnet). Setting the address with at least one of DIP 1-5 ON avoids the question.",
+   "If you set the RS-485 speed in software (DIP 6 OFF), the baud-rate codes for holding 5 differ between tables in the same manual: see contradictions. After writing, confirm on site by reading holding 5 back at the old speed before switching the master.",
+   "The fault code is served twice: hex form (holding 310 / input 179) and decimal form (holding 311 / input 180). The manual gives no-fault as 0x8000 and 8000, and lost-link as 0x6999 and 6999. The decimal register is the easier one to match against the 4-digit Lossnay codes.",
+   "Error 0900 (trial operation) means the trial-operation switch SW2-1 on the Lossnay circuit board is ON; check that switch (Lossnay handbook U230-D).",
+   "Errors 6801 and 6831-6834 are remote-controller communication faults, and 7113 is a function-setting error. All of these can appear if an LGH-RVX unit is grouped with an LGH-RX5-E type Lossnay, which the handbook says is not allowed.",
+   "Two status LEDs help separate faults: AC ACK steady (not flashing) = check the unit connection and that the model is supported; RS-485 ACK steady = wiring or Modbus/RS-485 settings."
+  ],
+  "sources": [
+   {
+    "title": "Procon MelcoBEMS MINI (A1M+) Installation Manual",
+    "doc_number": "Manual version 1.0.3",
+    "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/5538",
+    "pages": "DIP switches pp. 16-17; RS-485 termination p. 22; installation p. 23; status LEDs p. 27; Ethernet network modes, login, No Network Self Reboot pp. 28-29; password reset pp. 30-31; RS-485 and Modbus TCP connections p. 52; Air-To-Air baud table p. 54; Lossnay Modbus tables pp. 116-128; compatible Lossnay units p. 135"
+   },
+   {
+    "title": "Lossnay Handbook LGH-15 to 200RVX-E / -E1 / -ER / -EP, LGH-200RVX2-E",
+    "doc_number": "No. U230-D (February 2022)",
+    "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/2524",
+    "pages": "Failure mode 4: error code and LED display list pp. 31-38"
+   },
+   {
+    "title": "Lossnay Handbook LGH-150/200/250RVXT-E (service ref. -E1)",
+    "doc_number": "No. U231-A (February 2019)",
+    "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/3485",
+    "pages": "Failure mode 4: error code and LED display list, PDF pp. 27-35 (same code numbers as U230-D)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/mitsubishi-electric/melcobems-mini-lossnay",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

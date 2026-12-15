@@ -1,0 +1,511 @@
+{
+  "slug": "conext-cl-alarm-codes",
+  "title": "Schneider Electric Conext CL alarm codes",
+  "short_title": "Conext CL alarm codes",
+  "controller": "Conext CL and Conext CL-NA three-phase PV inverters (PVSCL18NA, PVSCL25NA, PVSCL20E, PVSCL25E)",
+  "applies_to": [
+    "conext-cl"
+  ],
+  "summary": "The inverter reports one active alarm at a time in 0x1828, as a 4-digit code. Services (faults) stop the unit and need manual intervention. Errors stop it and it recovers by itself when the condition clears. Warnings leave it running. Internal events 7000/8000/9000 point to bit-mapped processor event words that Schneider support decodes.",
+  "reading": [
+    "Active alarm: read 0x1828 (wire 6184) with function 3. 0000 = no active alarm. When several are active, the highest class (service, then error, then warning) and within it the lowest priority number is shown.",
+    "Alarm log: ten entries at 0x1922-0x193F (wire 6434-6463), each an alarm code plus a 32-bit time stamp in seconds; the clock is 0x1920-0x1921 (UTC seconds, R/W). Not in this map.",
+    "State: 0x1700 (wire 5888) reads 16h (22) 'Offline due to services/errors' while a service or error holds the unit off. SunSpec 0x9CAC (wire 40108) reads 7 for fault.",
+    "Reset: services need manual intervention at the unit (arc faults need the LCD reset with password). Writing 0x6B42 to 0xEFFE (wire 61438) reboots the inverter (no reply). The documents do not say that a reboot clears a service."
+  ],
+  "registers": [
+    {
+      "model": "conext-cl",
+      "table": "holding_register",
+      "address": 6184,
+      "use": "Active alarm code"
+    },
+    {
+      "model": "conext-cl",
+      "table": "holding_register",
+      "address": 5888,
+      "use": "Operating state (16h offline due to services/errors)"
+    },
+    {
+      "model": "conext-cl",
+      "table": "holding_register",
+      "address": 40108,
+      "use": "SunSpec operating status (7 = fault)"
+    },
+    {
+      "model": "conext-cl",
+      "table": "holding_register",
+      "address": 61438,
+      "use": "Remote reset / off / on command"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Services (unit stops, manual intervention needed)",
+      "codes": [
+        {
+          "code": "0000",
+          "name": "No active alarms"
+        },
+        {
+          "code": "10",
+          "name": "AC relay flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "AC switch (line tie relay) response; relay welded or open"
+        },
+        {
+          "code": "31",
+          "name": "AC curr snsr flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "AC current sensor fault"
+        },
+        {
+          "code": "32",
+          "name": "AC temp snsr flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "AC side temperature sensor fault"
+        },
+        {
+          "code": "33",
+          "name": "DC temp snsr flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "DC side temperature sensor fault"
+        },
+        {
+          "code": "47",
+          "name": "AC volt snsr flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "AC side voltage sensor fault"
+        },
+        {
+          "code": "131",
+          "name": "Low Eff flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Low efficiency error and fault; losses higher than normal"
+        },
+        {
+          "code": "203",
+          "name": "DC init flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "DC DSP initialization fault"
+        },
+        {
+          "code": "204",
+          "name": "DC BIST flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "DC built-in self test fault"
+        },
+        {
+          "code": "205",
+          "name": "AC init flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "AC DSP initialization fault"
+        },
+        {
+          "code": "206",
+          "name": "AC BIST flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "AC built-in self test fault"
+        },
+        {
+          "code": "701",
+          "name": "DC injection err",
+          "action": "Stops; manual intervention to clear",
+          "causes": "DC content in the AC output current above rating"
+        },
+        {
+          "code": "706",
+          "name": "DC injection inst",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Instantaneous DC injection current too high"
+        },
+        {
+          "code": "702",
+          "name": "RCMU flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "AC MCU repeatedly measured earth leakage (RCD) above limit"
+        },
+        {
+          "code": "708",
+          "name": "RCMU flt (redundant)",
+          "action": "Stops; manual intervention to clear",
+          "causes": "DC MCU detected RCD alarm; redundant check of 0702"
+        },
+        {
+          "code": "703",
+          "name": "AFCI flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Communication MCU detected an arc fault condition"
+        },
+        {
+          "code": "709",
+          "name": "Arc flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "DC MCU detected an arc fault condition"
+        },
+        {
+          "code": "704",
+          "name": "AFD self test fail",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Arc fault detection self-test failed"
+        },
+        {
+          "code": "705",
+          "name": "PV I/P reversed",
+          "action": "Stops; manual intervention to clear",
+          "causes": "PV input wiring polarity reversed"
+        },
+        {
+          "code": "710",
+          "name": "Sys cfg init flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "System configuration entered by installer is incorrect"
+        },
+        {
+          "code": "711",
+          "name": "Share sys cfg flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Configuration shared between MCUs is incorrect"
+        },
+        {
+          "code": "712",
+          "name": "AC int cfg flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Internal configuration incorrect on the AC MCU"
+        },
+        {
+          "code": "713",
+          "name": "DC int cfg flt",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Internal configuration incorrect on the DC MCU"
+        },
+        {
+          "code": "714",
+          "name": "RPO power mod err",
+          "action": "Stops; manual intervention to clear",
+          "causes": "Remote power off power module error"
+        }
+      ]
+    },
+    {
+      "name": "Errors (unit stops, recovers by itself)",
+      "codes": [
+        {
+          "code": "2018",
+          "name": "AC inter-comm err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Internal communication fault on the DC-AC processor"
+        },
+        {
+          "code": "2060",
+          "name": "AC low temp",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Power modules and ambient below minimum temperature; unit does not start"
+        },
+        {
+          "code": "2061",
+          "name": "AC modules OT",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "AC power module over temperature"
+        },
+        {
+          "code": "2062",
+          "name": "DC mod12 OT",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "DC power modules over temperature"
+        },
+        {
+          "code": "2101",
+          "name": "DC inter-comm err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Internal communication fault on the DC-DC processor"
+        },
+        {
+          "code": "2102",
+          "name": "DCAC comm err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Comm processor sees a communication error with the DC-AC processor"
+        },
+        {
+          "code": "2401",
+          "name": "AC UF fast err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid under-frequency, fast"
+        },
+        {
+          "code": "2402",
+          "name": "AC OF fast err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid over-frequency, fast"
+        },
+        {
+          "code": "2406",
+          "name": "AC UV fast err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid undervoltage, fast"
+        },
+        {
+          "code": "2407",
+          "name": "AC OV fast err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid overvoltage, fast"
+        },
+        {
+          "code": "2408",
+          "name": "AC UV inst",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid undervoltage, instantaneous"
+        },
+        {
+          "code": "2410",
+          "name": "AC OV inst",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid overvoltage, instantaneous"
+        },
+        {
+          "code": "2411",
+          "name": "AC OC inst",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid overcurrent, instantaneous"
+        },
+        {
+          "code": "2415",
+          "name": "AC OV avg err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid overvoltage averaged over 10 minutes"
+        },
+        {
+          "code": "2416",
+          "name": "AC UF slow err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid under-frequency, slow"
+        },
+        {
+          "code": "2417",
+          "name": "AC OF slow err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid over-frequency, slow"
+        },
+        {
+          "code": "2418",
+          "name": "AC UV slow err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid undervoltage, slow"
+        },
+        {
+          "code": "2419",
+          "name": "AC OV slow err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid overvoltage, slow"
+        },
+        {
+          "code": "2450",
+          "name": "No-Grid err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Grid not available"
+        },
+        {
+          "code": "2460",
+          "name": "AC OC err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Current in one phase above the limit"
+        },
+        {
+          "code": "2605",
+          "name": "PV 1 OV err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "PV input 1 overvoltage"
+        },
+        {
+          "code": "2606",
+          "name": "PV 2 OV err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "PV input 2 overvoltage"
+        },
+        {
+          "code": "2616",
+          "name": "PV insulation err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "PV insulation resistance out of range"
+        },
+        {
+          "code": "2624",
+          "name": "PV12 OC err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "PV1 and PV2 overcurrent"
+        },
+        {
+          "code": "2631",
+          "name": "PV UV err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "PV undervoltage on PV1 and PV2"
+        },
+        {
+          "code": "2633",
+          "name": "PV1 OC wrn",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "PV1 overcurrent; PV1 power output stopped"
+        },
+        {
+          "code": "2634",
+          "name": "PV2 OC wrn",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "PV2 overcurrent; PV2 power output stopped"
+        },
+        {
+          "code": "2646",
+          "name": "RCMU err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "DC MCU error in RCD measurement"
+        },
+        {
+          "code": "2647",
+          "name": "RCMU err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "AC MCU error in RCD measurement"
+        },
+        {
+          "code": "2648",
+          "name": "Low Eff err",
+          "action": "Stops; recovers when the condition clears",
+          "causes": "Low efficiency error"
+        }
+      ]
+    },
+    {
+      "name": "Warnings (unit keeps running)",
+      "codes": [
+        {
+          "code": "4003",
+          "name": "Replace fan",
+          "action": "Keeps operating",
+          "causes": "Fan fault or end of life; fan replacement needed"
+        },
+        {
+          "code": "4004",
+          "name": "Loss of cooling",
+          "action": "Keeps operating",
+          "causes": "Fan circuit hardware failure"
+        },
+        {
+          "code": "4061",
+          "name": "Ambient OT wrn",
+          "action": "Keeps operating",
+          "causes": "Ambient above nominal range; unit derates"
+        },
+        {
+          "code": "4068",
+          "name": "DC mod1 OT trip",
+          "action": "Keeps operating",
+          "causes": "DC module 1 over temperature; PV1 output stopped"
+        },
+        {
+          "code": "4065",
+          "name": "DC mod1 OT wrn",
+          "action": "Keeps operating",
+          "causes": "DC module 1 temperature high; unit derates"
+        },
+        {
+          "code": "4069",
+          "name": "DC mod2 OT trip",
+          "action": "Keeps operating",
+          "causes": "DC module 2 over temperature; PV2 output stopped"
+        },
+        {
+          "code": "4066",
+          "name": "DC mod2 OT wrn",
+          "action": "Keeps operating",
+          "causes": "DC module 2 temperature high; unit derates"
+        },
+        {
+          "code": "4656",
+          "name": "PV1 UV wrn",
+          "action": "Keeps operating",
+          "causes": "PV1 input voltage below nominal range"
+        },
+        {
+          "code": "4657",
+          "name": "PV2 UV wrn",
+          "action": "Keeps operating",
+          "causes": "PV2 input voltage below nominal range"
+        },
+        {
+          "code": "4660",
+          "name": "AC mod OT wrn",
+          "action": "Keeps operating",
+          "causes": "AC module temperature high; unit derates"
+        },
+        {
+          "code": "4661",
+          "name": "PV1 SPD service",
+          "action": "Keeps operating",
+          "causes": "PV1 surge protection module at end of life"
+        },
+        {
+          "code": "4662",
+          "name": "PV2 SPD service",
+          "action": "Keeps operating",
+          "causes": "PV2 surge protection module at end of life"
+        },
+        {
+          "code": "4663",
+          "name": "AC SPD wrn",
+          "action": "Keeps operating",
+          "causes": "AC output surge protection module at end of life"
+        },
+        {
+          "code": "4680",
+          "name": "Invalid Date Warning",
+          "action": "Keeps operating",
+          "causes": "Invalid date set by the user"
+        },
+        {
+          "code": "4700",
+          "name": "Low Power Wrn",
+          "action": "Keeps operating",
+          "causes": "Low power warning"
+        }
+      ]
+    },
+    {
+      "name": "Internal events",
+      "codes": [
+        {
+          "code": "7000",
+          "name": "Comm internal errors",
+          "causes": "Internal error from the communication processor; detail in event words 0x1908-0x190B"
+        },
+        {
+          "code": "8000",
+          "name": "AC internal errors",
+          "causes": "Internal error from the AC processor; detail in event words 0x1900-0x1903"
+        },
+        {
+          "code": "9000",
+          "name": "DC internal errors",
+          "causes": "Internal error from the DC processor; detail in event words 0x1904-0x1907"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The register map and the manual print codes as 4 digits (e.g. 2450, 0031). Neither says whether 0x1828 returns the decimal number or those digits as hex. Check one live alarm against the LCD Event Log before decoding.",
+    "The register map (p. 22) puts 2633/2634 under Errors. The installation manual (p. 4-20) lists them under Warning.",
+    "Codes 0703 (AFCI flt) and 4680 (Invalid Date Warning) appear in the register map but not in the installation manual's alert table, which gives causes and corrective steps for most other codes."
+  ],
+  "source": {
+    "title": "Modbus Registers Map - Conext CL Three Phase PV Inverter 20/25kVA",
+    "doc_number": "503-0243-01-01 Rev 1.5",
+    "url": "https://solar.se.com/au/wp-content/uploads/sites/3/2021/11/Conext-CL_Modbus-Registers-Map_Rev1.5.pdf",
+    "pages": "Alarm classes, priority rule and alarm code table pp. 21-23; 0x1828 p. 10; event words and alarm log pp. 10-11; 0x1700 p. 9"
+  },
+  "extra_sources": [
+    {
+      "title": "Conext CL 18000NA / 25000NA Installation and Operation Manual",
+      "doc_number": "990-5058B-001 Rev 04",
+      "url": "https://solar.se.com/us/wp-content/uploads/sites/7/2021/11/conext-cl-18-25-na-user-manual-990-5058b-001-rev04_eng.pdf",
+      "pages": "Alert message table (event codes readable over Modbus) pp. 4-5 to 4-22; arc fault reset pp. 2-55 to 2-56"
+    }
+  ],
+  "updated": "2026-12-14"
+}

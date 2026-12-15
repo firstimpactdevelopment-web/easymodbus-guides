@@ -668,6 +668,38 @@
   },
   {
    "table": "holding_register",
+   "address": 128,
+   "documented": "0080H",
+   "name": "U2-01 Current Fault",
+   "description": "Fault number of the fault now active; decode with the fault-code table (manual Table 6.18, pp. 250-251). Listed on p. 466.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": null,
+   "offset": 0
+  },
+  {
+   "table": "holding_register",
+   "address": 129,
+   "documented": "0081H",
+   "name": "U2-02 Previous Fault",
+   "description": "Fault number of the previous fault; same decoding as U2-01. Listed on p. 466.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": null,
+   "offset": 0
+  },
+  {
+   "table": "holding_register",
    "address": 152,
    "documented": "0098H",
    "name": "U4-01 Cumulative Ope Time (upper digits)",
@@ -1060,7 +1092,37 @@
    "Changes to H5-01..H5-03 need a power cycle or H5-20 = 1 before they apply.",
    "The Enter command to EEPROM (0900H) wears the EEPROM (about 100,000 writes); use 0910H for frequent changes.",
    "With a communication option card fitted, the option takes priority for ComRef/ComCtrl."
-  ]
+  ],
+  "startup": [
+   "With power off, land the RS-485 pair on TB4 (D+, D-, AC common) and tie the cable shield to the drive ground terminal. On long or multi-floor runs, ground the shield at one device only (the PLC end if you can). Turn DIP switch S2 ON only on the last drive of the line (use a pointed tool about 0.8 mm wide).",
+   "Power up and set H5-01 node address (default 1FH; 0 means the drive never answers), H5-02 speed (3 = 9600 bps, range 0-8 = 1200-115200 bps) and H5-03 parity (0 none, 1 even, 2 odd). Data is fixed at 8 bits and 1 stop bit.",
+   "Set the loss-of-comms behaviour before you start the motor: H5-05 (CE detection on/off), H5-09 CE Detection Time and H5-04 stop method. Also decide H5-11 (Enter command needed or not) and H5-12 (what bits 0/1 of 0001H mean).",
+   "Apply the new H5 settings: switch the drive off, wait until the keypad goes dark, and power it back on (or write H5-20 = 1).",
+   "Hand the drive to the network: b1-01 = 2 (frequency reference) and b1-02 = 2 (Run command), wire addresses 384 and 385 (0180H/0181H). Use b1-15/b1-16 = 2 instead if the site runs on external reference 2.",
+   "Prove the link first with function 08H subfunction 0000H: the drive echoes the data back. Then read 0034H-0035H (wire 52-53); a GA500 answers \"0A\" and \"50\" in ASCII.",
+   "Read 0020H-0021H (wire 32-33): Drive Status 1 bit 2 = ready, bit 3 = fault, bit 4 = oPE setting error. If bit 4 is on, read 00BFH (wire 191) for the oPE number and fix that parameter before going further.",
+   "First command: write the frequency reference to 0002H (wire 2, units per o1-03) with function 10H, then write 0001H (wire 1) = 0001H to run (forward run with H5-12 = 0). Confirm 0020H bit 0 = 1 and watch U1-02 at 0024H (wire 36). Write 0001H = 0 to stop."
+  ],
+  "field_notes": [
+   "0021H Fault Description 1 lumps several faults into one bit (bit 0 = oC or GF, bit 8 = any CPF/oFx). For the exact code read U2-01 Current Fault at 0080H (wire 128, in this map) and decode it with the fault table. The fault history is U3-01 to U3-04 at 0090H-0093H and U3-05 to U3-10 at 0804H-0809H.",
+   "Fault and alarm numbers are separate lists. The same keypad code reads a different number depending on the register: CE as a fault is 0021H in 0080H, but CE as an alarm is 0014H in the minor fault register 007FH (wire 127). Check which register you polled before decoding.",
+   "Out of the box H5-05 = 1 and H5-04 = 3 (Alarm Only). If the master stops writing for longer than H5-09 (2.0 s default), the drive only flags a CE alarm and keeps running on the last command. Settings 0, 1 and 2 ramp, coast or fast-stop the motor on a CE fault instead; the site picks one.",
+   "A fault reset is ignored while any Run command is present; the keypad shows CrST. Write 0001H with bits 0 and 1 off and bit 3 (Fault Reset) = 1. A Run command still held by a terminal or option card blocks the reset too.",
+   "The drive stays silent (no exception reply) on CRC, parity, framing or overrun errors, a wrong slave address, a gap longer than 24 bit-times inside a message, or a bad data length. To see why, read 003DH (wire 61): bit 0 CRC, 1 data length, 3 parity, 4 overrun, 5 framing, 6 timeout. The bits stay set until a fault reset. U1-19 [MEMOBUS/Modbus Error Code] (register 0066H, not in this map) shows the same error bits on the keypad.",
+   "Exception codes: 01H function not supported, 02H register not defined (or a broadcast to anything but 0001H/0002H), 03H more than 16 registers, 21H value out of range, 22H write not allowed now (parameter locked during run, read-only register, or most writes while CPF06 is active), 23H write blocked during undervoltage, 24H drive busy processing parameters, 25H EEPROM write disabled.",
+   "If the keypad shows bUSy, a parameter was changed over Modbus and is waiting for the Enter command while someone tries to edit at the keypad. Send the Enter command (0900H EEPROM or 0910H RAM, wire 2304/2320) first, then use the keypad.",
+   "The self-test (H1-xx = 67) must run with the drive stopped; starting it while running raises alarm SE (0020H in 007FH). PASS on the keypad means the test finished; it clears once test mode is cleared.",
+   "The manual's code tables do not fully agree: CALL is listed twice in the alarm table (0016H and 001DH), and Table 7.2 adds alarm numbers not in Table 6.19 (PF 0047H, E5 0031H, CyPo 0029H). Decode both 0016H and 001DH as CALL, and check Table 7.2 for any 007FH value missing from Table 6.19."
+  ],
+  "sources": [
+   {
+    "title": "GA500 Drive Technical Reference (Versatile Compact Type)",
+    "doc_number": "SIEPC71061752C",
+    "url": "https://www.yaskawa.com/delegate/getAttachment?documentId=SIEPC71061752&cmd=documents&documentName=SIEPC71061752.pdf",
+    "pages": "MEMOBUS/Modbus wiring and setup pp. 224-227; function codes, loopback and read example pp. 228-230; command data Table 6.15 pp. 236-237; monitor data Table 6.16 pp. 238-249 (003DH p. 242, 00BFH p. 243); fault trace codes Table 6.18 pp. 250-251; alarm codes Table 6.19 pp. 251-252; exception codes Table 6.20 and no-response cases pp. 252-253; fault types Table 7.1 p. 258; code list Table 7.2 pp. 259-263; fault, alarm, oPE, auto-tuning and backup error details pp. 264-306; fault reset Table 7.3 pp. 307-308; H5 parameters pp. 432-433; U1-19 / U2 / U3 monitors pp. 466-469"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/yaskawa/ga500",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

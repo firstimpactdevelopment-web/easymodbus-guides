@@ -635,7 +635,42 @@
    "With energy management disabled the System Manager no longer protects the battery - the external EMS must.",
    "Resetting the product to defaults can disable the Modbus server; check it is still enabled afterwards.",
    "Read-only access needs no password once Modbus is enabled, so keep the Modbus port off the internet."
-  ]
+  ],
+  "startup": [
+   "Log in to the web UI of the device configured as System Manager and activate its Modbus server. It runs on Modbus TCP only (no RTU or UDP).",
+   "Point the client at the System Manager's IP address, TCP port 502. If you change the port, use a free one from 49152-65535 and change the client to match, or the Modbus link is lost.",
+   "First test read: unit ID 3, function 0x04, start 30845 (printed ADR = 0-based wire address), quantity 2. The U32 result is the battery state of charge in %. Then read 40029 (2 registers); 309 means Operation.",
+   "For direct battery control, disable energy management in the System Manager UI, then on unit ID 3 write 40210 = 1079 with function 0x10 over 2 registers (hex 0000 0437).",
+   "In the parameter list set CtlComMssMod to 'Apply fallback values' and set FlbWMaxNom and FlbWMinNom to 0.",
+   "Write 41195 = 10 (10 s setpoint timeout) and 44029 = 303 (ramps off; 44029 is not in this map), each as a 2-register U32.",
+   "Send 44449 and 44451 together in one 4-register function 0x10 write and repeat at a regular interval (SMA's example: once per second). SMA's example for 10 % discharge is 0000 03E8 0000 03E8 hex; write 0000 0000 0000 0000 to clear the setpoints when done."
+  ],
+  "field_notes": [
+   "30845 is the 'User SOC': the real state of charge minus the upper and lower charge/discharge limits. Expect it to differ from the SoC the battery's own BMS shows.",
+   "A block read that includes registers not in the device's profile still answers, with NaN in those words (S32 0x8000 0000, U32 0xFFFF FFFF, status tags 0xFFFFFD). Only a block with no defined register at all returns an exception.",
+   "In a function 0x10 block write, a failed register does not stop the rest, unless the values depend on each other; then the whole block is dropped and an exception is returned. That is why 44449/44451 go in one block.",
+   "Per request the limits are 125 registers for reads and 123 for writes. SMA gives about 150 ms to process a setpoint and about 1 s for the inverter to act on it.",
+   "Writable RW parameters live in flash and cyclic writes wear it out. Only setpoints marked as grid-management values in SMA's 'Parameters and Measured Values' document may be written cyclically.",
+   "40018 (quick shut-down) acts on the whole system when written on unit ID 2 and on one device on unit ID 3. Values: 381 = standby, 1467 = start, 1749 = full stop of AC and DC sides.",
+   "When testing with a generic Modbus tool, SMA suggests entering the 44449/44451 values in hex so negative (charge) numbers are not misread; some tools need a 'signed' option ticked for decimal entry.",
+   "SMA event (fault) numbers are device-specific and the codes in the Modbus TIs do not decode them; you need the device's 'Parameters and Measured Values' document.",
+   "The SMA documents disagree on whether Modbus writes need a password once the interface is on (see the ennexOS TI p. 8 vs p. 22). SMA's own security notice says not to port-forward the Modbus port and to keep the system behind a firewall."
+  ],
+  "sources": [
+   {
+    "title": "SMA Modbus Interface - Remote Control - Sunny Tripower Storage X / Sunny Island X (Technical Information)",
+    "doc_number": "SMAModbus-STPS-X-SI-X-TI-en-11, Version 1.1",
+    "url": "https://files.sma.de/downloads/SMAModbus-STPS-X-SI-X-TI-en-11.pdf",
+    "pages": "p. 8 (read access without password), p. 9 (unit ID 3 battery control, 40210/41195/44029), pp. 10-14 (assignment tables: 30845 user SOC p. 11, 40018 p. 11, 40029 p. 11, 44449/44451 p. 14), p. 15 (Modbus server activation, FC 0x04/0x10), p. 16 (battery procedure, hex example, NaN start values)"
+   },
+   {
+    "title": "SMA Modbus Interface - ennexOS (Technical Information)",
+    "doc_number": "SMAModbus-ennexOS-TI-en-14",
+    "url": "https://files.sma.de/downloads/SMAModbus-ennexOS-TI-en-14.pdf",
+    "pages": "p. 8 (network notice, password wording), p. 10 (big-endian, function codes and register limits), p. 11 (block read NaN rule, block write error rule, NaN values), p. 13 (port 502, free ports), p. 14 (flash wear notice, 150 ms signal runtime, ~1 s reaction, 1 s / 5 values), p. 18 (event numbers are device-specific), p. 22 (password wording)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "verified": {
   "date": "2026-10-16",

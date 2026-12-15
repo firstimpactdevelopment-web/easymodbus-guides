@@ -1093,7 +1093,46 @@
    "A write that is out of range is clamped: the controller replies with the value actually stored, so read back after writing.",
    "A bulk read across a gap between defined registers fails with exception 02; read separate blocks.",
    "Temporary High and fireplace modes are started by writing 2 to 4x3006/4x3007, not by 4x2013."
-  ]
+  ],
+  "startup": [
+   "Run the master's RS-485 pair through cable harness 116405 to Nordic terminals 16 (D+), 17 (D-) and 18 (Ref, G0). Keep the bus within 30 m; the unit's transceiver is a low slew rate 1/8 unit load type.",
+   "Set the master to the unit's line settings (address 1, 9600 baud, 8 data bits, even parity, 1 stop bit unless they were changed; allowed ranges are 1-247, 9600/19200, none/even/odd, 1/2 stop bits).",
+   "First read holding register 4x9001 System status with FC 03 (wire address 9001). It must read 0 (operation mode); at 2 (configuration mode) the other registers are not served.",
+   "Do a first data read: FC 04, start at input register 1 (sheet 3x0001, wire 1), quantity 2, and decode Outside air temperature as a 32-bit float with the high word first.",
+   "Before adding optional points, check the unit's configuration: duct pressures (3x0037/3x0041) exist only with CI80 duct pressure control, room humidity and CO2 (3x1001-3x1007) only with the CI75 wireless adapter, and room temperature (3x0017) comes from the CI70 panel. A point that does not exist returns exception 02.",
+   "To take over ventilation mode, write 1 to holding 4x2040 Comfort button (FC 06), then write 4x2013 Room operating mode: 1 Stop, 2 Away, 3 Home, 4 High. Read input 3x3034 to see the mode actually running (1 Off to 7 Temporary high).",
+   "Write a set point such as 4x1155 Setpoint temperature when home as a float over two registers with FC 16 (range 10-30 C), then read it back to see the stored value.",
+   "Add the alarm points to the poll: 3x3001 and 3x3003 (A and B alarm indication, 2 = alarm) and the float alarm codes 3x1021 (A) and 3x1023 (B)."
+  ],
+  "field_notes": [
+   "With 4x2040 Comfort button at 0 the unit drops to Away after the delay in 4x1615 (0-600 min, Uint32), and 4x2013 then reads as Away. A BMS that writes 4x2013 without first holding 4x2040 at 1 will see its mode ignored.",
+   "Temporary high and fireplace runs have their own length settings: 4x1103 Rapid ventilation runtime (1-360 min) and 4x1105 Fireplace ventilation runtime (0-360 min) are 32-bit unsigned values written with FC 16. The time left is in 3x1035 and 3x1037 as floats in minutes.",
+   "The alarm code registers 3x1021 (A) and 3x1023 (B) are 32-bit floats with range 0-9999, not integers. Decode them as floats; the 4-digit number matches the codes on Flexit's alarm code list (for example 1020 = time to replace air filters).",
+   "Acknowledging is class-specific: 4x3002 A-alarm acknowledgement takes 2 (acknowledge) or 3 (reset), while 4x3003 B-alarm acknowledgement only takes 2. 3x3002 and 3x3004 show the state: 1 acknowledged/unlocked, 2 unacknowledged, 3 locked.",
+   "The fault list is read by stepping: 3x1025 holds the number of entries; write 2 (Next fault) to 4x3004, then read the position in 3x1027 and the alarm code in 3x1029. Writing 3 (Refresh) clears inactive alarms from the list, and so does a power-down.",
+   "Exception 01 does not always mean a wrong function code: the Modbus instruction also uses it when the controller cannot process the request at that moment, for example while it is unconfigured.",
+   "The filter timer is two holding floats in hours: 4x1269 Operating time for filter replacement is the change interval (0-99990 h) and 4x1271 Operating time filter is the running time (0-99999 h). Both are read/write with FC 03/FC 16.",
+   "The Flexit alarm pages tell users to reset alarms from the Flexit GO app or the control panel. Several alarms (rotor motor shorted 1039, rotor unable to control 2025) also call for a mains power cycle of at least 10 s and a 3 min restart wait. Expect a power cycle to clear inactive entries from the fault list."
+  ],
+  "sources": [
+   {
+    "title": "Flexit GO - External Modbus communication (instruction)",
+    "doc_number": "117989-01 (2020-01)",
+    "url": "https://flexitwebsiteprodstorage.blob.core.windows.net/product-documents/2881",
+    "pages": "English section printed pp. 12-15: connection/terminals and communication parameters p. 12; FC 03/16/06 p. 13; exception codes p. 14; data type mapping p. 15"
+   },
+   {
+    "title": "Modbus Nordic Basic (register sheet, Modbus_Nordic_Basic.xlsx)",
+    "url": "https://flexitwebsiteprodstorage.blob.core.windows.net/product-documents/2883",
+    "pages": "sheet 'Blad1' rows 2 (system status), 11-18 (option-only inputs), 37-44 (ventilation mode, comfort button, triggers, runtimes, away delay), 55-68 (alarm codes, fault list, filter timer, alarm indication/state/acknowledge)"
+   },
+   {
+    "title": "Flexit alarm codes (alarm list and per-code pages)",
+    "url": "https://www.flexit.com/en/alarm-codes/",
+    "pages": "web pages: list + one page per code (e.g. /en/alarm-codes/1020/); Norwegian list at https://flexit.no/alarmkoder/ cross-checked"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "verified": {
   "date": "2026-10-24",

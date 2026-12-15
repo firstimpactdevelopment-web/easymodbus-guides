@@ -1,0 +1,415 @@
+{
+  "slug": "rgk800sa-alarm-codes",
+  "title": "Lovato Electric RGK800SA alarm codes",
+  "short_title": "RGK800SA alarm codes",
+  "controller": "Lovato RGK800SA (and RGK800) genset controller",
+  "applies_to": [
+    "rgk800sa"
+  ],
+  "summary": "The RGK800SA shows an alarm icon with the code (A01-A61 or UA1-UA8) and a text, and the red LED by the alarm icon flashes. What each alarm does (engine stop, cooling stop, siren, global alarm output and so on) is set by its alarm properties. Alarms reset with the panel reset key, the OFF key or an input with the Alarm Reset function, once the cause has cleared.",
+  "reading": [
+    "Active alarms are bit words at table addresses 2200H-2204H (wire 8703-8707, minus one), read with FC04 or FC03. The document only names the alarms each word covers: A01-A16, A17-A32, A33-A48, 'A49-A60-...-UA1-UA2-UA3-UA4', then UA5-UA7. It prints no bit-by-bit layout, and A61 and UA8 are not placed in any word, so do not assume bit positions for them. These words are not in this map.",
+    "The global alarm state is in the status copy at 0F98H (wire 3991, in the map): bit 4 is 'alarm' and bit 7 'global output' per p. 16. Function 07 gives a similar byte, but its bit meanings differ (see the map page).",
+    "Table 3 has no alarm-reset command. The manual's reset methods are the panel reset key, the OFF key and an 'Alarm Reset' input. Bit 5 of 2F0AH (wire 12041) simulates the OFF key, but the protocol document does not say whether this resets alarms; selecting OFF also stops a running engine. Maintenance alarms A42-A44 clear with values 0-2 written to 2FF0H (commands C01-C03). Rent-hours alarm A48 clears with command C16, which is value 13 in the SA column."
+  ],
+  "registers": [
+    {
+      "model": "rgk800sa",
+      "table": "input_register",
+      "address": 3991,
+      "use": "Status copy: mode bits 0-3, alarm bit"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Engine sensors, battery and starting",
+      "codes": [
+        {
+          "code": "A01",
+          "name": "Engine temperature warning (analog sensor)",
+          "causes": "Temperature above the prealarm threshold in P09.06."
+        },
+        {
+          "code": "A02",
+          "name": "High engine temperature (analog sensor)",
+          "causes": "Temperature above the alarm threshold in P09.07."
+        },
+        {
+          "code": "A03",
+          "name": "Analog temperature sensor fault",
+          "causes": "Resistive temperature sensor open or disconnected, or a CAN diagnostic message when the value comes from the ECU."
+        },
+        {
+          "code": "A04",
+          "name": "High engine temperature (digital sensor)",
+          "causes": "Input set for engine overtemperature has activated."
+        },
+        {
+          "code": "A05",
+          "name": "Low engine temperature (analog sensor)",
+          "causes": "Temperature below the threshold in P09.08."
+        },
+        {
+          "code": "A06",
+          "name": "Oil pressure warning (analog sensor)",
+          "causes": "Oil pressure below the prealarm threshold in P08.06."
+        },
+        {
+          "code": "A07",
+          "name": "Low oil pressure (analog sensor)",
+          "causes": "Oil pressure below the alarm threshold in P08.07."
+        },
+        {
+          "code": "A08",
+          "name": "Analog pressure sensor fault",
+          "causes": "Resistive pressure sensor open or disconnected, or a CAN diagnostic message."
+        },
+        {
+          "code": "A09",
+          "name": "Low oil pressure (digital sensor)",
+          "causes": "Input set for low oil pressure has activated."
+        },
+        {
+          "code": "A10",
+          "name": "Digital pressure sensor fault",
+          "causes": "Engine stopped for over a minute but the oil pressure switch never showed 'no pressure'; check for a broken wire."
+        },
+        {
+          "code": "A11",
+          "name": "Fuel level warning (analog sensor)",
+          "causes": "Fuel level below the prealarm threshold in P10.07."
+        },
+        {
+          "code": "A12",
+          "name": "Low fuel level (analog sensor)",
+          "causes": "Fuel level below the alarm threshold in P10.08."
+        },
+        {
+          "code": "A13",
+          "name": "Analog level sensor fault",
+          "causes": "Resistive fuel level sensor open or disconnected."
+        },
+        {
+          "code": "A14",
+          "name": "Low fuel level (digital sensor)",
+          "causes": "Input set for low fuel level has activated."
+        },
+        {
+          "code": "A15",
+          "name": "High battery voltage",
+          "causes": "Battery voltage above P05.02 for longer than P05.04."
+        },
+        {
+          "code": "A16",
+          "name": "Low battery voltage",
+          "causes": "Battery voltage below P05.03 for longer than P05.04."
+        },
+        {
+          "code": "A17",
+          "name": "Inefficient battery",
+          "causes": "Start attempts used up with battery voltage under the minimum starting level."
+        },
+        {
+          "code": "A18",
+          "name": "Battery alternator fault",
+          "causes": "Engine running but the D+ charge signal stays under P11.01 for more than 4 s."
+        },
+        {
+          "code": "A19",
+          "name": "Pick-up/W signal fault",
+          "causes": "Speed measurement enabled, engine running, but no pick-up/W signal within 5 s (or a CAN diagnostic message)."
+        },
+        {
+          "code": "A20",
+          "name": "Pick-up/W low engine speed",
+          "causes": "Speed signal under P07.05 for longer than P07.06 with the engine running."
+        },
+        {
+          "code": "A21",
+          "name": "Pick-up/W high engine speed",
+          "causes": "Speed signal over P07.03 for longer than P07.04."
+        },
+        {
+          "code": "A22",
+          "name": "Starting failed",
+          "causes": "All programmed start attempts done and the engine did not start."
+        },
+        {
+          "code": "A23",
+          "name": "Emergency stopping",
+          "causes": "+COM1 terminal opened (with P23.03 on) or an input set to emergency stop opened."
+        },
+        {
+          "code": "A24",
+          "name": "Unexpected stop",
+          "causes": "Engine stopped by itself after the alarm activation time, without a stop from the controller."
+        },
+        {
+          "code": "A25",
+          "name": "Engine stopping failure",
+          "causes": "Engine still running 65 s after the stop phase began."
+        }
+      ]
+    },
+    {
+      "name": "Generator, mains and switching",
+      "codes": [
+        {
+          "code": "A26",
+          "name": "Low generator frequency",
+          "causes": "Engine running and frequency under P14.11 for the time in P14.12."
+        },
+        {
+          "code": "A27",
+          "name": "High generator frequency",
+          "causes": "Frequency over P14.09 for the time in P14.10."
+        },
+        {
+          "code": "A28",
+          "name": "Low generator voltage",
+          "causes": "Engine running and voltage under P14.01 for the time in P14.14."
+        },
+        {
+          "code": "A29",
+          "name": "High generator voltage",
+          "causes": "Voltage over P14.13 for the time in P14.15."
+        },
+        {
+          "code": "A30",
+          "name": "Generator voltage asymmetry",
+          "causes": "Voltage imbalance over P14.07 for the time in P14.08."
+        },
+        {
+          "code": "A31",
+          "name": "Max. generator current",
+          "causes": "Current over the P15.01 percentage for the P15.02 delay.",
+          "reset": "Only after the P15.05 time has passed."
+        },
+        {
+          "code": "A32",
+          "name": "Generator short-circuit",
+          "causes": "Current over the P15.03 percentage for the P15.04 delay."
+        },
+        {
+          "code": "A33",
+          "name": "Generator overload",
+          "causes": "Electronic thermal protection tripped on the selected curve.",
+          "reset": "Only after the P15.07 time has passed."
+        },
+        {
+          "code": "A34",
+          "name": "Generator external protection trip",
+          "causes": "Generator thermal protection input closed while the genset runs."
+        },
+        {
+          "code": "A35",
+          "name": "Generator kW threshold exceeded",
+          "causes": "Active power over the P22.18 percentage for the P22.19 delay."
+        },
+        {
+          "code": "A36",
+          "name": "Generator earth/ground fault",
+          "causes": "Earth leakage current over P15.08 for the P15.09 delay."
+        },
+        {
+          "code": "A37",
+          "name": "Generator phase sequence error",
+          "causes": "Generator phase order differs from the programmed sequence."
+        },
+        {
+          "code": "A38",
+          "name": "Mains phase sequence error",
+          "causes": "Mains phase order differs from the programmed sequence."
+        },
+        {
+          "code": "A39",
+          "name": "System frequency setting error",
+          "causes": "Measured system frequency does not match the set rated frequency."
+        },
+        {
+          "code": "A40",
+          "name": "Generator contactor anomaly",
+          "causes": "Command output and generator contactor/breaker feedback disagree after the set time."
+        },
+        {
+          "code": "A41",
+          "name": "Mains contactor anomaly",
+          "causes": "Command output and mains contactor/breaker feedback disagree after the set time."
+        }
+      ]
+    },
+    {
+      "name": "Maintenance, fuel, CAN and system",
+      "codes": [
+        {
+          "code": "A42",
+          "name": "Maintenance request 1",
+          "causes": "Maintenance hours of interval 1 (menu M17) reached zero.",
+          "reset": "Command C01 (2FF0H value 0) after servicing."
+        },
+        {
+          "code": "A43",
+          "name": "Maintenance request 2",
+          "causes": "Maintenance hours of interval 2 reached zero.",
+          "reset": "Command C02 (2FF0H value 1)."
+        },
+        {
+          "code": "A44",
+          "name": "Maintenance request 3",
+          "causes": "Maintenance hours of interval 3 reached zero.",
+          "reset": "Command C03 (2FF0H value 2)."
+        },
+        {
+          "code": "A45",
+          "name": "System error",
+          "causes": "Internal controller error; see the manual's system errors chapter."
+        },
+        {
+          "code": "A46",
+          "name": "Tank too empty",
+          "causes": "Tank-empty input active; filling pump stopped."
+        },
+        {
+          "code": "A47",
+          "name": "Tank too full",
+          "causes": "Tank-full input active; filling pump stopped."
+        },
+        {
+          "code": "A48",
+          "name": "Rent hours expired",
+          "causes": "Rent hours counted down to zero.",
+          "reset": "Commands menu C16 reload rent hours."
+        },
+        {
+          "code": "A49",
+          "name": "Radiator coolant level low",
+          "causes": "Coolant below minimum, from a digital input or a CAN message."
+        },
+        {
+          "code": "A50",
+          "name": "Manual circuit breaker closed",
+          "causes": "In MAN during starting, the 'circuit breaker status alarm' input is found off."
+        },
+        {
+          "code": "A51",
+          "name": "Manual circuit breaker open",
+          "causes": "In AUT during starting with the engine running, the 'circuit breaker status alarm' input is found on."
+        },
+        {
+          "code": "A52",
+          "name": "Battery charger alarm",
+          "causes": "External battery charger alarm input active while mains is within limits."
+        },
+        {
+          "code": "A53",
+          "name": "CANbus red lamp alarm",
+          "causes": "Engine ECU reports a critical fault on CAN."
+        },
+        {
+          "code": "A54",
+          "name": "CANbus amber lamp alarm",
+          "causes": "Engine ECU reports a warning or minor fault on CAN."
+        },
+        {
+          "code": "A55",
+          "name": "CANbus error",
+          "causes": "CAN communication failure; check wiring and cables."
+        },
+        {
+          "code": "A56",
+          "name": "Fuel theft",
+          "causes": "Tank level falling faster than the maximum rated fuel use."
+        },
+        {
+          "code": "A57",
+          "name": "Cannot change configuration",
+          "causes": "Configuration-select inputs changed while a change is not allowed (engine running or mode not OFF)."
+        },
+        {
+          "code": "A58",
+          "name": "Water in fuel",
+          "causes": "Water-in-fuel contact from a digital input or a CAN message."
+        },
+        {
+          "code": "A59",
+          "name": "Fuel filling pump failure",
+          "causes": "Tank level did not rise at least 1% within 5 minutes (from FW rev. 01)."
+        },
+        {
+          "code": "A60",
+          "name": "Mutual standby link error",
+          "causes": "Communication link between the two mutual-standby controllers not working (from FW rev. 03)."
+        },
+        {
+          "code": "A61",
+          "name": "Current asymmetry",
+          "causes": "Current imbalance over P15.10 for longer than P15.11. The protocol document's alarm words do not show where A61 sits."
+        }
+      ]
+    },
+    {
+      "name": "User alarms (menu M32)",
+      "codes": [
+        {
+          "code": "UA1",
+          "name": "User alarm 1",
+          "causes": "Source input or variable set in P32.1.01/P32.1.02 is active; text from P32.1.03."
+        },
+        {
+          "code": "UA2",
+          "name": "User alarm 2",
+          "causes": "Source set in P32.2.01/P32.2.02 is active."
+        },
+        {
+          "code": "UA3",
+          "name": "User alarm 3",
+          "causes": "Source set in P32.3.01/P32.3.02 is active."
+        },
+        {
+          "code": "UA4",
+          "name": "User alarm 4",
+          "causes": "Source set in P32.4.01/P32.4.02 is active."
+        },
+        {
+          "code": "UA5",
+          "name": "User alarm 5",
+          "causes": "Source set in P32.5.01/P32.5.02 is active."
+        },
+        {
+          "code": "UA6",
+          "name": "User alarm 6",
+          "causes": "Source set in P32.6.01/P32.6.02 is active."
+        },
+        {
+          "code": "UA7",
+          "name": "User alarm 7",
+          "causes": "Source set in P32.7.01/P32.7.02 is active."
+        },
+        {
+          "code": "UA8",
+          "name": "User alarm 8",
+          "causes": "Source set in P32.8.01/P32.8.02 is active. The protocol document's alarm words list UA up to UA7 only."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Which action each alarm takes (engine stop, cooling stop, siren, retained, inhibit and so on) depends on the alarm properties set in setup. The default property matrix is printed on p. 29 of I336.",
+    "The I336 alarm table ends at A61. The RGK900 uses a longer list with different word boundaries (I375 p. 15)."
+  ],
+  "source": {
+    "title": "RGK800 - RGK800SA Generating set controller - Instructions manual",
+    "doc_number": "I336 GB 03 15",
+    "url": "https://datasheet.lovatoelectric.com/DOWNLOAD/Technical/TechInstructions/32.%20CONTROLLORI%20GRUPPI%20ELETTROGENI%20E%20PROTEZIONE%20MOTORE/I336GB03_15.pdf",
+    "pages": "alarm table p. 29; reset and properties p. 30; alarm descriptions pp. 30-31; user alarms M32 p. 28; commands menu p. 34"
+  },
+  "extra_sources": [
+    {
+      "title": "RGK series generating set controller - Modbus communication protocol",
+      "doc_number": "I375 I GB 08 22",
+      "url": "https://datasheet.lovatoelectric.com/DOWNLOAD/Technical/TechInstructions/32.%20CONTROLLORI%20GRUPPI%20ELETTROGENI%20E%20PROTEZIONE%20MOTORE/I375IGB08_22.pdf",
+      "pages": "alarm words p. 15; status words p. 16; commands table 3 p. 18; command menu values pp. 18-19; write example p. 23"
+    }
+  ],
+  "updated": "2026-12-14"
+}

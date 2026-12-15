@@ -1386,7 +1386,37 @@
     "gotchas": [
       "Power on/off registers act on all inverters at once.",
       "Out-of-range power adjustment values are discarded."
-    ]
+    ],
+    "startup": [
+      "Check the SmartLogger firmware family (V100R001C00, V100R002C00, V200R001C00 or V300R001C00 and later). Alarms 1106-1115 need V200R001 or later, and alarm 1119 needs V200R002C20SPC118 or later.",
+      "Connect to the SmartLogger on TCP port 502. Use logical device ID 0 for the SmartLogger's own registers. For each inverter, meter or weather station, read its RS485 address on the SmartLogger LCD or WebUI and use that as the device ID.",
+      "First test read: ID 0, function 03, register 40525 (printed address = 0-based wire address), quantity 2. The I32 value divided by 1000 is plant active power in kW. Then read 40560 (E-Total, U32, divide by 10 for kWh).",
+      "Set the client timeout to at least 5 s (Huawei treats no answer within 5 s as a timeout) and keep each request to 125 registers or fewer (256-byte frame limit).",
+      "Read 40737 (active power control mode) and 40740 (reactive power control mode) to see which scheduling mode the SmartLogger is in; 65533 means this unit is a slave SmartLogger and 65534 means no scheduling.",
+      "Before writing an absolute limit, read 40697 (max. active adjustment, kW x 10); values beyond the allowed range are thrown away. For a reactive setpoint read 40693 and 40695 first.",
+      "First control write: 40428 = target % x 10 (0-1000). The reference is the sum of the rated power of all inverters, and the SmartLogger passes the percentage on to every connected inverter. Send adjustments no faster than once per second.",
+      "Poll the alarm words 50000 and 50001 (and 50002 for certificate alarms) as bit fields, plus the active and historical alarm sequence numbers at 40568 and 40570."
+    ],
+    "field_notes": [
+      "Write-only registers (WO) reject function 03, so reading back 40200-40203, 40205 or 40723 gives an exception. That is how they are defined, not a fault. 40204 (Transfer trip) is RW and can be read.",
+      "Power-adjustment values are stored: Huawei defines RW signals as valid until the next update, so a setpoint stays in force until it is overwritten.",
+      "Two counters overflow: 40500 (DC current, I16) and 40523 (CO2 reduction, U32). Huawei points to 40554 (I32) and 40550 (U64) for large plants.",
+      "40572-40574 are the sums of the phase currents of all inverters, not a grid-point measurement. 40699 (Locked) reads Unlocked as soon as more than one inverter is on-grid and feeding.",
+      "The SmartLogger's own Modbus forwarding address is 0 by default. If it is set to the same address as a connected device, alarm 1105 (Device Address Conflict) appears and that device's data is no longer forwarded over Modbus TCP.",
+      "When active or reactive control uses the dry contacts (DI) and the four DI inputs show a combination that was not configured, alarms 1100/1101 appear and the SmartLogger switches that power control off.",
+      "Device operation (40725, 11 registers: 10 for the device ESN plus an operation word; not in this map) deletes a device with operation 0, or resets that inverter's alarms on the SmartLogger side with operation 1.",
+      "Huawei's own write example describes sending the 40200 power-on command to slave address 01, while the register section says SmartLogger registers use logical device ID 0 (and the example frame itself carries 00). If a write to 40200-40205 is refused on one ID, check which one your firmware expects."
+    ],
+    "sources": [
+      {
+        "title": "SmartLogger ModBus Interface Definitions",
+        "doc_number": "Issue 35 (2020-02-20)",
+        "url": "https://community.symcon.de/uploads/short-url/rIF4NzZBqBfB7S5WtTWW5jRamGn.pdf",
+        "pages": "printed p. ii (change history: alarm 1119 firmware), p. 2 (firmware families), p. 3 (RO/WO/RW function codes, logic device ID 0), pp. 4-11 (SmartLogger registers: 40500/40523 overflow notes p. 5, 40572-40574 p. 7, 40697/40699 p. 8, 40725/40737 p. 9), pp. 12-17 (alarm definitions table 2-2 and descriptions table 2-3; 1106-1115 need V200R001 p. 15), pp. 24-26 (power adjustment: 1 s interval, out-of-range discarded, 40697 range, percentage reference), pp. 27-29 (port 502, RS485 addresses on LCD/WebUI, 256-byte frame, 5 s timeout), pp. 32-33 (exception codes 0x0A/0x0B/0x80), p. 35 (write example to slave address 01)",
+        "unofficial": true
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-17",

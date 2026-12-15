@@ -1,0 +1,701 @@
+{
+  "slug": "booster-systems-alarm-codes",
+  "title": "Grundfos booster systems (CIM 200/500) alarm and warning codes",
+  "short_title": "Booster alarm codes",
+  "controller": "Hydro MPC / Control MPC (CU 352), GENIECON MPC, Hydro Multi-B (CU 323), DDD (CU 354), Hydro Multi-E, TPED, MAGNA3-D via CIM/CIU 200, CIM/CIU 500 or SoftCIM",
+  "applies_to": [
+    "booster-systems-cim-200-500"
+  ],
+  "summary": "The booster reports one active alarm code and one active warning code as plain numbers, plus a separate alarm code for each pump. Warnings never change operation. Alarms usually stop the system; on Hydro/Control MPC some alarms have a programmable action, and where a reset type is printed it is automatic or selectable automatic/manual.",
+  "reading": [
+    "System alarm: FaultCode, manual register 00205 = wire address 204. System warning: WarningCode, 00206 = wire 205. The value read is the code in the list. Not every code applies to every booster type.",
+    "Which pumps are in alarm: PumpsAlarm 00210 (wire 209). Each pump's own code: AlarmCode 00402, 00412, 00422, 00432, 00442, 00452 (wire 401-451 in steps of 10); pilot pump 00462 and backup pump 00472 are not in this map.",
+    "Summary bits: SystemStatus 00201 (wire 200) bit 10 = alarm, bit 11 = warning.",
+    "Reset over Modbus: ControlRegister 00101 (wire 100) bit 2 ResetAlarm, rising edge only. With AutoAckControlBits 00005 = 0, wait for 00201 bit 3 ResetAlarmAck, then clear bit 2 before the next reset."
+  ],
+  "registers": [
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 204,
+      "use": "System alarm code (FaultCode 00205)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 205,
+      "use": "System warning code (WarningCode 00206)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 200,
+      "use": "Alarm bit 10, warning bit 11, reset ack bit 3 (00201)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 209,
+      "use": "Which pumps are in alarm (00210)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 100,
+      "use": "ResetAlarm bit 2 (00101)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 401,
+      "use": "Pump 1 AlarmCode (manual 00402)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 411,
+      "use": "Pump 2 AlarmCode (manual 00412)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 421,
+      "use": "Pump 3 AlarmCode (manual 00422)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 431,
+      "use": "Pump 4 AlarmCode (manual 00432)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 441,
+      "use": "Pump 5 AlarmCode (manual 00442)"
+    },
+    {
+      "model": "booster-systems-cim-200-500",
+      "table": "holding_register",
+      "address": 451,
+      "use": "Pump 6 AlarmCode (manual 00452)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Booster system alarms and warnings (FaultCode / WarningCode)",
+      "codes": [
+        {
+          "code": "3",
+          "name": "External fault signal",
+          "value": "3",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "10",
+          "name": "Communication fault, pump",
+          "value": "10",
+          "reset": "Automatic"
+        },
+        {
+          "code": "25",
+          "name": "Setup conflict",
+          "value": "25"
+        },
+        {
+          "code": "28",
+          "name": "Battery low",
+          "value": "28"
+        },
+        {
+          "code": "68",
+          "name": "Media temperature too high in pipe",
+          "value": "68"
+        },
+        {
+          "code": "80",
+          "name": "Hardware fault, IO 351 pump module",
+          "value": "80",
+          "reset": "Automatic"
+        },
+        {
+          "code": "80",
+          "name": "Hardware fault, IO 351 I/O module",
+          "value": "80",
+          "reset": "Automatic"
+        },
+        {
+          "code": "83",
+          "name": "Verification error, EEPROM parameter area",
+          "value": "83",
+          "reset": "Automatic"
+        },
+        {
+          "code": "87",
+          "name": "Multi sensor value exceeds limit (min/max)",
+          "value": "87"
+        },
+        {
+          "code": "88",
+          "name": "Sensor fault, general measuring sensor",
+          "value": "88",
+          "reset": "Automatic"
+        },
+        {
+          "code": "89",
+          "name": "Signal fault, closed-loop feedback sensor",
+          "value": "89",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "91",
+          "name": "Signal fault, temperature sensor 1",
+          "value": "91",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "93",
+          "name": "Fall-back sensor signal fault",
+          "value": "93"
+        },
+        {
+          "code": "133",
+          "name": "Controlled I/O conflict",
+          "value": "133"
+        },
+        {
+          "code": "143",
+          "name": "Multi sensor signal fault",
+          "value": "143"
+        },
+        {
+          "code": "157",
+          "name": "Real-time clock error",
+          "value": "157",
+          "reset": "Automatic"
+        },
+        {
+          "code": "159",
+          "name": "CIM module connection to product lost",
+          "value": "159"
+        },
+        {
+          "code": "161",
+          "name": "Sensor supply fault, 5 V",
+          "value": "161",
+          "reset": "Automatic"
+        },
+        {
+          "code": "162",
+          "name": "Sensor supply fault, 24 V",
+          "value": "162",
+          "reset": "Automatic"
+        },
+        {
+          "code": "165",
+          "name": "Signal fault, analog input 1",
+          "value": "165",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "166",
+          "name": "Signal fault, analog input 2",
+          "value": "166",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "167",
+          "name": "Signal fault, analog input 3",
+          "value": "167",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "175",
+          "name": "Signal fault, temperature sensor 2",
+          "value": "175",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "190",
+          "name": "Limit exceeded, supervised item 1",
+          "value": "190",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "191",
+          "name": "Limit exceeded, supervised item 2",
+          "value": "191",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "193",
+          "name": "Sensor limit 4 exceeded / Low level",
+          "value": "193"
+        },
+        {
+          "code": "203",
+          "name": "Alarm on all pumps",
+          "value": "203",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "204",
+          "name": "Inconsistency between sensors",
+          "value": "204",
+          "reset": "Automatic"
+        },
+        {
+          "code": "205",
+          "name": "Level/float switch sequence inconsistency",
+          "value": "205"
+        },
+        {
+          "code": "208",
+          "name": "Operation outside performance range",
+          "value": "208",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "210",
+          "name": "Overpressure",
+          "value": "210",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "211",
+          "name": "Underpressure",
+          "value": "211",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "213",
+          "name": "VFD not ready",
+          "value": "213",
+          "reset": "Automatic"
+        },
+        {
+          "code": "214",
+          "name": "Water shortage",
+          "value": "214",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "215",
+          "name": "Soft pressure buildup time-out",
+          "value": "215",
+          "reset": "Auto or manual (selectable on MPC)"
+        },
+        {
+          "code": "216",
+          "name": "Pilot pump alarm",
+          "value": "216",
+          "reset": "Automatic"
+        },
+        {
+          "code": "219",
+          "name": "Pressure relief not adequate",
+          "value": "219",
+          "reset": "Automatic"
+        },
+        {
+          "code": "231",
+          "name": "Ethernet: no IP address from DHCP server",
+          "value": "231",
+          "reset": "Automatic"
+        },
+        {
+          "code": "232",
+          "name": "Ethernet: auto-disabled due to misuse",
+          "value": "232",
+          "reset": "Automatic"
+        },
+        {
+          "code": "236",
+          "name": "Pump fault",
+          "value": "236"
+        },
+        {
+          "code": "248",
+          "name": "Fault, battery/UPS",
+          "value": "248",
+          "reset": "Automatic"
+        },
+        {
+          "code": "249",
+          "name": "User defined event 1 triggered",
+          "value": "249"
+        },
+        {
+          "code": "250",
+          "name": "User defined event 2 triggered",
+          "value": "250"
+        },
+        {
+          "code": "253",
+          "name": "SMS data not received within time",
+          "value": "253",
+          "reset": "Automatic"
+        },
+        {
+          "code": "254",
+          "name": "Water pipe system model data inconsistency",
+          "value": "254",
+          "reset": "Automatic"
+        },
+        {
+          "code": "From device",
+          "name": "Pump alarms (passed through from the pump; see the pump list)",
+          "reset": "-"
+        }
+      ]
+    },
+    {
+      "name": "Individual pump alarm codes (Pump x AlarmCode)",
+      "codes": [
+        {
+          "code": "1",
+          "name": "Leakage current",
+          "value": "1"
+        },
+        {
+          "code": "2",
+          "name": "Missing phase",
+          "value": "2"
+        },
+        {
+          "code": "3",
+          "name": "External fault signal",
+          "value": "3"
+        },
+        {
+          "code": "4",
+          "name": "Too many restarts",
+          "value": "4"
+        },
+        {
+          "code": "7",
+          "name": "Too many hardware shutdowns",
+          "value": "7"
+        },
+        {
+          "code": "14",
+          "name": "Electronic DC link protection activated (ERP)",
+          "value": "14"
+        },
+        {
+          "code": "16",
+          "name": "Other",
+          "value": "16"
+        },
+        {
+          "code": "29",
+          "name": "Turbine operation, impellers forced backwards",
+          "value": "29"
+        },
+        {
+          "code": "30",
+          "name": "Change bearings (service information)",
+          "value": "30"
+        },
+        {
+          "code": "31",
+          "name": "Change varistor(s) (service information)",
+          "value": "31"
+        },
+        {
+          "code": "32",
+          "name": "Overvoltage",
+          "value": "32"
+        },
+        {
+          "code": "40",
+          "name": "Undervoltage",
+          "value": "40"
+        },
+        {
+          "code": "41",
+          "name": "Undervoltage transient",
+          "value": "41"
+        },
+        {
+          "code": "42",
+          "name": "Cut-in fault (dV/dt)",
+          "value": "42"
+        },
+        {
+          "code": "45",
+          "name": "Voltage asymmetry",
+          "value": "45"
+        },
+        {
+          "code": "48",
+          "name": "Overload",
+          "value": "48"
+        },
+        {
+          "code": "49",
+          "name": "Overcurrent (i_line, i_dc, i_mo)",
+          "value": "49"
+        },
+        {
+          "code": "50",
+          "name": "Motor protection function (MPF), general shutdown",
+          "value": "50"
+        },
+        {
+          "code": "51",
+          "name": "Blocked motor or pump",
+          "value": "51"
+        },
+        {
+          "code": "54",
+          "name": "Motor protection function, 3 sec. limit",
+          "value": "54"
+        },
+        {
+          "code": "55",
+          "name": "Motor current protection (MCP) activated",
+          "value": "55"
+        },
+        {
+          "code": "56",
+          "name": "Underload",
+          "value": "56"
+        },
+        {
+          "code": "57",
+          "name": "Dry-running",
+          "value": "57"
+        },
+        {
+          "code": "60",
+          "name": "Low input power",
+          "value": "60"
+        },
+        {
+          "code": "64",
+          "name": "Overtemperature",
+          "value": "64"
+        },
+        {
+          "code": "65",
+          "name": "Motor temperature 1 (t_m, t_mo or t_mo1)",
+          "value": "65"
+        },
+        {
+          "code": "66",
+          "name": "Temperature, control electronics",
+          "value": "66"
+        },
+        {
+          "code": "67",
+          "name": "Temperature too high, internal frequency converter module (t_m)",
+          "value": "67"
+        },
+        {
+          "code": "69",
+          "name": "Motor winding temperature high",
+          "value": "69"
+        },
+        {
+          "code": "70",
+          "name": "Thermal relay 2 in motor (e.g. thermistor)",
+          "value": "70"
+        },
+        {
+          "code": "72",
+          "name": "Hardware fault, type 1",
+          "value": "72"
+        },
+        {
+          "code": "73",
+          "name": "Hardware shutdown (HSD)",
+          "value": "73"
+        },
+        {
+          "code": "74",
+          "name": "Pump supply voltage high",
+          "value": "74"
+        },
+        {
+          "code": "75",
+          "name": "Internal voltage supply low",
+          "value": "75"
+        },
+        {
+          "code": "76",
+          "name": "Internal communication fault",
+          "value": "76"
+        },
+        {
+          "code": "77",
+          "name": "Communication fault, twin-head pump",
+          "value": "77"
+        },
+        {
+          "code": "80",
+          "name": "Hardware fault, type 2",
+          "value": "80"
+        },
+        {
+          "code": "83",
+          "name": "Verification error, FE parameter area (EEPROM)",
+          "value": "83"
+        },
+        {
+          "code": "84",
+          "name": "Memory access error",
+          "value": "84"
+        },
+        {
+          "code": "85",
+          "name": "Verification error, BE parameter area (EEPROM)",
+          "value": "85"
+        },
+        {
+          "code": "88",
+          "name": "Sensor fault",
+          "value": "88"
+        },
+        {
+          "code": "89",
+          "name": "Signal fault, sensor 1 (feedback)",
+          "value": "89"
+        },
+        {
+          "code": "91",
+          "name": "Signal fault, temperature sensor 1",
+          "value": "91"
+        },
+        {
+          "code": "93",
+          "name": "Signal fault, sensor 2",
+          "value": "93"
+        },
+        {
+          "code": "96",
+          "name": "Setpoint signal outside range",
+          "value": "96"
+        },
+        {
+          "code": "105",
+          "name": "Electronic rectifier protection activated (ERP)",
+          "value": "105"
+        },
+        {
+          "code": "106",
+          "name": "Electronic inverter protection activated (EIP)",
+          "value": "106"
+        },
+        {
+          "code": "148",
+          "name": "Motor bearing temperature high (Pt100), drive end",
+          "value": "148"
+        },
+        {
+          "code": "149",
+          "name": "Motor bearing temperature high (Pt100), non-drive end",
+          "value": "149"
+        },
+        {
+          "code": "155",
+          "name": "Inrush fault",
+          "value": "155"
+        },
+        {
+          "code": "156",
+          "name": "Communication fault, internal frequency converter module",
+          "value": "156"
+        },
+        {
+          "code": "157",
+          "name": "Real-time clock error",
+          "value": "157"
+        },
+        {
+          "code": "161",
+          "name": "Sensor supply fault, 5 V",
+          "value": "161"
+        },
+        {
+          "code": "162",
+          "name": "Sensor supply fault, 24 V",
+          "value": "162"
+        },
+        {
+          "code": "163",
+          "name": "Measurement fault, motor protection",
+          "value": "163"
+        },
+        {
+          "code": "164",
+          "name": "Signal fault, Liqtec sensor",
+          "value": "164"
+        },
+        {
+          "code": "165",
+          "name": "Signal fault, analog input 1",
+          "value": "165"
+        },
+        {
+          "code": "166",
+          "name": "Signal fault, analog input 2",
+          "value": "166"
+        },
+        {
+          "code": "167",
+          "name": "Signal fault, analog input 3",
+          "value": "167"
+        },
+        {
+          "code": "175",
+          "name": "Signal fault, temperature sensor 2",
+          "value": "175"
+        },
+        {
+          "code": "176",
+          "name": "Signal fault, temperature sensor 3",
+          "value": "176"
+        },
+        {
+          "code": "190",
+          "name": "Limit exceeded, sensor 1",
+          "value": "190"
+        },
+        {
+          "code": "191",
+          "name": "Limit exceeded, sensor 2",
+          "value": "191"
+        },
+        {
+          "code": "240",
+          "name": "Lubricate bearings (service information)",
+          "value": "240"
+        },
+        {
+          "code": "241",
+          "name": "Motor phase failure",
+          "value": "241"
+        },
+        {
+          "code": "242",
+          "name": "Automatic motor model recognition failed",
+          "value": "242"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Code 80 appears twice in the system list: IO 351 pump module and IO 351 I/O module hardware faults.",
+    "Reset types are as printed for Hydro/Control MPC: Automatic, or Automatic/Manual selectable. Codes with no reset type printed are left blank.",
+    "The programmable alarm actions on MPC are Stop, Stop with delay, Min., UserDef, Max., Pumps in local and Emergency run. Hydro Multi-E always stops on an alarm.",
+    "On a SoftCIM watchdog trip the profile says 'Communication with main network lost' (code 15) is logged, but code 15 is not in the system list."
+  ],
+  "source": {
+    "title": "Modbus for Grundfos boosters - SoftCIM Modbus RTU/TCP, CIM/CIU 200 Modbus RTU, CIM/CIU 500 Modbus TCP - Functional profile and user manual",
+    "doc_number": "98393459",
+    "url": "https://api.grundfos.com/literature/Grundfosliterature-6012934.pdf",
+    "pages": "booster alarm/warning codes pp. 44-45; pump alarm codes p. 46; ResetAlarm p. 21; status bits p. 25; watchdog alarm pp. 50-51"
+  },
+  "updated": "2026-12-14"
+}

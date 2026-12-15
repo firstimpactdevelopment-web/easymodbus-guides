@@ -1,0 +1,530 @@
+{
+  "slug": "nordic-alarm-codes",
+  "title": "Flexit Nordic alarm codes",
+  "short_title": "Nordic alarm codes",
+  "controller": "Flexit Nordic units with Flexit GO control (built-in Modbus)",
+  "applies_to": [
+    "nordic"
+  ],
+  "summary": "Flexit units report 4-digit alarm codes, split into A- and B-alarms, which the Nordic register sheet exposes as float alarm-code registers and a fault list. Codes 1xxx are sensor and component faults, 2xxx safety and process alarms, 3xxx communication faults and 9xxx heat pump faults (heat pump models). Alarms are reset from the Flexit GO app or panel, or acknowledged over Modbus.",
+  "reading": [
+    "Active codes: read input register 3x1021 A-Alarm code (wire 1021) and 3x1023 B-Alarm code (wire 1023) with FC 04 as 2-register 32-bit floats, high word first; range 0-9999, which fits the 4-digit codes below. 3x3001 / 3x3003 (wire 3001 / 3003) show 2 while an A / B alarm is present.",
+    "Fault list: 3x1025 (wire 1025) is the number of entries. Write 2 to holding 4x3004 (wire 3004) to step to the next entry, then read the position in 3x1027 and its code in 3x1029 (all floats). Writing 3 removes inactive alarms.",
+    "Acknowledge/reset over Modbus: write 2 (acknowledge) or 3 (reset) to holding 4x3002 for A-alarms, and 2 to 4x3003 for B-alarms (FC 06). States read back in 3x3002 / 3x3004: 1 acknowledged, 2 unacknowledged, 3 locked.",
+    "The register sheet does not say which code numbers belong to the A or B class; the list below is Flexit's published code list for its products, so some codes (hot water tank, heat pump) only occur on models with that equipment."
+  ],
+  "registers": [
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 1021,
+      "use": "A-alarm code (float)"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 1023,
+      "use": "B-alarm code (float)"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 1025,
+      "use": "Number of entries in fault list"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 1027,
+      "use": "Current fault list position"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 1029,
+      "use": "Alarm code at current fault list position"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 3001,
+      "use": "A-alarm indication (2 = alarm)"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 3002,
+      "use": "A-alarm state"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 3003,
+      "use": "B-alarm indication (2 = alarm)"
+    },
+    {
+      "model": "nordic",
+      "table": "input_register",
+      "address": 3004,
+      "use": "B-alarm state"
+    },
+    {
+      "model": "nordic",
+      "table": "holding_register",
+      "address": 3002,
+      "use": "A-alarm acknowledge (2) / reset (3)"
+    },
+    {
+      "model": "nordic",
+      "table": "holding_register",
+      "address": 3003,
+      "use": "B-alarm acknowledge (2)"
+    },
+    {
+      "model": "nordic",
+      "table": "holding_register",
+      "address": 3004,
+      "use": "Fault list: 2 next, 3 refresh"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Sensor and component faults (1xxx)",
+      "codes": [
+        {
+          "code": "1001",
+          "name": "B1 - Supply air temperature sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1002",
+          "name": "B6 - Exhaust air temperature sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1003",
+          "name": "B3 - Extract air temperature sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1004",
+          "name": "B4 - Outside air temperature sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1005",
+          "name": "B5 - Frost protection temp. Heating coil sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1006",
+          "name": "H1 Humidity sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1007",
+          "name": "M3 - Rotary heat exchanger motor stuck",
+          "causes": "Rotor runs heavy or is stuck and its motor has been stopped; look for ice or an obstruction (ice must be melted out)."
+        },
+        {
+          "code": "1008",
+          "name": "M3 - Rotary heat exchanger belt broken",
+          "causes": "Temperatures suggest the rotor is not turning; check the belt and that the unit runs at its commissioned air flows."
+        },
+        {
+          "code": "1009",
+          "name": "M9 - Fire damper fault",
+          "causes": "Fire damper accessory is not working or not configured correctly."
+        },
+        {
+          "code": "1010",
+          "name": "TM1 - Supply air fan fault",
+          "causes": "Tacho feedback from the supply fan is missing; check the fan plug and that the fan turns freely."
+        },
+        {
+          "code": "1011",
+          "name": "TM2 - Exhaust air fan fault",
+          "causes": "Tacho feedback from the extract/exhaust fan is missing; check the fan plug and that the fan turns freely."
+        },
+        {
+          "code": "1020",
+          "name": "Time to replace air filters.",
+          "causes": "Filter timer has expired; change both filters, then reset the alarm.",
+          "reset": "Change filters, then reset from the Flexit GO app or control panel (or acknowledge over Modbus)."
+        },
+        {
+          "code": "1022",
+          "name": "B10 - HWT top sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1023",
+          "name": "B11 - HWT middle sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1024",
+          "name": "B12 - Flow temp. heating circuit sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1025",
+          "name": "B13 - Return temp. heating circuit sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1026",
+          "name": "B14 - Flow temp. After reheating coil sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1027",
+          "name": "B15 - Return temp. HWT sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1028",
+          "name": "B16 - HWT bottom sensor fault",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1029",
+          "name": "B20 - Frost protection temp. sensor fault, zone 2",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1030",
+          "name": "B21 - Supply air temperature sensor fault, zone 2",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "1032",
+          "name": "Supply air duct pressure sensor fault",
+          "causes": "No valid signal from the external supply duct pressure sensor (accessory)."
+        },
+        {
+          "code": "1033",
+          "name": "Extract air duct pressure sensor fault",
+          "causes": "No valid signal from the external extract duct pressure sensor (accessory)."
+        },
+        {
+          "code": "1034",
+          "name": "P1 - Differential pressure supply air sensor fault",
+          "causes": "Internal supply-side air flow pressure sensor gives no valid value."
+        },
+        {
+          "code": "1035",
+          "name": "P2 - Differential pressure exhaust air sensor fault",
+          "causes": "Internal exhaust-side air flow pressure sensor gives no valid value."
+        },
+        {
+          "code": "1036",
+          "name": "HWT all sensor fault",
+          "causes": "Every hot water tank sensor is out of range."
+        },
+        {
+          "code": "1039",
+          "name": "M3 - Rotary heat exchanger, motor shorted",
+          "causes": "Rotor drive sees too high a current; remove mains for 10 s and wait 3 min after restart."
+        },
+        {
+          "code": "1040",
+          "name": "Low battery wireless device",
+          "causes": "A wireless sensor battery is low; press each sensor's button, the one with a red flashing LED needs a new battery."
+        }
+      ]
+    },
+    {
+      "name": "Safety and process alarms (2xxx)",
+      "codes": [
+        {
+          "code": "2001",
+          "name": "X8 - Emergency off",
+          "causes": "X8 input set up as emergency off is active; reset the external push button or device."
+        },
+        {
+          "code": "2002",
+          "name": "X8 - Smoke detector",
+          "causes": "X8 input set up for a smoke detector is active; reset the detector."
+        },
+        {
+          "code": "2003",
+          "name": "X8 - CO detector",
+          "causes": "X8 input set up for a CO detector is active; reset the detector."
+        },
+        {
+          "code": "2004",
+          "name": "Fire alarm - B1 or B3 over max temperature",
+          "causes": "Very high temperature at the B1 or B3 sensor; check the area round the sensor."
+        },
+        {
+          "code": "2005",
+          "name": "Supply air temperature min alarm",
+          "causes": "Supply air is very cold; low outdoor temperature with unbalanced flows (e.g. cooker hood), a clogged exhaust air filter or low exhaust air flow can cause it."
+        },
+        {
+          "code": "2007",
+          "name": "B5 - Heating coil frost alarm",
+          "causes": "Return water from the water heating coil is cold and the unit has stopped to protect the coil; check the heat source."
+        },
+        {
+          "code": "2008",
+          "name": "F15 - Heat pump reheating coil over temperature detection",
+          "causes": "Overheat thermostat of the electric heater in the tank module has tripped."
+        },
+        {
+          "code": "2009",
+          "name": "F20 - Over temperature detection, electrical heater zone 2",
+          "causes": "Overheat thermostat of the zone 2 electric heater (accessory) has tripped."
+        },
+        {
+          "code": "2010",
+          "name": "F10 - electric heater supply air over temperature detection",
+          "causes": "Overheat thermostat of the unit's supply air electric heater has tripped; reset it as described in the user manual."
+        },
+        {
+          "code": "2011",
+          "name": "B20 - Heating coil frost alarm zone 2",
+          "causes": "Return water from the zone 2 water heater is cold (accessory heater)."
+        },
+        {
+          "code": "2014",
+          "name": "M6, M8, M14 - Heat pump dampers stop air flow",
+          "causes": "At least one heat pump damper is manually overridden into a wrong position; power cycle and wait 3 min."
+        },
+        {
+          "code": "2016",
+          "name": "Low water flow warning",
+          "causes": "Water flow through the heat pump is low; the water circuit may need cleaning."
+        },
+        {
+          "code": "2018",
+          "name": "Heat pump unable to start",
+          "causes": "Heat pump could not start; power cycle and wait 3 min."
+        },
+        {
+          "code": "2019",
+          "name": "Heat pump, B31 - high return temperature",
+          "causes": "Heat pump stopped after repeated restarts on high return temperature; low heat demand on the secondary side, low underfloor pressure (min. 1 bar), air, a clogged filter or closed actuators."
+        },
+        {
+          "code": "2020",
+          "name": "M31 - Primary water pump unable to start.",
+          "causes": "Primary water pump cannot start, so the heat pump cannot run; check the pump plug."
+        },
+        {
+          "code": "2024",
+          "name": "EB1 - Electric Heating, unable to control",
+          "causes": "The electric heater cannot be driven as the control logic requires."
+        },
+        {
+          "code": "2025",
+          "name": "M3 - Rotary heat exchanger, unable to control",
+          "causes": "The rotor cannot be driven as the control logic requires; power cycle (10 s off, 3 min restart) and check air flows."
+        }
+      ]
+    },
+    {
+      "name": "Communication faults (3xxx)",
+      "codes": [
+        {
+          "code": "3001",
+          "name": "XCU - communication fault, heat pump",
+          "causes": "Poor or no communication between the unit's main board and the heat pump."
+        },
+        {
+          "code": "3002",
+          "name": "ECU - communication fault, expansion board",
+          "causes": "Poor or no communication between the main board and the ECU I/O board."
+        },
+        {
+          "code": "3003",
+          "name": "ECUL communication fault, expantion board",
+          "causes": "Poor or no communication with the ECUL expansion board (accessory)."
+        },
+        {
+          "code": "3004",
+          "name": "QBM - communication fault, pressure sensor",
+          "causes": "Poor or no communication with the QBM pressure sensor (accessory)."
+        },
+        {
+          "code": "3006",
+          "name": "CI75 - Communication fault, wireless adapter",
+          "causes": "Poor or no communication with the CI75 wireless adapter (accessory)."
+        },
+        {
+          "code": "3007",
+          "name": "Communication fault, wireless device",
+          "causes": "Weak radio link between the CI75 adapter and a wireless accessory; move the adapter or the accessory."
+        }
+      ]
+    },
+    {
+      "name": "Heat pump alarms (9xxx, units with heat pump)",
+      "codes": [
+        {
+          "code": "9001",
+          "name": "B31 - Inlet water temperature sensor, heat pump",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "9002",
+          "name": "B30 - Outlet water temperature sensor, heat pump",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "9003",
+          "name": "B32 - Inlet air temperature sensor, heat pump",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "9004",
+          "name": "Heat pump - Defrosting temperature sensor",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "9005",
+          "name": "Heat pump - Discharge temperature sensor",
+          "causes": "Sensor reading is outside its valid range: check the sensor, its plug and wiring."
+        },
+        {
+          "code": "9006",
+          "name": "Heat pump - Outlet water temperature high",
+          "causes": "Heat pump outlet water too hot."
+        },
+        {
+          "code": "9007",
+          "name": "Heat pump - Outlet water temperature low",
+          "causes": "Heat pump outlet water too cold."
+        },
+        {
+          "code": "9008",
+          "name": "Heat pump - CO2 discharge temperature high",
+          "causes": "CO2 discharge temperature too high."
+        },
+        {
+          "code": "9009",
+          "name": "Heat pump - CO2 discharge temperature low",
+          "causes": "CO2 discharge temperature too low."
+        },
+        {
+          "code": "9010",
+          "name": "Heat pump - High pressure switch",
+          "causes": "CO2 high pressure switch tripped."
+        },
+        {
+          "code": "9011",
+          "name": "Heat pump - High air temperature defrosting",
+          "causes": "Defrost sensor temperature too high."
+        },
+        {
+          "code": "9012",
+          "name": "Heat pump - Fan motor",
+          "causes": "Heat pump fan motor blocked."
+        },
+        {
+          "code": "9013",
+          "name": "M31 - Water pump",
+          "causes": "Water pump in the heat pump is not running."
+        },
+        {
+          "code": "9014",
+          "name": "Inverter communication",
+          "causes": "No communication between heat pump board and inverter board."
+        },
+        {
+          "code": "9015",
+          "name": "Inverter motor control",
+          "causes": "Compressor motor fault reported by the inverter."
+        },
+        {
+          "code": "9016",
+          "name": "Inverter overcurrent",
+          "causes": "Inverter overcurrent."
+        },
+        {
+          "code": "9017",
+          "name": "Inverter current detection",
+          "causes": "Inverter current detection fault."
+        },
+        {
+          "code": "9018",
+          "name": "Inverter overvoltage",
+          "causes": "Inverter overvoltage."
+        },
+        {
+          "code": "9019",
+          "name": "Inverter undervoltage",
+          "causes": "Inverter undervoltage."
+        },
+        {
+          "code": "9020",
+          "name": "Inverter Power supply",
+          "causes": "Inverter power supply problem."
+        },
+        {
+          "code": "9021",
+          "name": "Inverter voltage detection",
+          "causes": "Inverter voltage detection fault."
+        },
+        {
+          "code": "9022",
+          "name": "Inverter heat sink temperature",
+          "causes": "Inverter heat sink too hot."
+        },
+        {
+          "code": "9023",
+          "name": "Inverter overload",
+          "causes": "Inverter overloaded."
+        },
+        {
+          "code": "9024",
+          "name": "Heat pump - low flow",
+          "causes": "Low fluid flow through the heat pump."
+        },
+        {
+          "code": "9025",
+          "name": "Error on mixing valve, M11",
+          "causes": "Mixing valve M11 does not reach its position; check the valve LEDs (flashing = not in position)."
+        },
+        {
+          "code": "9026",
+          "name": "Error on three-way valve, M12",
+          "causes": "Three-way valve M12 does not reach its position; check the valve LEDs (flashing = not in position)."
+        },
+        {
+          "code": "9027",
+          "name": "Damper motor error, M8",
+          "causes": "Damper motor M8 is in the wrong position."
+        },
+        {
+          "code": "9028",
+          "name": "Error on flow through heater",
+          "causes": "Flow-through heater is in the wrong state."
+        },
+        {
+          "code": "9029",
+          "name": "Super low air temperature",
+          "causes": "Outdoor air too cold for the heat pump to start; the flow-through heater covers heat and hot water and the heat pump restarts when it gets warmer."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Most Flexit alarm pages tell the user to reset the alarm from the Flexit GO app or control panel first and call a service partner if it comes back.",
+    "Alarm 1030: the English page says sensor B21, the Norwegian list says B1 (zone 2 supply air sensor). Check the label on site."
+  ],
+  "source": {
+    "title": "Flexit alarm codes (alarm list and per-code pages)",
+    "url": "https://www.flexit.com/en/alarm-codes/",
+    "pages": "web pages: list + one page per code (e.g. /en/alarm-codes/1020/); Norwegian list at https://flexit.no/alarmkoder/ cross-checked"
+  },
+  "extra_sources": [
+    {
+      "title": "Modbus Nordic Basic (register sheet, Modbus_Nordic_Basic.xlsx)",
+      "url": "https://flexitwebsiteprodstorage.blob.core.windows.net/product-documents/2883",
+      "pages": "sheet 'Blad1' rows 2 (system status), 11-18 (option-only inputs), 37-44 (ventilation mode, comfort button, triggers, runtimes, away delay), 55-68 (alarm codes, fault list, filter timer, alarm indication/state/acknowledge)"
+    }
+  ],
+  "updated": "2026-12-14"
+}

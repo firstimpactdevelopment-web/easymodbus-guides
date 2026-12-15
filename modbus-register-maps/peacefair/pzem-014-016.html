@@ -167,7 +167,7 @@ footer a{color:var(--mut);text-decoration:underline}
    "url": "https://easymodbus.com/modbus-register-maps/peacefair/pzem-014-016",
    "name": "Peacefair PZEM-016 Modbus Register List & Map | Easy Modbus",
    "description": "Peacefair PZEM-016 Modbus register map: 9 registers with addresses, data types, word order, scaling and units, plus integration notes and a free CSV.",
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-14",
    "isPartOf": {
     "@id": "https://easymodbus.com/#site"
    },
@@ -206,7 +206,7 @@ footer a{color:var(--mut);text-decoration:underline}
     "name": "Easy Modbus",
     "url": "https://easymodbus.com/"
    },
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-14",
    "isBasedOn": {
     "@type": "CreativeWork",
     "name": "PZEM-014/016 AC communication module",
@@ -344,7 +344,7 @@ footer a{color:var(--mut);text-decoration:underline}
 </div></div>
 <main class="wrap">
 <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/modbus-register-maps/">Modbus register maps</a></li><li><a href="/modbus-register-maps/peacefair/">Peacefair</a></li><li aria-current="page">PZEM-014 / PZEM-016</li></ol>
-<p class="eyebrow">Energy meter module &middot; Modbus register map</p><h1><span class="mfr">Peacefair</span> PZEM-014 / PZEM-016 Modbus register map</h1><p class="updated">Updated 17 November 2026</p>
+<p class="eyebrow">Energy meter module &middot; Modbus register map</p><h1><span class="mfr">Peacefair</span> PZEM-014 / PZEM-016 Modbus register map</h1><p class="updated">Updated 14 December 2026</p>
 
 <div class="answer"><b>Short answer</b><p>Peacefair&#x27;s PZEM-014/016 are display-less single-phase AC measuring modules that report voltage, current, power, energy, frequency and power factor over RS485 Modbus RTU. Ten input registers hold the readings, with current, power and energy as 32-bit values whose low word comes first. Two holding registers set the over-power alarm threshold and the slave address, and a custom function 0x42 resets energy.</p>
 <p>This page lists <strong>9 Modbus registers</strong> for the Peacefair PZEM-014 / PZEM-016 &mdash; 2 writable &mdash;
@@ -364,6 +364,9 @@ Peacefair&rsquo;s own free documentation (linked below) and checked against it.<
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>Energy reset uses non-standard function code 0x42 with no data.</li><li>32-bit values are low word first (CDAB).</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>Fixed 9600 baud, 8 data bits, no parity, 1 stop bit.</li><li>Change the slave address by writing holding register 0x0002 (1-247) with function 06.</li></ul>
 <h3>Watch out for</h3><ul class="notes"><li>Address 0xF8 only works with a single slave on the bus; give each module a unique address before wiring several together.</li><li>The PZEM-014/016 take their supply from the measured AC voltage (datasheet section 5.1).</li></ul>
+<h3 id="startup">Commissioning sequence</h3><p class="count">The order to bring the unit up on Modbus, from Peacefair&rsquo;s manuals in short. Use the manual for the full procedure and its safety steps.</p><ol class="notes"><li>Pick the model to the load: PZEM-014 measures up to 10 A through its built-in shunt, PZEM-016 up to 100 A through its external current transformer. Wire per the datasheet wiring diagram for that model.</li><li>Make sure the measured line is between 80 and 260 V AC: the module takes its own supply from that voltage, and also feeds 5 V (up to 100 mA) to its RS-485 side.</li><li>Set the master to 9600 baud, 8 data bits, no parity, 1 stop bit. The datasheet gives no other serial settings.</li><li>Address each module alone on the bus: read holding register 0x0002 (wire 2) with function 03 at the general address 0xF8, then write the new address (1-247) to the same register with function 06.</li><li>First test read: function 04, start 0x0000 (wire 0), 10 registers. Input register 0 is voltage in 0.1 V; the datasheet example 0x0898 = 220.0 V.</li><li>Combine the 32-bit pairs low word first: current at wire 1-2 (0.001 A), power at wire 3-4 (0.1 W), energy at wire 5-6 (1 Wh).</li><li>Optional: write an over-power threshold in whole watts to holding register 0x0001 (wire 1) with function 06, then watch input register 9 (wire 9): 0xFFFF means power is above the threshold, 0x0000 below.</li><li>To zero the energy counter, send the custom function 0x42 with no data to the module&#x27;s address; check your master can send raw function codes before relying on it.</li></ol>
+<h3 id="field-notes">Field notes</h3><ul class="notes"><li>The datasheet register table is printed out of line for frequency and power factor. The worked example settles it: 0x01F4 = 50.0 Hz (0.1 Hz steps) and 0x0064 = 1.00 PF (0.01 steps).</li><li>Small loads read zero: the starting current is 0.01 A on the PZEM-014 and 0.02 A on the PZEM-016, and the starting power is 0.4 W.</li><li>The energy range is stated as 0 to 9999.99 kWh with 1 Wh resolution; the datasheet does not say what the counter does past that value.</li><li>Exception replies come back with the function code plus 0x80 and code 01 illegal function, 02 illegal address, 03 illegal data or 04 slave error.</li><li>Do not send function 0x41: it is factory calibration, only works at address 0xF8 and needs a factory password, and the reply takes 3 to 4 seconds.</li><li>Only the slave address and power alarm threshold can be read or changed. There is no baud, parity or CT ratio setting over Modbus.</li></ul>
+<p class="updated">Notes from: <a href="https://rcscomponents.kiev.ua/datasheets/pzem-014_16.pdf" rel="nofollow noopener" target="_blank">PZEM-014/016 AC communication module (datasheet, distributor-hosted copy)</a>, pages Ranges and starting current pp. 1-2; serial settings p. 2; function codes, 0xF8 general address, exception codes, input register table p. 3; worked read example and parameter registers p. 4; write examples, energy reset 0x42, calibration 0x41 p. 5; wiring diagrams pp. 6-7; RS485 5 V supply section 5.1 p. 7 (unofficial copy). Wording is ours; check the current document before you rely on it.</p>
 </section>
 <h2 id="registers">Peacefair PZEM-014 / PZEM-016 Modbus registers</h2>
 <p class="count">Address = 0-based wire address (the documented number is shown under it when it differs) &middot;

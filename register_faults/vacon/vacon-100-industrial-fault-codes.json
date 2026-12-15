@@ -1,0 +1,1128 @@
+{
+  "slug": "vacon-100-industrial-fault-codes",
+  "title": "Danfoss VACON 100 INDUSTRIAL fault codes",
+  "short_title": "VACON 100 INDUSTRIAL fault codes",
+  "controller": "VACON 100 INDUSTRIAL (application guide DPD00927); VACON 100 FLOW and HVAC use their own application guides",
+  "applies_to": [
+    "vacon-100"
+  ],
+  "summary": "VACON 100 drives report a fault code plus a fault ID that names the exact cause, and the keypad shows both with a short text. Notifications are infos (no effect), alarms (drive keeps running) or faults (drive stops); all must be reset. Reset from the keypad BACK/RESET button, an I/O input, the fieldbus or the PC tool; faults stay in the fault history.",
+  "reading": [
+    "Active fault code: ID 37 Last Active Fault Code (manual register 37, wire 36) and, by default, process data out 8 (manual 2111, wire 2110). The number returned is the fault code (the part before ' / ID' in the list).",
+    "Exact cause: ID 95 Last Active Fault ID (manual register 95, wire 94) returns the fault ID. Alarms: ID 74 Last Active Alarm Code (wire 73); ID 94 Last Active Alarm ID is not in the map.",
+    "Status bits: FB status word 2101 (wire 2100) bit 3 = fault, bit 4 = alarm; on Modbus TCP/UDP also discrete inputs 10004/10005 (wire 3/4).",
+    "Fault history: holding 40401-40429 (29 entries, newest first, upper byte fault code, lower byte sub-code) and 16-bit code/sub-code pairs at 40511-40568. The manual pairs holding 40401 with input register 401, so the wire address is not certain; check on site by comparing the first entry with ID 37. Reading all entries can take up to 600 ms.",
+    "Reset: FB control word 2001 (wire 2000) bit 2 from 0 to 1, or coil 0003 (wire 2) on Modbus TCP/UDP. With ID 889 = 0 the drive then needs a new 0 to 1 edge on bit 0 to start."
+  ],
+  "registers": [
+    {
+      "model": "vacon-100",
+      "table": "holding_register",
+      "address": 2110,
+      "use": "Process data out 8: active fault code"
+    },
+    {
+      "model": "vacon-100",
+      "table": "holding_register",
+      "address": 36,
+      "use": "ID 37 last active fault code"
+    },
+    {
+      "model": "vacon-100",
+      "table": "holding_register",
+      "address": 94,
+      "use": "ID 95 last active fault ID"
+    },
+    {
+      "model": "vacon-100",
+      "table": "holding_register",
+      "address": 73,
+      "use": "ID 74 last active alarm code"
+    },
+    {
+      "model": "vacon-100",
+      "table": "holding_register",
+      "address": 2100,
+      "use": "FB status word: bit 3 fault, bit 4 alarm"
+    },
+    {
+      "model": "vacon-100",
+      "table": "discrete_input",
+      "address": 3,
+      "use": "Fault bit (TCP/UDP only)"
+    },
+    {
+      "model": "vacon-100",
+      "table": "discrete_input",
+      "address": 4,
+      "use": "Alarm bit (TCP/UDP only)"
+    },
+    {
+      "model": "vacon-100",
+      "table": "holding_register",
+      "address": 2000,
+      "use": "FB control word: bit 2 reset on 0 to 1"
+    },
+    {
+      "model": "vacon-100",
+      "table": "coil",
+      "address": 2,
+      "use": "Fault reset coil (TCP/UDP only)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Current, voltage and power stage",
+      "codes": [
+        {
+          "code": "1 / ID 1",
+          "name": "Overcurrent (Hardware Fault)",
+          "value": "1",
+          "causes": "Motor current above 4 x IH: sudden load step, shorted motor cable, wrong motor type or poor motor data. Check load and cables, run an identification, lengthen acceleration."
+        },
+        {
+          "code": "1 / ID 2",
+          "name": "Overcurrent (Software Fault)",
+          "value": "1",
+          "causes": "Motor current above 4 x IH: sudden load step, shorted motor cable, wrong motor type or poor motor data. Check load and cables, run an identification, lengthen acceleration."
+        },
+        {
+          "code": "2 / ID 10",
+          "name": "Overvoltage (Hardware Fault)",
+          "value": "2",
+          "causes": "DC link above its limit: deceleration too short or supply spikes. Lengthen deceleration, add a brake chopper/resistor or enable the overvoltage controller."
+        },
+        {
+          "code": "2 / ID 11",
+          "name": "Overvoltage (Software Fault)",
+          "value": "2",
+          "causes": "DC link above its limit: deceleration too short or supply spikes. Lengthen deceleration, add a brake chopper/resistor or enable the overvoltage controller."
+        },
+        {
+          "code": "3 / ID 20",
+          "name": "Earth Fault (Hardware Fault)",
+          "value": "3",
+          "causes": "Phase currents do not add to zero: insulation fault in cable or motor, or a failed dU/dt or sine filter."
+        },
+        {
+          "code": "3 / ID 21",
+          "name": "Earth fault (Software Fault)",
+          "value": "3",
+          "causes": "Phase currents do not add to zero: insulation fault in cable or motor, or a failed dU/dt or sine filter."
+        },
+        {
+          "code": "5 / ID 40",
+          "name": "Charging Switch",
+          "value": "5",
+          "causes": "Charging switch is closed but its feedback reads open. Reset and restart; check the feedback signal."
+        },
+        {
+          "code": "7 / ID 60",
+          "name": "Saturation",
+          "value": "7",
+          "reset": "Not resettable from the panel; switch off and contact the factory",
+          "causes": "IGBT desaturation or short, or a shorted/overloaded brake resistor. Cannot be reset from the panel; the manual says switch off, do not restart and contact the factory."
+        },
+        {
+          "code": "9 / ID 80",
+          "name": "Undervoltage (Fault)",
+          "value": "9",
+          "causes": "DC link under its limit while running: low supply, blown input fuse, faulty part or open external charge switch. Only raised in Run state."
+        },
+        {
+          "code": "10 / ID 91",
+          "name": "Input Phase",
+          "value": "10",
+          "causes": "Input phase missing: supply, fuse or cable. ID 91 needs at least 10-20 % load to detect; IDs 92 and 94 are used only on larger enclosure sizes (MR9B and up)."
+        },
+        {
+          "code": "10 / ID 92",
+          "name": "Input Phase",
+          "value": "10",
+          "causes": "Input phase missing: supply, fuse or cable. ID 91 needs at least 10-20 % load to detect; IDs 92 and 94 are used only on larger enclosure sizes (MR9B and up)."
+        },
+        {
+          "code": "10 / ID 94",
+          "name": "Input Phase",
+          "value": "10",
+          "causes": "Input phase missing: supply, fuse or cable. ID 91 needs at least 10-20 % load to detect; IDs 92 and 94 are used only on larger enclosure sizes (MR9B and up)."
+        },
+        {
+          "code": "11 / ID 100",
+          "name": "Output Phase Supervision",
+          "value": "11",
+          "causes": "No current in one motor phase: motor, motor cable or output filter."
+        },
+        {
+          "code": "12 / ID 110",
+          "name": "Brake Chopper Supervision (Hardware Fault)",
+          "value": "12",
+          "causes": "No brake resistor, broken resistor or defective brake chopper."
+        },
+        {
+          "code": "12 / ID 111",
+          "name": "Brake Chopper Saturation Alarm",
+          "value": "12",
+          "action": "Alarm (drive keeps running)",
+          "causes": "No brake resistor, broken resistor or defective brake chopper."
+        },
+        {
+          "code": "18 / ID 170",
+          "name": "Unbalance",
+          "value": "18",
+          "causes": "Current (170, 173) or DC voltage (171) unbalanced between parallel power units."
+        },
+        {
+          "code": "18 / ID 171",
+          "name": "Unbalance",
+          "value": "18",
+          "causes": "Current (170, 173) or DC voltage (171) unbalanced between parallel power units."
+        },
+        {
+          "code": "18 / ID 173",
+          "name": "Unbalance (Alarm)",
+          "value": "18",
+          "action": "Alarm (drive keeps running)",
+          "causes": "Current (170, 173) or DC voltage (171) unbalanced between parallel power units."
+        },
+        {
+          "code": "19 / ID 180",
+          "name": "Power Overload (Short-time Supervision)",
+          "value": "19",
+          "causes": "Drive power above its short-time (180) or long-time (181) limit; load too high or drive too small."
+        },
+        {
+          "code": "19 / ID 181",
+          "name": "Power Overload (Long-time Supervision)",
+          "value": "19",
+          "causes": "Drive power above its short-time (180) or long-time (181) limit; load too high or drive too small."
+        },
+        {
+          "code": "41 / ID 400",
+          "name": "IGBT Temperature",
+          "value": "41",
+          "causes": "Calculated IGBT temperature too high: motor load, ambient or hardware."
+        }
+      ]
+    },
+    {
+      "name": "Temperature and cooling",
+      "codes": [
+        {
+          "code": "13 / ID 120",
+          "name": "AC Drive Undertemperature (Fault)",
+          "value": "13",
+          "causes": "Heat sink or power board too cold for the drive."
+        },
+        {
+          "code": "14 / ID 130",
+          "name": "AC Drive Overtemperature (Fault, Heat Sink)",
+          "value": "14",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 131",
+          "name": "AC Drive Overtemperature (Alarm, Heat Sink)",
+          "value": "14",
+          "action": "Alarm (drive keeps running)",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 132",
+          "name": "AC Drive Overtemperature (Fault, Board)",
+          "value": "14",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 133",
+          "name": "AC Drive Overtemperature (Alarm, Board)",
+          "value": "14",
+          "action": "Alarm (drive keeps running)",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 134",
+          "name": "AC Drive Overtemperature (Fault)",
+          "value": "14",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 136",
+          "name": "Overvoltage Protection Circuit Temperature (Alarm)",
+          "value": "14",
+          "action": "Alarm (drive keeps running)",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 137",
+          "name": "Overvoltage Protection Circuit Temperature (Fault)",
+          "value": "14",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 138",
+          "name": "AC Drive Overtemperature (Fault)",
+          "value": "14",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "14 / ID 139",
+          "name": "AC Drive Overtemperature (Fault)",
+          "value": "14",
+          "causes": "Over-temperature in heat sink, power board, auxiliary, output filter or brake chopper (see ID); IDs 136/137 mean high output capacitance or a ground fault in a floating network. Check airflow, dust and ambient."
+        },
+        {
+          "code": "29 / ID 280",
+          "name": "ATEX Thermistor",
+          "value": "29",
+          "causes": "ATEX thermistor reports over-temperature."
+        },
+        {
+          "code": "32 / ID 311",
+          "name": "Fan Cooling",
+          "value": "32",
+          "causes": "Fan speed off its reference (MR7 and larger, 311) or fan lifetime of 50 000 h reached (312)."
+        },
+        {
+          "code": "32 / ID 312",
+          "name": "Fan Cooling",
+          "value": "32",
+          "causes": "Fan speed off its reference (MR7 and larger, 311) or fan lifetime of 50 000 h reached (312)."
+        },
+        {
+          "code": "66 / ID 1366",
+          "name": "Thermistor Input 1 Fault",
+          "value": "66",
+          "causes": "Thermistor input 1, 2 or 3 tripped: motor hot, or an unused input not shorted."
+        },
+        {
+          "code": "66 / ID 1466",
+          "name": "Thermistor Input 2 Fault",
+          "value": "66",
+          "causes": "Thermistor input 1, 2 or 3 tripped: motor hot, or an unused input not shorted."
+        },
+        {
+          "code": "66 / ID 1566",
+          "name": "Thermistor Input 3 Fault",
+          "value": "66",
+          "causes": "Thermistor input 1, 2 or 3 tripped: motor hot, or an unused input not shorted."
+        },
+        {
+          "code": "111 / ID 1315",
+          "name": "Temperature Fault 1",
+          "value": "111",
+          "causes": "Temperature input group 1 over its alarm (1315) or fault (1316) limit."
+        },
+        {
+          "code": "111 / ID 1316",
+          "name": "Temperature Fault 1",
+          "value": "111",
+          "causes": "Temperature input group 1 over its alarm (1315) or fault (1316) limit."
+        },
+        {
+          "code": "112 / ID 1317",
+          "name": "Temperature Fault 2",
+          "value": "112",
+          "causes": "Temperature input group 2 over its limits."
+        },
+        {
+          "code": "112 / ID 1318",
+          "name": "Temperature Fault 2",
+          "value": "112",
+          "causes": "Temperature input group 2 over its limits."
+        },
+        {
+          "code": "118 / ID 1118",
+          "name": "AHF Over Temp",
+          "value": "118",
+          "causes": "Advanced harmonic filter over-temperature reported on a digital input."
+        }
+      ]
+    },
+    {
+      "name": "Motor and load",
+      "codes": [
+        {
+          "code": "15 / ID 140",
+          "name": "Motor Stall",
+          "value": "15",
+          "causes": "Motor stall protection tripped; check motor and load."
+        },
+        {
+          "code": "16 / ID 150",
+          "name": "Motor Overtemperature",
+          "value": "16",
+          "causes": "Motor thermal model overloaded; reduce load or check the motor thermal settings in group 3.9."
+        },
+        {
+          "code": "17 / ID 160",
+          "name": "Motor Underload",
+          "value": "17",
+          "causes": "Motor load below the underload curve; check load, parameters and output filters."
+        },
+        {
+          "code": "25 / ID 240",
+          "name": "Motor Control Fault",
+          "value": "25",
+          "causes": "Start-angle identification failed (customer-specific application only)."
+        },
+        {
+          "code": "25 / ID 241",
+          "name": "Motor Control Fault",
+          "value": "25",
+          "causes": "Start-angle identification failed (customer-specific application only)."
+        },
+        {
+          "code": "57 / ID 1057",
+          "name": "Identification",
+          "value": "57",
+          "causes": "Identification run failed or could not reach the needed frequency; check motor connection, frequency limits, ramps and current/torque/power limits."
+        },
+        {
+          "code": "57 / ID 1157",
+          "name": "Identification",
+          "value": "57",
+          "causes": "Identification run failed or could not reach the needed frequency; check motor connection, frequency limits, ramps and current/torque/power limits."
+        },
+        {
+          "code": "57 / ID 1257",
+          "name": "Identification",
+          "value": "57",
+          "causes": "Identification run failed or could not reach the needed frequency; check motor connection, frequency limits, ramps and current/torque/power limits."
+        },
+        {
+          "code": "57 / ID 1357",
+          "name": "Identification",
+          "value": "57",
+          "causes": "Identification run failed or could not reach the needed frequency; check motor connection, frequency limits, ramps and current/torque/power limits."
+        },
+        {
+          "code": "58 / ID 1058",
+          "name": "Mechanical Brake",
+          "value": "58",
+          "causes": "Mechanical brake feedback disagrees with the control signal for longer than P3.20.6."
+        },
+        {
+          "code": "78 / ID 1078",
+          "name": "Identification Ongoing",
+          "value": "78",
+          "causes": "Motor identification run in progress."
+        }
+      ]
+    },
+    {
+      "name": "System and software",
+      "codes": [
+        {
+          "code": "8 / ID 600",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 601",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 602",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 603",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 604",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 605",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 606",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 607",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 608",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 609",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 610",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 614",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 647",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 648",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 649",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 667",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 670",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 827",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 828",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 829",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "8 / ID 830",
+          "name": "System Fault",
+          "value": "8",
+          "causes": "Internal system fault; the ID tells which (control/power unit link, software mismatch, CPU or resource overload, Ethernet PHY, auxiliary output, licence events). Reset, restart and update software; IDs 828-830 are licence notifications."
+        },
+        {
+          "code": "26 / ID 250",
+          "name": "Start-up Prevented",
+          "value": "26",
+          "causes": "New firmware, application or parameter file loaded while Run was on; reset, stop, then start."
+        },
+        {
+          "code": "46 / ID 662",
+          "name": "Real Time Clock",
+          "value": "46",
+          "causes": "Real-time-clock battery low; replace it."
+        },
+        {
+          "code": "47 / ID 663",
+          "name": "Software Updated",
+          "value": "47",
+          "causes": "Drive software or application was updated (information only)."
+        },
+        {
+          "code": "76 / ID 1076",
+          "name": "Start Prevented",
+          "value": "76",
+          "causes": "Start blocked at first power-up to prevent accidental motor rotation; reset."
+        },
+        {
+          "code": "300 / ID 700",
+          "name": "Unsupported",
+          "value": "300",
+          "causes": "Unsupported application (700) or unsupported option board or slot (701)."
+        },
+        {
+          "code": "300 / ID 701",
+          "name": "Unsupported",
+          "value": "300",
+          "causes": "Unsupported application (700) or unsupported option board or slot (701)."
+        }
+      ]
+    },
+    {
+      "name": "Safety (Safe Off / STO)",
+      "codes": [
+        {
+          "code": "30 / ID 290",
+          "name": "Safe Off",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 291",
+          "name": "Safe Off",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 500",
+          "name": "Safety Configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 501",
+          "name": "Safety Configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 502",
+          "name": "Safety Configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 503",
+          "name": "Safety configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 504",
+          "name": "Safety configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 505",
+          "name": "Safety configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 506",
+          "name": "Safety configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 507",
+          "name": "Safety configuration",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 520",
+          "name": "Safety diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 521",
+          "name": "Safety diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 522",
+          "name": "Safety diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 523",
+          "name": "Safety diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 524",
+          "name": "Safety diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 525",
+          "name": "Safety Diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 526",
+          "name": "Safety Diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 527",
+          "name": "Safety Diagnostics",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        },
+        {
+          "code": "30 / ID 530",
+          "name": "Safe Torque Off",
+          "value": "30",
+          "causes": "Safe Off / STO / safety option: signal A or B missing, safety switch or STO board missing, misplaced or incompatible, STO inputs disagree, internal safety circuit faults, or STO active (530)."
+        }
+      ]
+    },
+    {
+      "name": "Option boards and devices",
+      "codes": [
+        {
+          "code": "37 / ID 361",
+          "name": "Device Changed (Same Type)",
+          "value": "37",
+          "causes": "Power unit or option board replaced by one of the same type; reset."
+        },
+        {
+          "code": "37 / ID 362",
+          "name": "Device Changed (Same Type)",
+          "value": "37",
+          "causes": "Power unit or option board replaced by one of the same type; reset."
+        },
+        {
+          "code": "37 / ID 363",
+          "name": "Device Changed (Same Type)",
+          "value": "37",
+          "causes": "Power unit or option board replaced by one of the same type; reset."
+        },
+        {
+          "code": "37 / ID 364",
+          "name": "Device Changed (Same Type)",
+          "value": "37",
+          "causes": "Power unit or option board replaced by one of the same type; reset."
+        },
+        {
+          "code": "37 / ID 365",
+          "name": "Device Changed (Same Type)",
+          "value": "37",
+          "causes": "Power unit or option board replaced by one of the same type; reset."
+        },
+        {
+          "code": "38 / ID 372",
+          "name": "Device Added (Same Type)",
+          "value": "38",
+          "causes": "Known option board type fitted into a slot; drive uses the old settings."
+        },
+        {
+          "code": "38 / ID 373",
+          "name": "Device Added (Same Type)",
+          "value": "38",
+          "causes": "Known option board type fitted into a slot; drive uses the old settings."
+        },
+        {
+          "code": "38 / ID 374",
+          "name": "Device Added (Same Type)",
+          "value": "38",
+          "causes": "Known option board type fitted into a slot; drive uses the old settings."
+        },
+        {
+          "code": "38 / ID 375",
+          "name": "Device Added (Same Type)",
+          "value": "38",
+          "causes": "Known option board type fitted into a slot; drive uses the old settings."
+        },
+        {
+          "code": "39 / ID 382",
+          "name": "Device Removed",
+          "value": "39",
+          "causes": "Option board removed from a slot; reset."
+        },
+        {
+          "code": "39 / ID 383",
+          "name": "Device Removed",
+          "value": "39",
+          "causes": "Option board removed from a slot; reset."
+        },
+        {
+          "code": "39 / ID 384",
+          "name": "Device Removed",
+          "value": "39",
+          "causes": "Option board removed from a slot; reset."
+        },
+        {
+          "code": "39 / ID 385",
+          "name": "Device Removed",
+          "value": "39",
+          "causes": "Option board removed from a slot; reset."
+        },
+        {
+          "code": "40 / ID 390",
+          "name": "Device Unknown",
+          "value": "40",
+          "causes": "Unknown power unit or option board connected."
+        },
+        {
+          "code": "44 / ID 431",
+          "name": "Device Changed (Different Type)",
+          "value": "44",
+          "causes": "Power unit or option board replaced by a different type; its settings are not kept."
+        },
+        {
+          "code": "44 / ID 433",
+          "name": "Device Changed (Different Type)",
+          "value": "44",
+          "causes": "Power unit or option board replaced by a different type; its settings are not kept."
+        },
+        {
+          "code": "44 / ID 434",
+          "name": "Device Changed (Different Type)",
+          "value": "44",
+          "causes": "Power unit or option board replaced by a different type; its settings are not kept."
+        },
+        {
+          "code": "44 / ID 435",
+          "name": "Device Changed (Different Type)",
+          "value": "44",
+          "causes": "Power unit or option board replaced by a different type; its settings are not kept."
+        },
+        {
+          "code": "45 / ID 441",
+          "name": "Device Added (Different Type)",
+          "value": "45",
+          "causes": "New power unit or option board type added; set its parameters again."
+        },
+        {
+          "code": "45 / ID 443",
+          "name": "Device Added (Different Type)",
+          "value": "45",
+          "causes": "New power unit or option board type added; set its parameters again."
+        },
+        {
+          "code": "45 / ID 444",
+          "name": "Device Added (Different Type)",
+          "value": "45",
+          "causes": "New power unit or option board type added; set its parameters again."
+        },
+        {
+          "code": "45 / ID 445",
+          "name": "Device Added (Different Type)",
+          "value": "45",
+          "causes": "New power unit or option board type added; set its parameters again."
+        },
+        {
+          "code": "54 / ID 1354",
+          "name": "Slot A fault",
+          "value": "54",
+          "causes": "Option board or slot A-E defective."
+        },
+        {
+          "code": "54 / ID 1454",
+          "name": "Slot B fault",
+          "value": "54",
+          "causes": "Option board or slot A-E defective."
+        },
+        {
+          "code": "54 / ID 1554",
+          "name": "Slot C fault",
+          "value": "54",
+          "causes": "Option board or slot A-E defective."
+        },
+        {
+          "code": "54 / ID 1654",
+          "name": "Slot D fault",
+          "value": "54",
+          "causes": "Option board or slot A-E defective."
+        },
+        {
+          "code": "54 / ID 1754",
+          "name": "Slot E fault",
+          "value": "54",
+          "causes": "Option board or slot A-E defective."
+        }
+      ]
+    },
+    {
+      "name": "Communication",
+      "codes": [
+        {
+          "code": "52 / ID 1052",
+          "name": "Keypad Communication Fault",
+          "value": "52",
+          "causes": "Connection to the keypad is lost."
+        },
+        {
+          "code": "52 / ID 1352",
+          "name": "Keypad Communication Fault",
+          "value": "52",
+          "causes": "Connection to the keypad is lost."
+        },
+        {
+          "code": "53 / ID 1053",
+          "name": "Fieldbus Communication Fault",
+          "value": "53",
+          "causes": "Fieldbus link timed out (1053); 1054/1055 are redundant-control switchover and timeout."
+        },
+        {
+          "code": "53 / ID 1054",
+          "name": "Redundant Switchover",
+          "value": "53",
+          "causes": "Fieldbus link timed out (1053); 1054/1055 are redundant-control switchover and timeout."
+        },
+        {
+          "code": "53 / ID 1055",
+          "name": "Redundant Timeout",
+          "value": "53",
+          "causes": "Fieldbus link timed out (1053); 1054/1055 are redundant-control switchover and timeout."
+        },
+        {
+          "code": "65 / ID 1065",
+          "name": "PC Communication Fault",
+          "value": "65",
+          "causes": "Connection to the PC tool lost."
+        },
+        {
+          "code": "69 / ID 1310",
+          "name": "Fieldbus Mapping Error",
+          "value": "69",
+          "causes": "Process data out mapping problem: invalid ID, value cannot be converted, or 16-bit overflow. Check the Fieldbus Data menu."
+        },
+        {
+          "code": "69 / ID 1311",
+          "name": "Fieldbus Mapping Error",
+          "value": "69",
+          "causes": "Process data out mapping problem: invalid ID, value cannot be converted, or 16-bit overflow. Check the Fieldbus Data menu."
+        },
+        {
+          "code": "69 / ID 1312",
+          "name": "Fieldbus Mapping Error",
+          "value": "69",
+          "causes": "Process data out mapping problem: invalid ID, value cannot be converted, or 16-bit overflow. Check the Fieldbus Data menu."
+        },
+        {
+          "code": "77 / ID 1077",
+          "name": "> 5 Connections",
+          "value": "77",
+          "causes": "More than 5 fieldbus or PC-tool connections are open."
+        }
+      ]
+    },
+    {
+      "name": "Inputs, process and application",
+      "codes": [
+        {
+          "code": "33 / ID 320",
+          "name": "Fire Mode Enabled",
+          "value": "33",
+          "causes": "Fire mode enabled; protections are off or auto-reset."
+        },
+        {
+          "code": "50 / ID 1050",
+          "name": "AI Low Fault",
+          "value": "50",
+          "causes": "An analog input is below 50 % of its minimum range: broken or loose wire, or failed sensor."
+        },
+        {
+          "code": "51 / ID 1051",
+          "name": "Device External Fault",
+          "value": "51",
+          "causes": "External fault digital input (P3.5.1.11 / P3.5.1.12) is active."
+        },
+        {
+          "code": "63 / ID 1063",
+          "name": "Quick Stop Fault",
+          "value": "63",
+          "causes": "Quick stop function activated."
+        },
+        {
+          "code": "63 / ID 1363",
+          "name": "Quick Stop Alarm",
+          "value": "63",
+          "causes": "Quick stop function activated."
+        },
+        {
+          "code": "68 / ID 1301",
+          "name": "Maintenance Counter 1 Alarm",
+          "value": "68",
+          "action": "Alarm (drive keeps running)",
+          "causes": "Maintenance counter 1 or 2 over its alarm or fault limit."
+        },
+        {
+          "code": "68 / ID 1302",
+          "name": "Maintenance Counter 1 Fault",
+          "value": "68",
+          "causes": "Maintenance counter 1 or 2 over its alarm or fault limit."
+        },
+        {
+          "code": "68 / ID 1303",
+          "name": "Maintenance Counter 2 Alarm",
+          "value": "68",
+          "action": "Alarm (drive keeps running)",
+          "causes": "Maintenance counter 1 or 2 over its alarm or fault limit."
+        },
+        {
+          "code": "68 / ID 1304",
+          "name": "Maintenance Counter 2 Fault",
+          "value": "68",
+          "causes": "Maintenance counter 1 or 2 over its alarm or fault limit."
+        },
+        {
+          "code": "100 / ID 1100",
+          "name": "Soft Fill Timeout",
+          "value": "100",
+          "causes": "PID soft fill did not reach the process value in time; a broken pipe is one cause."
+        },
+        {
+          "code": "101 / ID 1101",
+          "name": "Feedback Supervision Fault (PID 1)",
+          "value": "101",
+          "causes": "PID1 feedback outside P3.13.6.2/P3.13.6.3 for longer than the delay."
+        },
+        {
+          "code": "105 / ID 1105",
+          "name": "Feedback Supervision Fault (ExtPID)",
+          "value": "105",
+          "causes": "External PID feedback outside P3.14.4.2/P3.14.4.3 for longer than the delay."
+        },
+        {
+          "code": "109 / ID 1109",
+          "name": "Input Pressure Supervision",
+          "value": "109",
+          "causes": "Input pressure below its alarm (1109) or fault (1409) limit."
+        },
+        {
+          "code": "109 / ID 1409",
+          "name": "Input Pressure Supervision",
+          "value": "109",
+          "causes": "Input pressure below its alarm (1109) or fault (1409) limit."
+        },
+        {
+          "code": "119 / ID 1119",
+          "name": "Auto Cleaning",
+          "value": "119",
+          "causes": "Motor did not reach the expected speed during auto cleaning."
+        }
+      ]
+    },
+    {
+      "name": "Condition-based monitoring",
+      "codes": [
+        {
+          "code": "70 / ID 1120",
+          "name": "BaselineRun Failed",
+          "value": "70",
+          "causes": "Condition-monitoring baseline run failed (1120) or online run interrupted (1133)."
+        },
+        {
+          "code": "70 / ID 1133",
+          "name": "Online Run Interrupted",
+          "value": "70",
+          "causes": "Condition-monitoring baseline run failed (1120) or online run interrupted (1133)."
+        },
+        {
+          "code": "71 / ID 1121",
+          "name": "Stator Winding: Current Warning S1",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1122",
+          "name": "Stator Winding: Current Warning S2",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1123",
+          "name": "Stator Winding: Current Alarm/Fault",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1127",
+          "name": "Vibration Warning S1",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1128",
+          "name": "Vibration Warning S2",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1129",
+          "name": "Vibration Alarm/Fault",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1130",
+          "name": "Load Warning S1",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1131",
+          "name": "Load Warning S2",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1132",
+          "name": "Load Alarm/Fault",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        },
+        {
+          "code": "71 / ID 1134",
+          "name": "Zeros in baseline",
+          "value": "71",
+          "causes": "Condition monitoring: stator current unbalance, vibration or load window crossed at stage 1, stage 2 or alarm level, or zeros found in the baseline (1134)."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "One fault code can have several fault IDs; each ID is listed as its own row with the code it shares.",
+    "The list is the full 12.3 Fault Codes chapter of the VACON 100 INDUSTRIAL application guide (163 code/ID pairs). The FLOW and HVAC application guides were not checked against this list.",
+    "Responses for several faults (external fault ID 701, output phase ID 702, fieldbus ID 733, slot ID 734, thermistor ID 732) are set in group P3.9.1 and can be no action, alarm or fault.",
+    "Fault 53 (ID 1053) is the fieldbus communication fault; the drive's reaction to a fieldbus communication fault is set with ID 733 (P3.9.1.6).",
+    "Alarm codes are read from ID 74 (wire 73); ID 37 and process data out 8 carry the fault code."
+  ],
+  "source": {
+    "title": "VACON 100 INDUSTRIAL Application Guide",
+    "doc_number": "AB275637269262en-000201 / DPD00927",
+    "url": "https://assets.danfoss.com/documents/317031/AB275637269262en-000901.pdf",
+    "pages": "quick setup P1.21/P1.24 p. 33; P3.2.8 Fieldbus Start Logic p. 78; P3.9.1.x protections pp. 94-95; FB control word bits p. 143; last active fault/alarm IDs p. 141; ID 889 p. 173; ID 733/751 p. 217; fault types and full fault code list 12.1-12.3 pp. 289-315 (printed = PDF page)"
+  },
+  "extra_sources": [
+    {
+      "title": "VACON 100 INDUSTRIAL / FLOW / HVAC / 100 X - Modbus TCP/UDP and Modbus RTU User Manual",
+      "doc_number": "DPD00156D",
+      "url": "https://assets.danfoss.com/documents/270144/BC361182856709en-000401.pdf",
+      "pages": "RS-485 wiring pp. 16-18; fieldbus parametrization Table 4 p. 22; enabling RTU Table 5 and RTU parameters Table 6 p. 23; parity/stop bits and timeout p. 24; RTU monitoring values Tables 9-11 pp. 25-26; fault history Tables 33-34 p. 40; fault tracing and RS-485 biasing p. 45; quick setup p. 48; process data out Table 50 p. 49; control word Tables 51-52 pp. 50-51; status word Table 53 p. 52 (printed 'vacon - N' numbers; PDF = printed + 2)"
+    }
+  ],
+  "updated": "2026-12-14"
+}

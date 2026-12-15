@@ -235,7 +235,34 @@
   "gotchas": [
    "Address 0xF8 only works with a single slave on the bus; give each module a unique address before wiring several together.",
    "The PZEM-014/016 take their supply from the measured AC voltage (datasheet section 5.1)."
-  ]
+  ],
+  "startup": [
+   "Pick the model to the load: PZEM-014 measures up to 10 A through its built-in shunt, PZEM-016 up to 100 A through its external current transformer. Wire per the datasheet wiring diagram for that model.",
+   "Make sure the measured line is between 80 and 260 V AC: the module takes its own supply from that voltage, and also feeds 5 V (up to 100 mA) to its RS-485 side.",
+   "Set the master to 9600 baud, 8 data bits, no parity, 1 stop bit. The datasheet gives no other serial settings.",
+   "Address each module alone on the bus: read holding register 0x0002 (wire 2) with function 03 at the general address 0xF8, then write the new address (1-247) to the same register with function 06.",
+   "First test read: function 04, start 0x0000 (wire 0), 10 registers. Input register 0 is voltage in 0.1 V; the datasheet example 0x0898 = 220.0 V.",
+   "Combine the 32-bit pairs low word first: current at wire 1-2 (0.001 A), power at wire 3-4 (0.1 W), energy at wire 5-6 (1 Wh).",
+   "Optional: write an over-power threshold in whole watts to holding register 0x0001 (wire 1) with function 06, then watch input register 9 (wire 9): 0xFFFF means power is above the threshold, 0x0000 below.",
+   "To zero the energy counter, send the custom function 0x42 with no data to the module's address; check your master can send raw function codes before relying on it."
+  ],
+  "field_notes": [
+   "The datasheet register table is printed out of line for frequency and power factor. The worked example settles it: 0x01F4 = 50.0 Hz (0.1 Hz steps) and 0x0064 = 1.00 PF (0.01 steps).",
+   "Small loads read zero: the starting current is 0.01 A on the PZEM-014 and 0.02 A on the PZEM-016, and the starting power is 0.4 W.",
+   "The energy range is stated as 0 to 9999.99 kWh with 1 Wh resolution; the datasheet does not say what the counter does past that value.",
+   "Exception replies come back with the function code plus 0x80 and code 01 illegal function, 02 illegal address, 03 illegal data or 04 slave error.",
+   "Do not send function 0x41: it is factory calibration, only works at address 0xF8 and needs a factory password, and the reply takes 3 to 4 seconds.",
+   "Only the slave address and power alarm threshold can be read or changed. There is no baud, parity or CT ratio setting over Modbus."
+  ],
+  "sources": [
+   {
+    "title": "PZEM-014/016 AC communication module (datasheet, distributor-hosted copy)",
+    "url": "https://rcscomponents.kiev.ua/datasheets/pzem-014_16.pdf",
+    "pages": "Ranges and starting current pp. 1-2; serial settings p. 2; function codes, 0xF8 general address, exception codes, input register table p. 3; worked read example and parameter registers p. 4; write examples, energy reset 0x42, calibration 0x41 p. 5; wiring diagrams pp. 6-7; RS485 5 V supply section 5.1 p. 7",
+    "unofficial": true
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "manufacturer_slug": "peacefair",
  "model_slug": "pzem-014-016",

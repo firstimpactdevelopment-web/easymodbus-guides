@@ -516,7 +516,43 @@
   "gotchas": [
    "Don't write the persistent registers (No. 101 and up) on every poll cycle - they live in non-volatile memory.",
    "Fast open / Fast close overrides add mechanical wear; Belimo suggests keeping them for events like frost protection."
-  ]
+  ],
+  "startup": [
+   "Wire the bus to the RS-485 leads: C1 = D- (wire 6, pink) and C2 = D+ (wire 7, grey). Supply and bus are not galvanically isolated, so tie COM/ground of all devices together. Feed 24 V from an isolating transformer.",
+   "Give each actuator a unique address. Quick addressing: hold 'Address' until the green LED goes out, press 'Address' 1-16 times, then confirm with the green 'Adaptation' button within 60 s. The final address is the base address set with the tool plus this short address (e.g. 100 + 7 = 107).",
+   "Termination (120 ohm) is switched with the configuration tool (Belimo Assistant 2), not over Modbus. Read Bus termination No. 100 (wire 99, 1 = active) to check that only the line ends have it on.",
+   "First test read: Actuator type No. 4 (wire 3) should read 1 (Air/water; 0 = actuator not connected), and Firmware version No. 104 (wire 103) reads 302 for v3.02.",
+   "Check Setpoint source No. 119 (wire 118) reads 1 (Bus). 0 (Analog) is hybrid mode: the 0-10 V signal on wire 3 sets the position instead of No. 1.",
+   "If the site wants comm-loss handling, set Bus fail position No. 109 (wire 108: 0 last setpoint, 1 fast close, 2 fast open, 3 mid) and Timeout No. 110 (wire 109, s). Write these once; they are stored in non-volatile memory.",
+   "First control write: Setpoint No. 1 (wire 0) in 0.01 %, then watch Relative position No. 5 (wire 4) and Malfunction and service information No. 105 (wire 104).",
+   "If the stroke looks wrong, write Command No. 3 (wire 2) = 1 (Adaption) or 2 (Test). The register drops back to 0 when accepted, and bit 8 of No. 105 shows the run."
+  ],
+  "field_notes": [
+   "The setpoint is a share of the Min-Max range (No. 106/107), not of full stroke. With Min or Max changed, a 50 % setpoint does not mean half open. Read Relative position No. 5 for the true position.",
+   "No. 105 (wire 104) flags: bit 1 = moved beyond the adapted range, bit 2 = cannot move (overload or blocked), bit 8 = internal activity (adaption, test run), bit 9 = gear disengaged (manual override button pressed), bit 10 = bus watchdog tripped. Writing 4 (Reset) to Command No. 3 clears them.",
+   "At first power-up, and each time the manual override button is released, the actuator first synchronises to 0 % and only then goes to the commanded position. The position lags the setpoint during that run; it is not a fault.",
+   "The watchdog is fed only by writes to No. 1 (setpoint) or No. 2 (override). Polling reads does not reset it, so a read-only master will trip it.",
+   "Override No. 2: 1 Open, 2 Close, 3 Min, 4 Mid, 5 Max, 6 Fast open, 7 Fast close. Write 0 to go back to the setpoint. The datasheet gives defaults of MIN 0 %, Mid 50 % and MAX 100 % for these positions.",
+   "Sensor input: after changing Sensor 1 type No. 108, the actuator may need a power cycle before the value is right. For type 4 (Switch) the contact must switch 16 mA at 24 V. The documents disagree on the analog setting this needs: the Modbus description says the control signal must be set to 2-10 V, the LM24A-MOD datasheet says start point 0.5 V. Check in Belimo Assistant 2 that No. 9 (wire 8) reads a clean 0/1.",
+   "In hybrid mode (No. 119 = 0 Analog) bus monitoring is off, so a bus fail position does nothing. Setting Sensor 1 type to 1 (Active) shows the analog setpoint in mV on No. 9, and No. 13 shows it as %.",
+   "LEDs: green off with yellow on points to a supply wiring fault. Holding the yellow button for more than 5 s while powering up resets the communication settings to factory (address 1, 38400, 1-8-N-2).",
+   "Fail-safe models: Fail-safe position No. 191 only applies with the rotary knob set to 'Tool'. Bridging time No. 190 (0-10 s) delays the move after power loss."
+  ],
+  "sources": [
+   {
+    "title": "Modbus Interface Description - Air/water actuators (General actuators for air and water)",
+    "doc_number": "Edition 2026-05 / V3.08",
+    "url": "https://www.belimo.com/mam/general-documents/system_integration/Modbus/belimo_Modbus-Register_AirWater_V3_8_en-gb.pdf",
+    "pages": "frame, baud, termination, quick addressing pp. 3-4; register overview p. 5; setpoint, override, command, sensor p. 6; termination, malfunction bits, Min/Max, sensor type p. 7; bus fail, watchdog, setpoint source, fail-safe p. 8"
+   },
+   {
+    "title": "LM24A-MOD Technical data sheet",
+    "doc_number": "LM24A-MOD en-gb 2026-01-30",
+    "url": "https://www.belimo.com/mam/general-documents/datasheets/en-gb/belimo_LM24A-MOD_datasheet_en-gb.pdf",
+    "pages": "override positions pp. 1-2; home position and synchronisation p. 3; RS-485 wiring p. 4; switch-contact sensor p. 5; LEDs and buttons p. 6; quick addressing p. 7"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/belimo/air-water-actuators-mod",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

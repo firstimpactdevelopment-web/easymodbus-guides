@@ -1,0 +1,623 @@
+{
+  "slug": "fc-360-alarm-codes",
+  "title": "Danfoss VLT AutomationDrive FC 360 alarm and warning codes",
+  "short_title": "FC 360 alarm codes",
+  "controller": "VLT AutomationDrive FC 360",
+  "applies_to": [
+    "fc-360"
+  ],
+  "summary": "The FC 360 shows a numbered warning or alarm on the display with a yellow (warning) or flashing red (alarm) LED. A warning clears itself when the cause goes away; an alarm trips the drive and needs a reset; a trip lock also needs mains removed until the display goes blank. The same number is what 15-30 Alarm Log returns over Modbus.",
+  "reading": [
+    "Live state: status coils 33-48 (wire 32-47). Coil 36 (wire 35) = alarm/trip and coil 40 (wire 39) = warning. The FC profile table also puts trip lock on bit 6 (coil 39), but the Modbus coil table marks that coil unused; see the field notes.",
+    "Which alarm: 15-30 Alarm Log: Error Code, register 15300 (wire 15299), 10-entry array, 0 = newest. Write the index to holding register 9 (wire 8, IND) first, then read 15300. The number returned is the code below. 15-31 InternalFaultReason (register 15310, wire 15309) adds detail for alarm 38.",
+    "Bit view: 16-90 Alarm Word (register 16900, wire 16899, UINT32 high word first) bits: 0 brake check, 1 power card temp, 2 earth fault, 3 control card temp, 4 control word timeout, 5 overcurrent, 6 torque limit, 7 motor thermistor, 8 motor ETR, 9 inverter overload, 10 DC undervoltage, 11 DC overvoltage, 12 short circuit, 14 mains phase loss, 15 AMA not OK, 16 live zero, 17 internal fault, 18 brake overload, 19-21 U/V/W phase loss, 22 fieldbus fault, 23 24 V supply low, 24 mains failure, 26 brake resistor, 27 brake IGBT, 28 option change, 29 drive initialized, 31 mechanical brake low.",
+    "16-91 Alarm Word 2 (wire 16909) bits per Table 6.3 include 1 gate drive voltage fault, 3 illegal FC config, 12 external interlock, 20 option detection, 21 option fault, 22 locked rotor, 23 position control fault, 24 tension limit, 25 current limit, 28 feedback fault, 29 encoder loss. 16-92/16-93 (wire 16919/16929) are the warning words; 16-97 Alarm Word 3 exists in the 2018 guide but is not in this map.",
+    "Reset over Modbus: set control word bit 7 (coil 8, wire 7) from 0 to 1, with bit 10 (coil 11) = 1 so the control word is accepted. Trip-lock alarms need a mains power cycle first."
+  ],
+  "registers": [
+    {
+      "model": "fc-360",
+      "table": "coil",
+      "address": 35,
+      "use": "Status word bit 3: alarm/trip"
+    },
+    {
+      "model": "fc-360",
+      "table": "coil",
+      "address": 39,
+      "use": "Status word bit 7: warning"
+    },
+    {
+      "model": "fc-360",
+      "table": "coil",
+      "address": 7,
+      "use": "Control word bit 7: reset on 0 to 1"
+    },
+    {
+      "model": "fc-360",
+      "table": "holding_register",
+      "address": 8,
+      "use": "IND array index for 15-30"
+    },
+    {
+      "model": "fc-360",
+      "table": "holding_register",
+      "address": 16899,
+      "use": "16-90 Alarm Word"
+    },
+    {
+      "model": "fc-360",
+      "table": "holding_register",
+      "address": 16909,
+      "use": "16-91 Alarm Word 2"
+    },
+    {
+      "model": "fc-360",
+      "table": "holding_register",
+      "address": 16919,
+      "use": "16-92 Warning Word"
+    },
+    {
+      "model": "fc-360",
+      "table": "holding_register",
+      "address": 16929,
+      "use": "16-93 Warning Word 2"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Supply and DC link",
+      "codes": [
+        {
+          "code": "4",
+          "name": "Mains phase loss",
+          "value": "4",
+          "action": "Warning, alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "A supply phase is missing, supply imbalance is too high, or the input rectifier is faulty. Response set in 14-12."
+        },
+        {
+          "code": "7",
+          "name": "DC overvoltage",
+          "value": "7",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "DC-link voltage above its limit; the drive trips after a delay. Lengthen the ramp or change ramp type."
+        },
+        {
+          "code": "8",
+          "name": "DC undervoltage",
+          "value": "8",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "DC-link voltage below the low limit; trip delay depends on unit size. Check supply voltage and the soft-charge circuit."
+        },
+        {
+          "code": "36",
+          "name": "Mains failure",
+          "value": "36",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Only when 14-10 Mains Failure is not [0] No Function and the supply drops below 14-11."
+        },
+        {
+          "code": "46",
+          "name": "Gate drive voltage fault (described as Power card supply)",
+          "value": "46",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Gate-drive supply from the switch-mode supply on the power card is out of range; suspect the power card."
+        },
+        {
+          "code": "47",
+          "name": "24 V supply low",
+          "value": "47",
+          "action": "Warning, alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "24 V DC measured on the control card is low; the 24 V output may be overloaded."
+        },
+        {
+          "code": "87",
+          "name": "Auto DC brake",
+          "value": "87",
+          "action": "Warning",
+          "reset": "Clears by itself when the condition goes away",
+          "causes": "IT mains: coasting with DC link above 830 V (400 V units) or 425 V (200 V units); motor absorbs the energy. Set in 0-07."
+        }
+      ]
+    },
+    {
+      "name": "Motor, current and load",
+      "codes": [
+        {
+          "code": "3",
+          "name": "No motor",
+          "value": "3",
+          "action": "Warning",
+          "reset": "Clears by itself when the condition goes away",
+          "causes": "No motor on the output, or one motor phase missing."
+        },
+        {
+          "code": "9",
+          "name": "Inverter overloaded",
+          "value": "9",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Inverter thermal counter: warning at 90 %, trip at 100 %. Too much current for too long; compare output current with the drive rating."
+        },
+        {
+          "code": "10",
+          "name": "Motor ETR overtemperature",
+          "value": "10",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Electronic thermal model says the motor is too hot. Warning or trip chosen in 1-90; check 1-24 and motor data 1-20 to 1-25."
+        },
+        {
+          "code": "11",
+          "name": "Motor thermistor overtemperature",
+          "value": "11",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Thermistor hot or disconnected; check wiring to terminal 50 and 1-93 Thermistor Resource."
+        },
+        {
+          "code": "12",
+          "name": "Torque limit",
+          "value": "12",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Torque above 4-16 or 4-17; 14-25 turns the warning into a trip after a delay."
+        },
+        {
+          "code": "13",
+          "name": "Overcurrent",
+          "value": "13",
+          "action": "Warning, alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Peak current about 200 % of rating; warning lasts about 5 s then trips. Shock load or fast acceleration of high inertia. On J1-J6 at power-up, check for mains wired to motor terminals."
+        },
+        {
+          "code": "14",
+          "name": "Earth fault",
+          "value": "14",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Current from output phases to ground in cable or motor; megger the motor and cable."
+        },
+        {
+          "code": "16",
+          "name": "Short circuit",
+          "value": "16",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Short in motor or motor wiring. On J7 at power-up, check for mains wired to motor terminals."
+        },
+        {
+          "code": "18",
+          "name": "Start failed",
+          "value": "18",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Speed did not pass 1-78 Compressor Start Max Speed within 1-79; may be a blocked motor."
+        },
+        {
+          "code": "30",
+          "name": "U phase loss",
+          "value": "30",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Motor phase U missing between drive and motor."
+        },
+        {
+          "code": "31",
+          "name": "V phase loss",
+          "value": "31",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Motor phase V missing between drive and motor."
+        },
+        {
+          "code": "32",
+          "name": "W phase loss",
+          "value": "32",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Motor phase W missing between drive and motor."
+        },
+        {
+          "code": "59",
+          "name": "Current limit",
+          "value": "59",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Current above 4-18 Current Limit; check motor data 1-20 to 1-25. 14-24 sets the trip delay."
+        },
+        {
+          "code": "61",
+          "name": "Feedback error",
+          "value": "61",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Gap between speed reference and feedback exceeds the limit; see 4-30, 4-31, 4-32. The 2014 guide calls this Encoder loss."
+        },
+        {
+          "code": "90",
+          "name": "Feedback monitor",
+          "value": "90",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Option B reports a feedback fault."
+        },
+        {
+          "code": "95",
+          "name": "Broken belt",
+          "value": "95",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Torque below the no-load level with 22-60 Broken Belt Function set to alarm."
+        },
+        {
+          "code": "99",
+          "name": "Locked rotor",
+          "value": "99",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Rotor blocked (PM motor control only); check the shaft, 4-18 and 30-23."
+        },
+        {
+          "code": "126",
+          "name": "Motor rotating",
+          "value": "126",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "PM motor was turning when AMA started."
+        },
+        {
+          "code": "127",
+          "name": "Back EMF too high",
+          "value": "127",
+          "action": "Warning",
+          "reset": "Clears by itself when the condition goes away",
+          "causes": "PM motor back EMF above 90 % of the overvoltage threshold for over 5 s (on J7 also high DC voltage)."
+        }
+      ]
+    },
+    {
+      "name": "Temperature",
+      "codes": [
+        {
+          "code": "65",
+          "name": "Control card temperature",
+          "value": "65",
+          "action": "Warning, alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Control card cutout temperature 80 C exceeded; check ambient and fan."
+        },
+        {
+          "code": "69",
+          "name": "Power card temperature",
+          "value": "69",
+          "action": "Warning, alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Power card cutout temperature exceeded; check ambient, fan and power card."
+        }
+      ]
+    },
+    {
+      "name": "Brake",
+      "codes": [
+        {
+          "code": "25",
+          "name": "Brake resistor short-circuited",
+          "value": "25",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Brake resistor short found at start-up; brake function disabled."
+        },
+        {
+          "code": "26",
+          "name": "Brake overload",
+          "value": "26",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Mean brake power over the last 120 s above 2-12; trips if the warning lasts 1200 s. Lower speed or longer ramp."
+        },
+        {
+          "code": "27",
+          "name": "Brake IGBT / brake chopper short-circuited",
+          "value": "27",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Brake transistor short found at start-up; brake function disabled."
+        },
+        {
+          "code": "28",
+          "name": "Brake check",
+          "value": "28",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Brake resistor not connected or not working."
+        },
+        {
+          "code": "63",
+          "name": "Mechanical brake low",
+          "value": "63",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Motor current did not reach the brake-release current within the start delay."
+        }
+      ]
+    },
+    {
+      "name": "Control, I/O and communication",
+      "codes": [
+        {
+          "code": "2",
+          "name": "Live zero error",
+          "value": "2",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Signal on terminal 53 or 54 below 50 % of its low setting (6-10/6-12/6-20/6-22); only if 6-01 is programmed."
+        },
+        {
+          "code": "17",
+          "name": "Control word timeout",
+          "value": "17",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "No telegrams within 8-03; active only when 8-04 is not Off."
+        },
+        {
+          "code": "34",
+          "name": "Fieldbus fault",
+          "value": "34",
+          "action": "Warning, alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Fieldbus on the communication option not working."
+        },
+        {
+          "code": "35",
+          "name": "Option fault",
+          "value": "35",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Fieldbus or option B reports an internal fault."
+        },
+        {
+          "code": "40",
+          "name": "Overload T27",
+          "value": "40",
+          "action": "Warning",
+          "reset": "Clears by itself when the condition goes away",
+          "causes": "Digital output terminal 27 overloaded or shorted; check 5-00 and 5-01."
+        },
+        {
+          "code": "41",
+          "name": "Overload T29",
+          "value": "41",
+          "action": "Warning",
+          "reset": "Clears by itself when the condition goes away",
+          "causes": "Digital output terminal 29 overloaded or shorted; check 5-00 and 5-02."
+        },
+        {
+          "code": "60",
+          "name": "External interlock",
+          "value": "60",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "A digital input set as external interlock tripped the drive; restore 24 V on that input and reset."
+        },
+        {
+          "code": "101",
+          "name": "Flow/pressure information missing",
+          "value": "101",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset"
+        }
+      ]
+    },
+    {
+      "name": "AMA (automatic motor adaptation)",
+      "codes": [
+        {
+          "code": "50",
+          "name": "AMA calibration",
+          "value": "50",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Calibration error; contact Danfoss service."
+        },
+        {
+          "code": "51",
+          "name": "AMA check Unom and Inom",
+          "value": "51",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Motor voltage, current or power settings wrong; check 1-20 to 1-25."
+        },
+        {
+          "code": "52",
+          "name": "AMA low Inom",
+          "value": "52",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Motor current too low; check 1-24."
+        },
+        {
+          "code": "53",
+          "name": "AMA big motor",
+          "value": "53",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Motor too large for AMA."
+        },
+        {
+          "code": "54",
+          "name": "AMA small motor",
+          "value": "54",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Motor too small for AMA."
+        },
+        {
+          "code": "55",
+          "name": "AMA parameter range",
+          "value": "55",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Motor parameters outside the accepted range; AMA does not run."
+        },
+        {
+          "code": "56",
+          "name": "AMA interrupt",
+          "value": "56",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "AMA stopped by the user."
+        },
+        {
+          "code": "57",
+          "name": "AMA timeout (described as AMA internal fault)",
+          "value": "57",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Retry AMA; repeated restarts can overheat the motor."
+        },
+        {
+          "code": "58",
+          "name": "AMA internal (described as Internal fault)",
+          "value": "58",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Contact Danfoss."
+        }
+      ]
+    },
+    {
+      "name": "Configuration, options and internal",
+      "codes": [
+        {
+          "code": "38",
+          "name": "Internal fault",
+          "value": "38",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset",
+          "causes": "Sub-code in 15-31 per Table 6.4: power board EEPROM data (140-142, 176, 256), firmware or flash errors (2304, 2560, 3840), power size error (4608-6400), option hardware or software version, unsupported or combined options. Update software or power cycle."
+        },
+        {
+          "code": "67",
+          "name": "Option module configuration has changed",
+          "value": "67",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "An option was added or removed since the last power-down; check it was intended and reset. Described in the text only, not in Table 6.2."
+        },
+        {
+          "code": "68",
+          "name": "Safe stop activated",
+          "value": "68",
+          "action": "Alarm",
+          "reset": "Manual STO restart (default): put 24 V back on terminals 37 and 38, then reset via fieldbus, digital input or [Reset]. Automatic restart mode resumes when 24 V returns.",
+          "causes": "Safe Torque Off is active. Described in the text only, not in Table 6.2."
+        },
+        {
+          "code": "70",
+          "name": "Illegal FC configuration",
+          "value": "70",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset"
+        },
+        {
+          "code": "80",
+          "name": "Drive initialized to default value",
+          "value": "80",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "All parameters were set back to defaults after a manual reset; reset the unit to clear."
+        },
+        {
+          "code": "88",
+          "name": "Option detection",
+          "value": "88",
+          "action": "Alarm",
+          "reset": "Set 14-89 Option Detection = [1] Enable Option Change and power cycle",
+          "causes": "New option configuration found. Described in the text only, not in Table 6.2."
+        },
+        {
+          "code": "250",
+          "name": "New spare part",
+          "value": "250",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset"
+        },
+        {
+          "code": "251",
+          "name": "New type code",
+          "value": "251",
+          "action": "Alarm, trip lock",
+          "reset": "Trip lock: remove mains until the display goes blank, power up, then reset"
+        }
+      ]
+    },
+    {
+      "name": "Application functions",
+      "codes": [
+        {
+          "code": "120",
+          "name": "Position control fault",
+          "value": "120",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset"
+        },
+        {
+          "code": "124",
+          "name": "Tension limit",
+          "value": "124",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset"
+        }
+      ]
+    },
+    {
+      "name": "Listed only in the older 2014 guide",
+      "codes": [
+        {
+          "code": "79",
+          "name": "Illegal power section configuration",
+          "value": "79",
+          "action": "Alarm",
+          "reset": "Reset after the cause is cleared: [Reset], a digital input, control word bit 7 (0 to 1), or 14-20 auto reset",
+          "causes": "Scaling card wrong part number or missing, or connector MK102 on the power card not fitted. In MG06C302 p. 120; not in the 12/2018 list."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "This list differs from the FC 102/202/302 set (it is much shorter and has FC 360-only codes such as 120 Position control fault, 124 Tension limit, 126 Motor rotating and 127 Back EMF too high), so it has its own page.",
+    "Warning/alarm/trip-lock columns follow Table 6.2 of MG06C802.",
+    "Codes 67, 68 and 88 are described in the 2018 guide's text but missing from its Table 6.2. Code 79 is only in the 2014 guide.",
+    "15-30 is Uint8 (0-255), so all FC 360 codes fit."
+  ],
+  "source": {
+    "title": "VLT AutomationDrive FC 360 Programming Guide",
+    "doc_number": "MG06C802 (12/2018)",
+    "url": "https://files.danfoss.com/download/Drives/MG06C802.pdf",
+    "pages": "8-0* and 8-3* pp. 77-78; 14-2* Reset pp. 99-100; 15-3* Alarm Log p. 103; warnings/alarms 6.1 p. 143, Table 6.2 code list pp. 144-145, Table 6.3 alarm/warning word bits pp. 146-147, alarm descriptions pp. 147-151 (printed page numbers; PDF page = printed + 2)"
+  },
+  "extra_sources": [
+    {
+      "title": "VLT AutomationDrive FC 360 Design Guide (chapter 5 RS485 Installation and Set-up)",
+      "doc_number": "MG06B502 (03/2019)",
+      "url": "https://files.danfoss.com/download/Drives/MG06B502.pdf",
+      "pages": "cable and termination p. 67; network connection and Table 5.2 p. 68; Modbus network configuration p. 74; coil addressing p. 75; coil tables 5.15-5.17 p. 76; register table 5.18 p. 77; function codes p. 78; IND and coil 65 p. 79; examples pp. 79-82; FC control word pp. 82-83; FC status word p. 84; bus reference scaling p. 85 (printed; PDF = printed + 2)"
+    },
+    {
+      "title": "VLT AutomationDrive FC 360 Programming Guide (older edition)",
+      "doc_number": "MG06C302",
+      "url": "https://files.danfoss.com/download/Drives/MG06C302.pdf",
+      "pages": "Table 5.1 Warnings and Alarms Code List pp. 116-117; alarm descriptions pp. 118-120 (printed)"
+    }
+  ],
+  "updated": "2026-12-14"
+}

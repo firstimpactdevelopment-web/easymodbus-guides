@@ -112,7 +112,43 @@
    "The default 115.2 kbps is faster than most BMS masters default to; match it or lower it on the meter.",
    "The SHORT and INT blocks look tempting but use fixed resolutions or skip the transformer ratios; mixing them with float values gives wrong readings.",
    "This list covers the basic device and its -P, -CBM and -PN extensions only; for other UMG 96RM variants (e.g. the Ethernet -E) check the model and its own documentation first."
-  ]
+  ],
+  "startup": [
+   "Wire the RS-485 2-pole plug (A, B) with twisted, shielded cable (Janitza names Unitronic Li2YCY(TP) 2x2x0.22; CAT cable is not suitable). The meter has no built-in terminator: fit 120 ohm at both segment ends, max 32 stations per segment.",
+   "Power the meter at the nameplate supply voltage. Press buttons 1 and 2 together for about one second to enter programming mode ('PRG'); enter the user password (address 050) only if one was set, factory has none.",
+   "In the CT menu set primary current and secondary (1 A or 5 A; factory 5/5 A). Press button 2 for the VT menu and change it only if voltage transformers are fitted (factory 400/400 V). The panel sets one ratio per group of inputs; per-input ratios are set in GridVis or written to addresses 10-32.",
+   "Press button 2 again to reach the parameter list: set 000 device address (1-247, factory 1), 001 baud (0=9.6k ... 4=115.2k, factory 4) and 003 stop bits/parity. Leave with buttons 1 and 2 together.",
+   "Check 509 voltage connection diagram (factory 0 = 3p 4w) and 034 frequency (0 = automatic) against the installation.",
+   "Run the manual's wiring checks: check the voltage rotation field on the display, then short-circuit all CT outputs except one and confirm power shows only in that phase. A negative real power points to swapped S1/S2 or to real export.",
+   "First test read: function 03, start 19000 (wire 19000), 2 registers = L1-N voltage as a big-endian float. Compare with the display.",
+   "Before handover, write 1 to 507 to clear the energy meters and 1 to 506 to clear min/max values, as the manual asks before commissioning."
+  ],
+  "field_notes": [
+   "The panel only takes the first 3 significant digits of a value. A CT primary that needs 4 significant digits (for example 1255 A) cannot be keyed in; write it as a float to address 10 (and 18, 26 for I2, I3) over Modbus or set it in GridVis.",
+   "Never leave a CT primary at 0: the parameter list allows it, but the manual says it gives no usable energy values.",
+   "Automatic frequency needs more than 10 V L1-N on V1 and about 20 s after power-up; until then accuracy is not held. With no voltage the display shows warning EEE 500, which a fixed frequency (34 = 45..65) suppresses.",
+   "The EEE codes (warning 500, serious error 910 plus cause bits 0x01 EEPROM, 0x02 address range, 0x04 checksum, 0x08 I2C) are display messages; the manuals give no Modbus register for them. 500 is acknowledged with button 1 or 2 and returns after each voltage recovery; 910 means return to Janitza.",
+   "Metering range exceedance (above 7 A eff current or 300 V rms L-N) is shown with an arrow, cannot be acknowledged, and is coded in UINT address 600 (not in this map): one nibble per input, e.g. 0xF2FFFFFF = phase 2 current, 0xFFF4FFFF = phase 3 voltage.",
+   "Energy and min/max values are saved to EEPROM every 5 minutes, so up to 5 minutes of min/max can be lost on a power cut; writing 1 to 508 forces a save.",
+   "Only addresses 0-800 can be edited from the buttons; anything above 1000 is Modbus only. A forgotten user password can only be cleared with GridVis.",
+   "Device addresses 0 and 248-255 are reserved and a message may not exceed 256 bytes. The documents disagree on broadcast: the user manual (p. 61) says address 0 is not supported, while the Modbus address list (p. 4) says functions 06 and 16 preset all slaves when broadcast. Do not rely on broadcast writes without testing.",
+   "The documents disagree on parameter 003. User manual p. 47 gives only 0 = 1 stop bit, 1 = 2 stop bits; the parameter list (user manual p. 88, address list p. 14) adds 2 = 1 stop bit even parity and 3 = 1 stop bit odd parity; the transfer tables (user manual p. 61, address list p. 5) list parity none only. Read 003 in the parameter display and set the master to match."
+  ],
+  "sources": [
+   {
+    "title": "Power Analyser UMG 96 RM - Basic device - User manual and technical data",
+    "doc_number": "1.040.127.1.a (10/2023)",
+    "url": "https://www.janitza.com/files/download/manuals/current/UMG96RM/Basic/janitza-bhb-umg96rm-en.pdf",
+    "pages": "Connection diagram 509 p. 22; RS485 wiring, termination, cable, bus structure pp. 33-35; operation and programming mode pp. 38, 40-41; CT/VT notes pp. 42-45; parameter editing p. 46; address/baud/stop bits p. 47; min/max p. 48; frequency 034 and error 500 p. 49; password 050 and clear energy 507 p. 54; commissioning checks pp. 58-59; RS485 Modbus pp. 61-62; error messages pp. 76-79; parameter list pp. 88-93"
+   },
+   {
+    "title": "Power Analyser UMG 96 RM - Modbus-address list and Formulary (from firmware rel. 1.14)",
+    "doc_number": "1.040.034.t",
+    "url": "https://www.janitza.com/files/download/manuals/current/UMG96RM/Basic/janitza-mal-umg96rm-en.pdf",
+    "pages": "Modbus functions incl. broadcast notes p. 4; transfer parameters and byte order p. 5; parameter 3 stop bits/parity p. 14; 600 overrange, 506-508 p. 16"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "registers": [
   {

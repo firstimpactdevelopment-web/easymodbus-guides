@@ -1,0 +1,407 @@
+{
+  "slug": "sinamics-v20-fault-codes",
+  "title": "Siemens SINAMICS V20 fault and alarm codes",
+  "short_title": "SINAMICS V20 fault codes",
+  "controller": "SINAMICS V20 basic inverters (1AC 230 V and 3AC 400 V), operating instructions edition 11/2016",
+  "applies_to": [
+    "sinamics-v20"
+  ],
+  "summary": "The V20 shows faults as F plus a number and alarms as A plus a number. A fault stops the drive and must be acknowledged once the cause is gone; a few need a power cycle. Alarms (warnings) keep the drive running, cannot be acknowledged and clear by themselves.",
+  "reading": [
+    "Latest fault number: 40400 (wire address 399) = r0947[0]; 40401-40407 (wire 400-406) are the other faults of the same trip. 40055 (wire 54) is the same r0947[0] in the 40054-40060 block. The value is the plain number, e.g. 2 = F2.",
+    "Fault active: bit 3 of status word 40110 (wire 109), or 40054 (wire 53). Warning active: bit 7 of 40110, or 40059 (wire 58). Latest warning number: 40408 (wire 407) or 40060 (wire 59), both r2110[0].",
+    "Reset over Modbus: set control word bit 7 'Fault acknowledge' in 40100 (wire 99), or write 40007 (wire 6), which maps to that bit. Faults marked 'power cycle only' and F5 above its I2t level do not clear this way."
+  ],
+  "registers": [
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 399,
+      "use": "Latest fault number r0947[0]"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 400,
+      "use": "Fault 2 of latest trip"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 406,
+      "use": "Fault 8 of latest trip"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 54,
+      "use": "Last fault r0947[0] (40054-40060 block)"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 53,
+      "use": "Fault active bit"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 109,
+      "use": "Status word: bit 3 fault, bit 7 warning"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 407,
+      "use": "Latest warning number r2110[0]"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 99,
+      "use": "Control word: bit 7 acknowledges faults"
+    },
+    {
+      "model": "sinamics-v20",
+      "table": "holding_register",
+      "address": 6,
+      "use": "Fault acknowledge bit"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Power, thermal and motor faults",
+      "codes": [
+        {
+          "code": "F1",
+          "name": "Overcurrent",
+          "value": "1",
+          "causes": "Motor power P0307 not matching inverter power r0206, short in the motor leads, earth fault, cables too long, wrong motor data or stator resistance P0350, motor blocked or overloaded. Try a longer ramp-up P1120 or less starting boost P1312."
+        },
+        {
+          "code": "F2",
+          "name": "Overvoltage",
+          "value": "2",
+          "causes": "Supply voltage too high or the motor is regenerating (fast ramp-down or an active load). Check P0210 against the rating plate, lengthen ramp-down P1121, check Vdc controller P1240, add a braking resistor if needed. r0949 = 0 means hardware-reported."
+        },
+        {
+          "code": "F3",
+          "name": "Undervoltage",
+          "value": "3",
+          "causes": "Supply failed or a shock load beyond limits. Check the supply voltage."
+        },
+        {
+          "code": "F4",
+          "name": "Inverter overtemperature",
+          "value": "4",
+          "causes": "Poor ventilation, pulse frequency too high, ambient too hot or fan not running. Check the load cycle, fan, ambient and that pulse frequency is at default."
+        },
+        {
+          "code": "F5",
+          "name": "Inverter I2t",
+          "value": "5",
+          "reset": "Cannot be cleared until inverter utilisation r0036 drops below the I2t warning level P0294.",
+          "causes": "Inverter overloaded or load cycle too heavy, or motor power P0307 above inverter capability r0206."
+        },
+        {
+          "code": "F6",
+          "name": "Chip temperature rise exceeds critical levels",
+          "value": "6",
+          "causes": "Starting load or load step too high, or ramp-up too fast. Lengthen P1120; P0290 = 0 or 2 is the manual's setting to prevent F6."
+        },
+        {
+          "code": "F11",
+          "name": "Motor overtemperature",
+          "value": "11",
+          "causes": "Motor overloaded. Check the load, motor overtemperature values P0626-P0628 and warning level P0604. Small motors below 15 Hz can trip this while still within limits; if current and real motor temperature are fine, the manual allows P0335 = 1."
+        },
+        {
+          "code": "F12",
+          "name": "Inverter temperature signal lost",
+          "value": "12",
+          "causes": "Broken wire to the heat-sink temperature sensor."
+        },
+        {
+          "code": "F20",
+          "name": "DC ripple too high",
+          "value": "20",
+          "causes": "Calculated DC ripple over the safe limit, usually a lost mains phase. Check the supply wiring."
+        },
+        {
+          "code": "F35",
+          "name": "Maximum number of auto restart attempts exceeded",
+          "value": "35",
+          "causes": "Auto restart tried more times than P1211 allows."
+        },
+        {
+          "code": "F41",
+          "name": "Motor data identification failure",
+          "value": "41",
+          "causes": "Identification failed. r0949 = 0 no motor/load, 1 current limit hit, 2 stator resistance out of range, 30 current controller at voltage limit, 40 inconsistent data. Check P0304-P0311 and star/delta wiring."
+        }
+      ]
+    },
+    {
+      "name": "Internal and hardware faults",
+      "codes": [
+        {
+          "code": "F51",
+          "name": "Parameter EEPROM fault",
+          "value": "51",
+          "reset": "Power-cycle; if it returns, factory reset and re-parameterise, or set some parameters back to default.",
+          "causes": "EEPROM read or write failed, or EEPROM full from too many changed parameters (r0949 = 1)."
+        },
+        {
+          "code": "F52",
+          "name": "Inverter software fault",
+          "value": "52",
+          "reset": "Power-cycle; if it persists, contact service or replace the inverter.",
+          "causes": "Inverter identity, version or data could not be read or is invalid (r0949 gives the detail)."
+        },
+        {
+          "code": "F60",
+          "name": "Asic timeout",
+          "value": "60",
+          "causes": "Internal communications failure, often EMC. Improve EMC measures and use an EMC filter; if it persists, contact service."
+        },
+        {
+          "code": "F100",
+          "name": "Watchdog reset",
+          "value": "100",
+          "causes": "Software error. Contact service or replace the inverter."
+        },
+        {
+          "code": "F101",
+          "name": "Stack overflow",
+          "value": "101",
+          "causes": "Software error or processor failure. Contact service or replace the inverter."
+        },
+        {
+          "code": "F200",
+          "name": "Script error",
+          "value": "200",
+          "causes": "The internal inverter script stopped on an error. Check and correct the script."
+        },
+        {
+          "code": "F350",
+          "name": "Configuration vector for the inverter failed",
+          "value": "350",
+          "reset": "Power cycle only.",
+          "causes": "At start-up the hardware does not match the programmed configuration vector; r0949 = 13 means the wrong power module is fitted, r0949 > 1000 the wrong I/O board."
+        }
+      ]
+    },
+    {
+      "name": "Parameter cloning faults",
+      "codes": [
+        {
+          "code": "F61",
+          "name": "SD card parameter cloning failed",
+          "value": "61",
+          "causes": "r0949 = 0 card missing, wrong type or not initialised; 1 cannot write; 2 clone file missing; 3 file unreadable; 4 data or checksum wrong. Use a FAT16/FAT32 card with the file in /USER/SINAMICS/DATA."
+        },
+        {
+          "code": "F62",
+          "name": "Parameter cloning contents invalid",
+          "value": "62",
+          "causes": "File exists but contents are not valid. Copy again and let it finish."
+        },
+        {
+          "code": "F63",
+          "name": "Parameter cloning contents incompatible",
+          "value": "63",
+          "causes": "File exists but is from a different inverter type. Clone from a compatible inverter."
+        },
+        {
+          "code": "F64",
+          "name": "Inverter attempted to do an automatic clone during startup",
+          "value": "64",
+          "reset": "Power cycle only.",
+          "causes": "No Clone00.bin in /USER/SINAMICS/DATA. Insert a card with the right file, or remove the card if no automatic clone is wanted, or set P8458 = 0."
+        },
+        {
+          "code": "F395",
+          "name": "Acceptance test/confirmation pending",
+          "value": "395",
+          "reset": "Check the parameters, then clear the fault to confirm them.",
+          "causes": "After a start-up clone, or a faulty EEPROM read (see F51), the parameter set must be checked. r0949 = 3/4 inverter data changed, 5 SD-card start-up clone done, 10 earlier clone aborted."
+        }
+      ]
+    },
+    {
+      "name": "Communication, setpoint and external faults",
+      "codes": [
+        {
+          "code": "F71",
+          "name": "USS setpoint fault",
+          "value": "71",
+          "causes": "No setpoint from USS within the telegram off time (P2014 index 1, reserved RS232 channel). Check the USS master."
+        },
+        {
+          "code": "F72",
+          "name": "USS/MODBUS setpoint fault",
+          "value": "72",
+          "causes": "No process data from the USS/Modbus master on RS485 within P2014[0]. Arms only after process data has been received once since power-up. Check the master and the bus."
+        },
+        {
+          "code": "F80",
+          "name": "Signal lost on analog input",
+          "value": "80",
+          "causes": "Broken wire or signal outside its limits."
+        },
+        {
+          "code": "F85",
+          "name": "External fault",
+          "value": "85",
+          "causes": "External fault set through control word 2 bit 13 or a terminal. Check P2106, or remove that bit/terminal as the external-fault source."
+        }
+      ]
+    },
+    {
+      "name": "Application (PID, pump, load) faults",
+      "codes": [
+        {
+          "code": "F221",
+          "name": "PID feedback below minimum value",
+          "value": "221",
+          "causes": "PID feedback under P2268. Change P2268 or the feedback gain."
+        },
+        {
+          "code": "F222",
+          "name": "PID feedback above maximum value",
+          "value": "222",
+          "causes": "PID feedback over P2267. Change P2267 or the feedback gain."
+        },
+        {
+          "code": "F410",
+          "name": "Cavitation protection failure",
+          "value": "410",
+          "causes": "Pump conditions that cause cavitation damage. If no cavitation is happening, lower threshold P2361 or raise the delay, and check the feedback sensor."
+        },
+        {
+          "code": "F452",
+          "name": "Load monitoring trip",
+          "value": "452",
+          "causes": "Load suggests a broken belt or mechanical fault (r0949 = 0 low torque/speed, 1 high). Check the drive train; check thresholds P2182-P2190 and delay P2192."
+        }
+      ]
+    },
+    {
+      "name": "Alarms (warnings, self-clearing)",
+      "codes": [
+        {
+          "code": "A501",
+          "name": "Current limit",
+          "causes": "Same causes as F1. Very small motors (120 W) on FCC at light load can draw high current; use V/f control for them."
+        },
+        {
+          "code": "A502",
+          "name": "Overvoltage limit",
+          "causes": "DC link reached the overvoltage limit, for example during ramp-down with the Vdc controller off (P1240 = 0). If it stays on, check the input voltage."
+        },
+        {
+          "code": "A503",
+          "name": "Undervoltage limit",
+          "causes": "Supply failed or DC-link voltage r0026 below its limit. Check the supply."
+        },
+        {
+          "code": "A504",
+          "name": "Inverter overtemperature",
+          "causes": "Heat-sink or chip temperature warning level exceeded; the drive cuts pulse or output frequency per P0290. r0037[0] heat sink, r0037[1] chip. Check ambient, load and fan."
+        },
+        {
+          "code": "A505",
+          "name": "Inverter I2t",
+          "causes": "I2t warning level exceeded; current is reduced if parameterised. Check the load cycle."
+        },
+        {
+          "code": "A506",
+          "name": "IGBT junction temperature rise warning",
+          "causes": "Difference between heat-sink and IGBT junction temperature over its warning limit. Check load steps and shock loads."
+        },
+        {
+          "code": "A507",
+          "name": "Inverter temperature signal lost",
+          "causes": "Heat-sink temperature signal lost, sensor may have come off. Contact service or replace the inverter."
+        },
+        {
+          "code": "A511",
+          "name": "Motor overtemperature I2t",
+          "causes": "Motor overloaded or load too high. Check P0604, P0625, rating-plate data (motor ID P1900 = 2), motor weight P0344, and P0626-P0628 for non-Siemens motors."
+        },
+        {
+          "code": "A535",
+          "name": "Braking resistor overload",
+          "causes": "Braking energy too high or resistor too small. Reduce braking energy or fit a higher-rated resistor."
+        },
+        {
+          "code": "A541",
+          "name": "Motor data identification active",
+          "causes": "Motor data identification P1900 selected or running."
+        },
+        {
+          "code": "A600",
+          "name": "RTOS overrun warning",
+          "causes": "Internal time slice overrun. Contact service."
+        },
+        {
+          "code": "A910",
+          "name": "Vdc_max controller deactivated",
+          "causes": "Supply P0210 permanently too high, an active load driving the motor, or very high inertia when ramping down. While A910 is active at standstill, the Vdc_max controller will not activate on the next ON."
+        },
+        {
+          "code": "A911",
+          "name": "Vdc_max controller active",
+          "causes": "Controller holding DC link below r1242. Check supply voltage and lengthen ramp-down P1121 or add a braking resistor."
+        },
+        {
+          "code": "A912",
+          "name": "Vdc_min controller active",
+          "causes": "DC link fell below r1246; motor energy is used to hold it up, so the drive decelerates. Can also show on fast ramp-ups."
+        },
+        {
+          "code": "A921",
+          "name": "Analog output parameters not set properly",
+          "causes": "P0777 and P0779 set to the same value. Set them to different values."
+        },
+        {
+          "code": "A922",
+          "name": "No load applied to inverter",
+          "causes": "No load on the drive, so some functions may behave differently. Check the motor is connected."
+        },
+        {
+          "code": "A923",
+          "name": "Both JOG left and JOG right are requested",
+          "causes": "P1055 and P1056 both active; the ramp output is frozen. Do not request both JOG directions at once."
+        },
+        {
+          "code": "A930",
+          "name": "Cavitation protection warn",
+          "causes": "Conditions for possible cavitation damage. See F410."
+        },
+        {
+          "code": "A936",
+          "name": "PID autotuning active",
+          "causes": "PID autotuning P2350 selected or running; clears when it finishes."
+        },
+        {
+          "code": "A952",
+          "name": "Load monitoring warning",
+          "causes": "Load suggests a broken belt or mechanical fault. See F452."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 'value' for faults follows the manual's r0947 example (r0947 = 2 for F2). The manual does not print the r2110 value for alarms, so no value is given there.",
+    "This is the complete list in the 11/2016 edition (31 faults, 20 alarms). Newer V20 firmware editions may add codes.",
+    "r0949 (fault value) gives the sub-cause for several faults but has no fixed register in the Modbus mapping table."
+  ],
+  "source": {
+    "title": "SINAMICS V20 Inverter Operating Instructions",
+    "doc_number": "A5E34559884-006",
+    "url": "https://cache.industry.siemens.com/dl/files/991/109743991/att_906061/v1/V20_op_instr_1116_en-US.pdf",
+    "pages": "Faults pp. 319-328 (F1-F2 p. 320, F3-F12 p. 321, F20-F41 p. 322, F51 p. 323, F52 pp. 324-325, F60 p. 325, F61-F101 p. 326, F200-F395 p. 327, F410-F452 p. 328); alarms pp. 328-331; r0947 p. 226; r2110 p. 276; register table pp. 174-176; control word r0054 p. 191"
+  },
+  "updated": "2026-12-14"
+}

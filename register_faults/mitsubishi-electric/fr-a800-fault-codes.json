@@ -1,0 +1,827 @@
+{
+  "slug": "fr-a800-fault-codes",
+  "title": "Mitsubishi Electric FR-A800 fault codes",
+  "short_title": "FR-A800 fault codes",
+  "controller": "Mitsubishi Electric FR-A800 series inverters (FR-A820/A840/A842/A846, incl. -GF)",
+  "applies_to": [
+    "fr-a800"
+  ],
+  "summary": "The FR-A800 sorts its indications into error messages, warnings, alarms and faults. Only faults (E.xxx) shut the output off, turn on the ALM signal and are stored, with a data code, in the eight-record fault history that Modbus reads at 40501-40508. Warnings, alarms and error messages do not stop the drive and have no data code. A fault needs an inverter reset once the cause is fixed and the start signal is off.",
+  "reading": [
+    "Fault history: 40501-40508 (wire 500-507), newest first. The data code is the low byte; the high byte is H00. Decode with the value column (decimal, hex in brackets).",
+    "Live status: 40009 (wire 8) read bit 15 = fault occurrence, bit 7 = ABC1 fault relay (factory output setting).",
+    "Reset: write any value to 40002 (wire 1). The drive sends no reply and recovers about 1 s after the reset. Make sure the start command is off first.",
+    "Clear history: writing any value to 40501 erases all eight records (panel equivalent: Err.CL = 1)."
+  ],
+  "registers": [
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 500,
+      "use": "Fault record 1 (latest), low byte = data code; a write clears the history"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 501,
+      "use": "Fault record 2"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 502,
+      "use": "Fault record 3"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 503,
+      "use": "Fault record 4"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 504,
+      "use": "Fault record 5"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 505,
+      "use": "Fault record 6"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 506,
+      "use": "Fault record 7"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 507,
+      "use": "Fault record 8 (oldest)"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 8,
+      "use": "Inverter status: bit 15 fault occurrence"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 1,
+      "use": "Inverter reset (write any value, no reply)"
+    },
+    {
+      "model": "fr-a800",
+      "table": "holding_register",
+      "address": 1342,
+      "use": "Pr.343 Modbus communication error count"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Faults (stored in 40501-40508)",
+      "codes": [
+        {
+          "code": "E.OC1",
+          "name": "Overcurrent trip during acceleration",
+          "value": "16 (H10)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OC2",
+          "name": "Overcurrent trip during constant speed",
+          "value": "17 (H11)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OC3",
+          "name": "Overcurrent trip during deceleration or stop",
+          "value": "18 (H12)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.SCF",
+          "name": "Output short-circuit",
+          "value": "20 (H14)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OV1",
+          "name": "Regenerative overvoltage trip during acceleration",
+          "value": "32 (H20)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OV2",
+          "name": "Regenerative overvoltage trip during constant speed",
+          "value": "33 (H21)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OV3",
+          "name": "Regenerative overvoltage trip during deceleration or stop",
+          "value": "34 (H22)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.THT",
+          "name": "Inverter overload trip (electronic thermal relay function)",
+          "value": "48 (H30)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.THM",
+          "name": "Motor overload trip (electronic thermal relay function)",
+          "value": "49 (H31)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.FIN",
+          "name": "Heat sink overheat",
+          "value": "64 (H40)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.IPF",
+          "name": "Instantaneous power failure",
+          "value": "80 (H50)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.UVT",
+          "name": "Undervoltage",
+          "value": "81 (H51)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.ILF",
+          "name": "Input phase loss",
+          "value": "82 (H52)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OLT",
+          "name": "Stall prevention stop",
+          "value": "96 (H60)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.SOT",
+          "name": "Loss of synchronism detection",
+          "value": "97 (H61)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "PM motor lost synchronism (PM sensorless vector control only)"
+        },
+        {
+          "code": "E.LUP",
+          "name": "Upper limit fault detection",
+          "value": "98 (H62)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.LDN",
+          "name": "Lower limit fault detection",
+          "value": "99 (H63)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.BE",
+          "name": "Brake transistor alarm detection",
+          "value": "112 (H70)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.GF",
+          "name": "Output side earth (ground) fault overcurrent",
+          "value": "128 (H80)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.LF",
+          "name": "Output phase loss",
+          "value": "129 (H81)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OHT",
+          "name": "External thermal relay operation",
+          "value": "144 (H90)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.PTC",
+          "name": "PTC thermistor operation",
+          "value": "145 (H91)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OPT",
+          "name": "Option fault",
+          "value": "160 (HA0)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OP1",
+          "name": "Communication option fault",
+          "value": "161 (HA1)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Communication line error on the communication option"
+        },
+        {
+          "code": "E.OP2",
+          "name": "Communication option fault",
+          "value": "162 (HA2)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OP3",
+          "name": "Communication option fault",
+          "value": "163 (HA3)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.16",
+          "name": "User definition error by the PLC function",
+          "value": "164 (HA4)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Raised by the PLC function program (special register SD1214); only when the PLC function is enabled"
+        },
+        {
+          "code": "E.17",
+          "name": "User definition error by the PLC function",
+          "value": "165 (HA5)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Raised by the PLC function program (special register SD1214); only when the PLC function is enabled"
+        },
+        {
+          "code": "E.18",
+          "name": "User definition error by the PLC function",
+          "value": "166 (HA6)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Raised by the PLC function program (special register SD1214); only when the PLC function is enabled"
+        },
+        {
+          "code": "E.19",
+          "name": "User definition error by the PLC function",
+          "value": "167 (HA7)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Raised by the PLC function program (special register SD1214); only when the PLC function is enabled"
+        },
+        {
+          "code": "E.20",
+          "name": "User definition error by the PLC function",
+          "value": "168 (HA8)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Raised by the PLC function program (special register SD1214); only when the PLC function is enabled"
+        },
+        {
+          "code": "E.PE6",
+          "name": "Internal storage device fault",
+          "value": "172 (HAC)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.PE",
+          "name": "Parameter storage device fault (control circuit board)",
+          "value": "176 (HB0)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.PUE",
+          "name": "PU disconnection",
+          "value": "177 (HB1)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Operation panel or parameter unit disconnected (Pr.75), or PU connector comms lost per Pr.121/Pr.122"
+        },
+        {
+          "code": "E.RET",
+          "name": "Retry count excess",
+          "value": "178 (HB2)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.PE2",
+          "name": "Parameter storage device fault (main circuit board)",
+          "value": "179 (HB3)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.CPU",
+          "name": "CPU fault",
+          "value": "192 (HC0)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Built-in CPU communication fault; check for devices making electrical noise near the drive"
+        },
+        {
+          "code": "E.CTE",
+          "name": "Operation panel power supply short circuit / RS-485 terminals power supply short circuit",
+          "value": "193 (HC1)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "PU connector or RS-485 terminal supply shorted; operation panel and RS-485 terminal comms stop"
+        },
+        {
+          "code": "E.P24",
+          "name": "24 VDC power fault",
+          "value": "194 (HC2)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.CDO",
+          "name": "Abnormal output current detection",
+          "value": "196 (HC4)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.IOH",
+          "name": "Inrush current limit circuit fault",
+          "value": "197 (HC5)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.SER",
+          "name": "Communication fault (inverter)",
+          "value": "198 (HC6)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "RS-485 terminal comms: retry count (Pr.335) exceeded, or no message within Pr.336 / Pr.539. Check the RS-485 terminal wiring"
+        },
+        {
+          "code": "E.AIE",
+          "name": "Analog input fault",
+          "value": "199 (HC7)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.USB",
+          "name": "USB communication fault",
+          "value": "200 (HC8)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.SAF",
+          "name": "Safety circuit fault",
+          "value": "201 (HC9)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.PBT",
+          "name": "Internal circuit fault",
+          "value": "202 (HCA)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OS",
+          "name": "Overspeed occurrence",
+          "value": "208 (HD0)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OSD",
+          "name": "Speed deviation excess detection",
+          "value": "209 (HD1)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.ECT",
+          "name": "Signal loss detection",
+          "value": "210 (HD2)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.OD",
+          "name": "Excessive position fault",
+          "value": "211 (HD3)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.ECA",
+          "name": "Encoder signal loss for orientation",
+          "value": "212 (HD4)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.MB1",
+          "name": "Brake sequence fault",
+          "value": "213 (HD5)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Brake sequence error while the brake sequence function (Pr.278-Pr.285) is used"
+        },
+        {
+          "code": "E.MB2",
+          "name": "Brake sequence fault",
+          "value": "214 (HD6)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.MB3",
+          "name": "Brake sequence fault",
+          "value": "215 (HD7)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.MB4",
+          "name": "Brake sequence fault",
+          "value": "216 (HD8)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.MB5",
+          "name": "Brake sequence fault",
+          "value": "217 (HD9)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.MB6",
+          "name": "Brake sequence fault",
+          "value": "218 (HDA)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.MB7",
+          "name": "Brake sequence fault",
+          "value": "219 (HDB)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.EP",
+          "name": "Encoder phase fault",
+          "value": "220 (HDC)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.MP",
+          "name": "Magnetic pole position unknown",
+          "value": "222 (HDE)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.EF",
+          "name": "External fault during output operation",
+          "value": "224 (HE0)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.IAH",
+          "name": "Abnormal internal temperature (IP55 models)",
+          "value": "225 (HE1)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.LCI",
+          "name": "4 mA input fault",
+          "value": "228 (HE4)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.PCH",
+          "name": "Pre-charge fault",
+          "value": "229 (HE5)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.PID",
+          "name": "PID signal fault",
+          "value": "230 (HE6)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E. 1",
+          "name": "Option fault",
+          "value": "241 (HF1)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Contact fault between the inverter and a plug-in option, or the communication option is not on connector 1"
+        },
+        {
+          "code": "E. 2",
+          "name": "Option fault",
+          "value": "242 (HF2)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E. 3",
+          "name": "Option fault",
+          "value": "243 (HF3)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E. 5",
+          "name": "CPU fault",
+          "value": "245 (HF5)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Built-in CPU communication fault; check for devices making electrical noise near the drive"
+        },
+        {
+          "code": "E. 6",
+          "name": "CPU fault",
+          "value": "246 (HF6)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Built-in CPU communication fault; check for devices making electrical noise near the drive"
+        },
+        {
+          "code": "E. 7",
+          "name": "CPU fault",
+          "value": "247 (HF7)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle",
+          "causes": "Built-in CPU communication fault; check for devices making electrical noise near the drive"
+        },
+        {
+          "code": "E.11",
+          "name": "Opposite rotation deceleration fault",
+          "value": "251 (HFB)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        },
+        {
+          "code": "E.13",
+          "name": "Internal circuit fault",
+          "value": "253 (HFD)",
+          "action": "Output shut off, Fault (ALM) signal on",
+          "reset": "Inverter reset with the start signal off: write any value to 40002, the panel reset key, RES signal for 0.1 s or more, or a power cycle"
+        }
+      ]
+    },
+    {
+      "name": "Warnings (output not shut off, no data code)",
+      "codes": [
+        {
+          "code": "OL",
+          "name": "Stall prevention (overcurrent)",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "oL",
+          "name": "Stall prevention (overvoltage)",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "RB",
+          "name": "Regenerative brake pre-alarm (standard models)",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "TH",
+          "name": "Electronic thermal relay function pre-alarm",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "PS",
+          "name": "PU stop",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "SL",
+          "name": "Speed limit indication",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "CP",
+          "name": "Parameter copy",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "SA",
+          "name": "Safety stop",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "MT1-MT3",
+          "name": "Maintenance signal output",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "UF",
+          "name": "USB host error",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "HP1-HP3",
+          "name": "Home position return error",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "CF",
+          "name": "Continuous operation during communication fault",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "ED",
+          "name": "Emergency drive in operation",
+          "action": "Drive keeps running"
+        },
+        {
+          "code": "LDF",
+          "name": "Load fault warning",
+          "action": "Drive keeps running"
+        }
+      ]
+    },
+    {
+      "name": "Alarms (output not shut off, no data code)",
+      "codes": [
+        {
+          "code": "FN",
+          "name": "Fan alarm",
+          "action": "Drive keeps running; the LF signal can be assigned to an output"
+        },
+        {
+          "code": "FN2",
+          "name": "Internal fan alarm (IP55 models)",
+          "action": "Drive keeps running; the LF signal can be assigned to an output"
+        }
+      ]
+    },
+    {
+      "name": "Error messages (operation panel / parameter unit, no data code)",
+      "codes": [
+        {
+          "code": "HOLD",
+          "name": "Operation panel lock",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "LOCD",
+          "name": "Password locked",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "Er1",
+          "name": "Write disable error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "Er2",
+          "name": "Write error during operation",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "Er3",
+          "name": "Calibration error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "Er4",
+          "name": "Mode designation error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "Er8",
+          "name": "USB memory device operation error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE1",
+          "name": "Parameter read error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE2",
+          "name": "Parameter write error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE3",
+          "name": "Parameter verification error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE4",
+          "name": "Model error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE5",
+          "name": "File error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE6",
+          "name": "File error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE7",
+          "name": "File quantity error",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "rE8",
+          "name": "No PLC function project file",
+          "action": "Output not shut off"
+        },
+        {
+          "code": "Err.",
+          "name": "Error (inverter held in reset)",
+          "action": "Output not shut off"
+        }
+      ]
+    },
+    {
+      "name": "Other indications",
+      "codes": [
+        {
+          "code": "E.0",
+          "name": "No fault history (shown on the panel when the history is empty)"
+        },
+        {
+          "code": "EV",
+          "name": "24 V external power supply operation"
+        },
+        {
+          "code": "RD",
+          "name": "Backup in progress"
+        },
+        {
+          "code": "WR",
+          "name": "Restoration in progress"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "E.IPF, E.UVT, E.ILF and E.IOH apply to standard and IP55 models; E.IAH and FN2 to IP55 models only. Several encoder, position and PM codes apply only with Vector control or PM control.",
+    "On the FR-A800-GF, E.OP1 and E. 1 also cover faults on the CC-Link IE Field board.",
+    "With Pr.502 = 3 or 4 a communication line error does not trip the drive; with 4 the CF warning shows instead.",
+    "The manual's list (data code 16 to 199 and 200 or more) is the full set for this series; treat any other low-byte value as unknown."
+  ],
+  "source": {
+    "title": "FR-A800 Instruction Manual (Detailed)",
+    "doc_number": "IB(NA)-0600503ENG-P",
+    "url": "https://dl.mitsubishielectric.com/dl/fa/document/manual/inv/ib0600503eng/ib0600503engp.pdf",
+    "pages": "Fault history registers p. 726; reset method p. 803; fault history display and clear pp. 804-805; list of fault displays with data codes pp. 806-808; causes and corrective actions pp. 808-831; Pr.502 p. 693 (printed page numbers)"
+  },
+  "updated": "2026-12-14"
+}

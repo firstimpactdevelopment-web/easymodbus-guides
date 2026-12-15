@@ -1,0 +1,208 @@
+{
+  "slug": "lossnay-lgh-rvx-error-codes",
+  "title": "Mitsubishi Electric Lossnay LGH-RVX / RVXT error codes (for the MelcoBEMS MINI fault register)",
+  "short_title": "Lossnay LGH-RVX error codes",
+  "controller": "Lossnay LGH-15 to 200RVX-E1 and LGH-150 to 250RVXT-E1 connected to a MelcoBEMS MINI (A1M+) converter",
+  "applies_to": [
+    "melcobems-mini-lossnay"
+  ],
+  "summary": "The A1M+ has a fault register in hex and in decimal form: 8000 means no fault and 6999 means the converter has lost the unit. For any other value the A1M+ manual points to the Lossnay documentation; the 4-digit list below is the one the LGH-RVX and LGH-RVXT handbooks show on the remote controller or M-NET controller, with the LED1/LED2 blink count on the unit board. No reset over Modbus is described; clear the cause at the unit.",
+  "reading": [
+    "Read holding 311 (Modicon 40312) or input 180 (Modicon 30181) for the code as a decimal number: 8000 = no error, 6999 = no communication with the Lossnay.",
+    "The same code in hex form is at holding 310 (Modicon 40311) or input 179 (Modicon 30180): 0x8000 = no error, 0x6999 = no communication. Holding 9 (Modicon 40010) is also printed as a fault code (hex) in the Lossnay table.",
+    "For other values the A1M+ manual refers to the Lossnay documentation; the 4-digit codes below are the ones the LGH-RVX and LGH-RVXT handbooks show on the remote controller or M-NET controller.",
+    "Neither document gives a Modbus reset. The handbooks list the cause and fix at the unit for each code."
+  ],
+  "registers": [
+    {
+      "model": "melcobems-mini-lossnay",
+      "table": "holding_register",
+      "address": 311,
+      "use": "Fault code, decimal (8000 = none)"
+    },
+    {
+      "model": "melcobems-mini-lossnay",
+      "table": "holding_register",
+      "address": 310,
+      "use": "Fault code, hex (0x8000 = none)"
+    },
+    {
+      "model": "melcobems-mini-lossnay",
+      "table": "input_register",
+      "address": 180,
+      "use": "Fault code, decimal (FC 04)"
+    },
+    {
+      "model": "melcobems-mini-lossnay",
+      "table": "input_register",
+      "address": 179,
+      "use": "Fault code, hex (FC 04)"
+    },
+    {
+      "model": "melcobems-mini-lossnay",
+      "table": "holding_register",
+      "address": 9,
+      "use": "Fault code (hex), general table position"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Converter status (A1M+)",
+      "codes": [
+        {
+          "code": "8000",
+          "name": "No error",
+          "value": "8000",
+          "causes": "Decimal register reads 8000; hex register reads 0x8000."
+        },
+        {
+          "code": "6999",
+          "name": "A1M+ cannot communicate with the Lossnay",
+          "value": "6999",
+          "causes": "Hex register reads 0x6999. Check the converter lead and that the unit is on the A1M+ compatibility list; the AC ACK LED stays lit without flashing."
+        }
+      ]
+    },
+    {
+      "name": "Lossnay unit errors (handbooks U230-D / U231-A)",
+      "codes": [
+        {
+          "code": "0206",
+          "name": "Dx-coil unit error (LED1 3 blinks) or Dx-coil model selection error (LED1 12 blinks)",
+          "causes": "Error from the connected Dx-coil unit, or its model selection / unit combination is wrong. See the Dx-coil unit service handbook."
+        },
+        {
+          "code": "0900",
+          "name": "Trial operation (no LED; LED1 3 blinks = Dx-coil drain pump test run)",
+          "causes": "Trial-operation switch SW2-1 on the Lossnay board is ON, or the Dx-coil drain pump is in test run."
+        },
+        {
+          "code": "2600",
+          "name": "Dx-coil unit drain pan water sensor failure",
+          "causes": "See the Dx-coil unit service handbook."
+        },
+        {
+          "code": "2601",
+          "name": "Dx-coil unit drain pan water sensor connector disconnected",
+          "causes": "See the Dx-coil unit service handbook."
+        },
+        {
+          "code": "3126",
+          "name": "External device error (pre-heater)",
+          "causes": "Pre-heater output in use (SW5-6 ON or PZ-61DR-E function 58 = 2) and the OA thermistor saw 70 C or more for a minute, more than 15 C within 15 min of heater start, or still -10 C or less after an hour. Check heater terminals TM3, heater size versus fan speed, the SW5-6 setting, the heater and its relay."
+        },
+        {
+          "code": "4101",
+          "name": "Remote controller terminal overcurrent",
+          "causes": "Short on the remote terminals, two main Lossnay units in one group (SW5-10), M-NET cable on the remote terminal block TM4, more than two remotes, or a failed board or remote."
+        },
+        {
+          "code": "4116",
+          "name": "Abnormal fan motor rotation (LED1 1 blink supply fan, 2 blinks exhaust fan; 6 and 7 blinks upper-unit supply/exhaust on 150/200 types)",
+          "causes": "Fan motor connector (CN10 supply, CN9 exhaust) or board link connectors CN18/CN19 (CN21) loose, SW6 model selection wrong, surroundings over 40 C, loose or deformed fan, foreign objects, failed motor or board."
+        },
+        {
+          "code": "5101",
+          "name": "Outdoor air (OA) thermistor error",
+          "causes": "Check connector CN22 and the thermistor resistance against the handbook table."
+        },
+        {
+          "code": "5102",
+          "name": "Indoor/return air (RA) thermistor error",
+          "causes": "Check connector CN5 and the thermistor resistance against the handbook table."
+        },
+        {
+          "code": "5109",
+          "name": "Dx-coil unit SA temperature thermistor (TH9) failure",
+          "causes": "See the Dx-coil unit service handbook."
+        },
+        {
+          "code": "6600",
+          "name": "Multiple address error",
+          "causes": "Two or more units on the same M-NET line have the same address."
+        },
+        {
+          "code": "6602",
+          "name": "Transmission processor hardware error",
+          "causes": "M-NET wiring done with power on, noise, two power supply units on one line, power supply unit on booster TB3, or PZ-61DR-E wired to TB5. Restart after wiring; then check for noise or replace the board."
+        },
+        {
+          "code": "6603",
+          "name": "Transmission bus busy",
+          "causes": "Same checks as 6602: M-NET wiring, noise, supply units, PZ-61DR-E on the wrong terminals."
+        },
+        {
+          "code": "6606",
+          "name": "Communication error with transmission processor",
+          "causes": "M-NET cable connection, noise, or a fault in the unit reporting the error."
+        },
+        {
+          "code": "6607",
+          "name": "No ACK error",
+          "causes": "Lossnay power off, Lossnay address changed, or PZ-61DR-E wired to TB5 instead of TM4."
+        },
+        {
+          "code": "6608",
+          "name": "No response error",
+          "causes": "M-NET cables run in a multicore cable, loose M-NET connection, cable too long (over 200 m from the supply unit or 500 m total), or PZ-61DR-E on TB5."
+        },
+        {
+          "code": "6801",
+          "name": "PZ-43SMF-E communication error",
+          "causes": "Remote cables in multicore cable, power cable closer than 5 cm, loose or over-long (200 m) remote cable, grouped with LGH-RX5-E Lossnay, or PZ-43SMF-E wired to TB5."
+        },
+        {
+          "code": "6831",
+          "name": "PZ-61DR-E communication error (no reception)",
+          "causes": "Remote cable connection or noise, grouped with LGH-RX5-E Lossnay, PZ-61DR-E on TB5; else replace board or remote."
+        },
+        {
+          "code": "6832",
+          "name": "PZ-61DR-E communication error (synchronization recovery)",
+          "causes": "Remote cable connection or noise, grouped with LGH-RX5-E Lossnay; else replace board or remote."
+        },
+        {
+          "code": "6833",
+          "name": "PZ-61DR-E communication error (hardware)",
+          "causes": "Remote cable connection or noise, grouped with LGH-RX5-E Lossnay; else replace board or remote."
+        },
+        {
+          "code": "6834",
+          "name": "PZ-61DR-E communication error (start bit detection)",
+          "causes": "Remote cable connection or noise, grouped with LGH-RX5-E Lossnay; else replace board or remote."
+        },
+        {
+          "code": "7113",
+          "name": "Function setting error",
+          "causes": "Two main Lossnay units (SW5-10) or duplicate addresses in one group, main Lossnay not on the lowest address, an air-conditioner MA remote connected, Lossnay and City Multi remote terminals joined in one group, grouped with LGH-RX5-E, or SW6 model selection wrong."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The A1M+ manual states 8000/6999 for the decimal register and 0x8000/0x6999 for the hex register, but it does not print the Lossnay codes or a worked example, so it does not confirm that each handbook code arrives in the register unchanged. The value column is left empty for unit codes; compare the decimal register with the code on the Lossnay remote controller on site.",
+    "VL-250/500CZPVU units are also supported by the A1M+ but are not covered by these LGH handbooks, so this list may not apply to them.",
+    "The LGH-RVXT handbook (U231-A) prints the same code numbers as the LGH-RVX handbook (U230-D)."
+  ],
+  "source": {
+    "title": "Lossnay Handbook LGH-15 to 200RVX-E / -E1 / -ER / -EP, LGH-200RVX2-E",
+    "doc_number": "No. U230-D (February 2022)",
+    "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/2524",
+    "pages": "Failure mode 4: error code and LED display list pp. 31-38"
+  },
+  "extra_sources": [
+    {
+      "title": "Lossnay Handbook LGH-150/200/250RVXT-E (service ref. -E1)",
+      "doc_number": "No. U231-A (February 2019)",
+      "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/3485",
+      "pages": "Failure mode 4: error code and LED display list, PDF pp. 27-35 (same code numbers as U230-D)"
+    },
+    {
+      "title": "Procon MelcoBEMS MINI (A1M+) Installation Manual",
+      "doc_number": "Manual version 1.0.3",
+      "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/5538",
+      "pages": "Lossnay fault code registers pp. 117-118 (holding 9, 310, 311) and p. 124 (input 179, 180)"
+    }
+  ],
+  "updated": "2026-12-14"
+}

@@ -1824,7 +1824,37 @@
       "If P2023 is changed over the bus, save to EEPROM with P0971 before power-cycling or the change is lost.",
       "P2010, P2021 and P2023 keep their values through a factory reset.",
       "Before fitting the SINAMICS V20 Smart Access module to a drive that uses RS485, set P2010[1] = 12 from the BOP."
-    ]
+    ],
+    "startup": [
+      "Wire the RS485 pair to P+ and N- with 0 V as reference. Fit a 120 ohm resistor across P+/N- at one bus end and the bias network (1.5 k 10 V to P+, 120 ohm P+ to N-, 470 ohm N- to 0 V) at the other end.",
+      "In quick commissioning pick connection macro Cn011. It sets P0700 = 5 and P1000 = 5 (commands and setpoint from RS485) plus P2023 = 2 (Modbus). If you also change the application macro from the last one used, do a factory reset first (P0010 = 30, P0970 = 1) or settings from both macros mix.",
+      "Set P0003 = 3 so the expert parameters show. Then match the master: P2021 address (1-247), P2010[0] baud (6 = 9600 ... 12 = 115200), P2034 parity (0 none, 1 odd, 2 even), P2035 stop bits (1 or 2).",
+      "Power-cycle the drive and wait for the display to go blank before power returns. If P2023 was written over the bus, store it with P0971 first.",
+      "Decide on the telegram watchdog P2014[0]: Cn011 sets 100 ms, the factory value is 2000 ms and 0 turns it off. If it is non-zero, a gap in process data longer than this trips F72.",
+      "First read: FC03 at 40110 (wire address 109), 2 registers, returns status word ZSW and actual value HIW. Then check r2024[0] (good telegrams) is counting up and r2025[0] (rejected) is not.",
+      "First control write: FC06 to 40100 (wire 99). The V20 manual prints no ready-made control word value; the values here are worked out from the r0054 bit list: bits 1-6 and 10 set (no OFF2, no OFF3, pulse enable, RFG enable, RFG start, setpoint enable, control from PLC) give 047E hex, and adding bit 0 (ON/OFF1) gives 047F hex to run. Write the setpoint to 40101 (wire 100), where 4000 hex = 100 % of P2000.",
+      "Test the fault path: read 40400 (wire 399) for the fault number and bit 3 of 40110 for 'fault active'. Acknowledge with control word bit 7, or with 40007 (wire 6), which is that bit on its own."
+    ],
+    "field_notes": [
+      "The fault registers return the bare fault number: the manual's example r0947 = 2 is F2 overvoltage.",
+      "40400-40407 (wire 399-406) are r0947[0..7], the up-to-8 faults of the most recent trip only. Older trips live in r0947[8..63], which have no fixed register in the Modbus mapping table.",
+      "A fault can still be shown while r0947 reads empty. The manual blames a SAFE condition that is still active (for example a safety function); remove that cause and the drive can return to ready.",
+      "Some faults ignore a Modbus acknowledge: F5 stays until inverter load r0036 falls below the I2t warning level P0294, and F64 and F350 clear only with a power cycle.",
+      "Alarms (A-codes) cannot be acknowledged; they clear by themselves when the cause goes away. 40408 (wire 407) reads r2110[0], the newest active warning; r2110 holds 2 active and 2 past warnings, and P2111 = 0 clears the warning history.",
+      "A Modbus link loss shows as F72 (P2014 index 0, RS485). F71 belongs to P2014 index 1, the reserved RS232 USS channel, so it is not a Modbus watchdog trip.",
+      "The telegram off time P2014 and the counters r2024-r2031 work on RS485 whatever protocol P2023 selects. Counters going up therefore do not prove the drive is in Modbus mode; check P2023 = 2 directly.",
+      "P0952 shows how many trips are stored; writing 0 clears the fault history and the fault times in r0948. A fault whose cause is still active during a factory reset is written back into the history afterwards, so a second reset or P0952 = 0 is needed.",
+      "r0949 (fault value) explains many faults further, for example F41 motor data ID: 0 = no load, 1 = current limit reached, 2 = stator resistance out of range. r0949 has no fixed register in the Modbus mapping table."
+    ],
+    "sources": [
+      {
+        "title": "SINAMICS V20 Inverter Operating Instructions",
+        "doc_number": "A5E34559884-006",
+        "url": "https://cache.industry.siemens.com/dl/files/991/109743991/att_906061/v1/V20_op_instr_1116_en-US.pdf",
+        "pages": "Cn011 macro and application-macro factory-reset notice p. 73; RS485 termination p. 165; Modbus exception codes, factory reset, P0003/P2010/P2014/P2021-P2035 pp. 172-173; mapping table pp. 174-177; BICO and F72 conditions p. 178; r0052/r0054 status/control word bits pp. 190-191; r0947 fault code and SAFE note p. 226; r0948/r0949/P0952 p. 227; P2014 indices p. 268; P2023/r2024-r2028 p. 273; r2110/P2111 p. 276; faults pp. 319-328; alarms pp. 328-331"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-10-24",

@@ -698,7 +698,8 @@ def doc_cite(s):
     return '<a href="%s" rel="nofollow noopener" target="_blank">%s</a>%s%s' % (
         esc(s["url"]), esc(s["title"]),
         (" (%s)" % esc(s["doc_number"])) if s.get("doc_number") else "",
-        (", pages %s" % esc(s["pages"])) if s.get("pages") else "")
+        (", pages %s" % esc(s["pages"])) if s.get("pages") else "") + (
+        " (unofficial copy)" if s.get("unofficial") else "")
 
 
 def integration_html(m):

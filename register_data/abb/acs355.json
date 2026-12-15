@@ -1141,7 +1141,37 @@
       "Parameter writes over Modbus are volatile until 1607 PARAM SAVE is written.",
       "Exception 03 covers out-of-range values, read-only parameters, too-long messages and writes refused while the drive is started. 5318 is documented both as the last exception code and as a response delay, so it is not listed here and should not be relied on as a diagnostic.",
       "The AC500 Modbus application macro changes the comm defaults (station 2, 19.2 kbit/s, ABB DRV FULL), so a drive set up with that macro will not answer at the parameter-list defaults."
-    ]
+    ],
+    "startup": [
+      "Fit and wire the FMBA-01 Modbus adapter on drive terminal X3 before touching any parameters (wiring and termination per the FMBA-01 manual). For a laptop test link use the panel connector instead (9802 = MODBUS RS232), point-to-point only and no longer than 3 m.",
+      "Set 9802 COMM PROT SEL = STD MODBUS, then 5302 EFB STATION ID (0...247, unique on the line), 5303 EFB BAUD RATE (1.2...115.2 kbit/s), 5304 EFB PARITY and 5305 EFB CTRL PROFILE.",
+      "Make the new link settings live: cycle drive power, or clear 5302 and enter the station ID again. Until then the drive keeps answering with the old settings.",
+      "Start polling and watch 5306 EFB OK MESSAGES (register 45306, wire 5305) and 5307 EFB CRC ERRORS (45307, wire 5306). Neither moving means no master on the line; OK frozen while CRC errors climb means A and B are swapped; CRC errors rising on every request points to a duplicate station address.",
+      "First test read: the status word at 40004 (wire 3) and 0401 LAST FAULT at 40401 (wire 400). 0401 = 0 means the fault history is clear (the panel shows NO RECORD).",
+      "Hand control to Modbus: 1001 EXT1 COMMANDS = COMM and 1103 REF1 SELECT = COMM. With plain COMM the reference is used as sent; COMM+AI1 or COMM*AI1 adds an AI1 correction to it. Set 1604 FAULT RESET SEL = COMM if the PLC must reset faults with control word bit 7.",
+      "Pick the comm-loss reaction in 3018 COMM FAULT FUNC (NOT SEL, FAULT, CONST SP 7 or LAST SPEED) and the delay in 3019 COMM FAULT TIME (0.1...600.0 s). The site decides which reaction fits the process.",
+      "First control write: put a reference in 40002 (wire 1); 10000 = 50 % of 1105 REF1 MAX, 20000 = 100 %. Then run the control-word start sequence and confirm 0103 output frequency follows. Write 1607 PARAM SAVE = SAVE (register 41607, wire 1606) to keep any parameters set over Modbus."
+    ],
+    "field_notes": [
+      "0401 LAST FAULT, 0412 PREVIOUS FAULT 1 and 0413 PREVIOUS FAULT 2 hold the fault number from the CODE column with 1 = 1 scaling, for example 28 for SERIAL 1 ERR and 16 for EARTH FAULT. The four-digit hex code in brackets after each fault name (2310, 7510...) is the one the manual lists for fieldbus communication; it is not the value 0401 returns.",
+      "Alarm words 0308 and 0309 latch. A bit stays set until the master writes 0 to the whole word, so clear them after logging or the PLC will keep seeing old alarms.",
+      "With the default 1610 DISPLAY ALARMS = NO, alarms 2001 OVERCURRENT, 2002 OVERVOLTAGE, 2009 DEVICE OVERTEMP and 2018 PID SLEEP are inactive. Set 1610 = YES if the BMS should see them.",
+      "Fault word 3 (0307) shares bits: bit 13 covers DSP T1, T2 and T3 OVERLOAD, bit 14 covers SERF CORRUPT and SERF MACRO, and bit 15 covers the PAR setting faults (PAR HZRPM, PAR PCU 1/2, PAR AI/AO SCALE, PAR FBUSMISS, PAR USER U/F, PAR SETUP 1). Read 0401 to know which one tripped.",
+      "REF2 at 40003 is scaled differently from REF1: 10000 = 1108 REF2 MAX (100 %), not 20000. 1104 REF1 MIN and 1107 REF2 MIN have no effect on fieldbus reference scaling.",
+      "1608 START ENABLE 1 and 1609 START ENABLE 2 = COMM act only with the DCU profile (control word 0302 bits 18 and 19); the drive-control table gives no ABB DRV register for them. A missing start enable shows as alarm 2021 or 2022 and the drive will not start.",
+      "Safe torque off reaction is set by 3025 STO OPERATION. With an alarm reaction (2035) the start command must be toggled to 0 before the drive runs again if STO opened while running; with a fault reaction (0044 SAFE TORQUE OFF) the fault must be reset first.",
+      "Fault 0037 CB OVERTEMP trips when the control board reaches 95 °C on an IP20 drive or 102 °C on an IP66 (+B063) drive. Trend 0150 CB TEMP (register 40150, wire 149) to see it coming.",
+      "Codes 5001...5092 are basic control panel alarms (shown as A5xxx). They are panel messages: they are not in the fault code list that 0401 uses and have no bit in alarm words 0308/0309."
+    ],
+    "sources": [
+      {
+        "title": "ACS355 drives user's manual",
+        "doc_number": "3AUA0000066143 Rev E",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AUA0000066143&LanguageCode=en&DocumentPartId=1&Action=Launch",
+        "pages": "RS-232 panel link p. 314; EFB setup pp. 315-318; reference correction pp. 320-321; reference scaling p. 322; register map and 1607 note pp. 325-326; fault/alarm words and fault history pp. 187-190; 1610 DISPLAY ALARMS p. 214; fault tracing pp. 351-369 (alarms pp. 353-355, panel alarms pp. 356-358, faults pp. 359-368, EFB faults p. 369)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-10-25",

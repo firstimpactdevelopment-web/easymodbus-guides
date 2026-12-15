@@ -1,0 +1,576 @@
+{
+  "slug": "promag-400-fault-codes",
+  "title": "Endress+Hauser Proline Promag 400 diagnostic codes",
+  "short_title": "Promag 400 diagnostic codes",
+  "controller": "Proline Promag W 400 Modbus RS485 (firmware 02.01.zz); Promag D 400 / L 400 have their own operating instructions",
+  "applies_to": [
+    "promag-400-modbus"
+  ],
+  "summary": "Each event is a status letter plus a 3-digit number (e.g. F270): F = failure, C = function check, S = out of specification, M = maintenance required. Its behavior is Alarm (measuring stops, Modbus values follow Failure mode) or Warning (measuring continues); items marked adjustable can be changed to Logbook only or Off. The event logbook marks both the start and the end of each diagnostic event.",
+  "reading": [
+    "Diagnostic number (integer, e.g. 270): manual register 6859 = wire 6858 (FC 03/04). Code with status letter (string, e.g. F270): register 6821 = wire 6820. Neither is in this map; the 'value' column is the number register 6859 returns.",
+    "Actual diagnostics: register 2732 = wire 2731; Previous diagnostics 2734 = wire 2733; Diagnostic list entries 1-5 at registers 2736-2744 = wire 2735-2743. The parameter manual describes their content as behavior symbol, code and short text and gives no integer coding, so decode with register 6859.",
+    "The manual describes no Modbus acknowledge for diagnostic events. Remedies that say 'Restart device' can be done by writing 1 to Device reset, register 6817 (wire 6816); 2 returns the device to delivery settings."
+  ],
+  "registers": [
+    {
+      "model": "promag-400-modbus",
+      "table": "holding_register",
+      "address": 6858,
+      "use": "Diagnostic number: the code in the Modbus value column"
+    },
+    {
+      "model": "promag-400-modbus",
+      "table": "holding_register",
+      "address": 2731,
+      "use": "Actual diagnostics"
+    },
+    {
+      "model": "promag-400-modbus",
+      "table": "holding_register",
+      "address": 2733,
+      "use": "Previous diagnostics"
+    },
+    {
+      "model": "promag-400-modbus",
+      "table": "holding_register",
+      "address": 2735,
+      "use": "Diagnostics 1 (list of up to 5)"
+    },
+    {
+      "model": "promag-400-modbus",
+      "table": "holding_register",
+      "address": 2743,
+      "use": "Diagnostics 5"
+    },
+    {
+      "model": "promag-400-modbus",
+      "table": "holding_register",
+      "address": 4919,
+      "use": "Failure mode: 255 NaN, 1 last valid value"
+    },
+    {
+      "model": "promag-400-modbus",
+      "table": "holding_register",
+      "address": 6816,
+      "use": "Device reset: 1 = restart"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Sensor",
+      "codes": [
+        {
+          "code": "S043",
+          "name": "Sensor short circuit",
+          "value": "43",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Check sensor cable and sensor, run Heartbeat Verification, replace cable or sensor."
+        },
+        {
+          "code": "F082",
+          "name": "Data storage",
+          "value": "82",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check module connections; change electronic modules."
+        },
+        {
+          "code": "F083",
+          "name": "Memory content",
+          "value": "83",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart; restore HistoROM S-DAT backup via Device reset; replace S-DAT."
+        },
+        {
+          "code": "M168",
+          "name": "Build-up limit exceeded",
+          "value": "168",
+          "action": "Warning: measuring continues.",
+          "causes": "Clean the measuring tube."
+        },
+        {
+          "code": "M169",
+          "name": "Conductivity measurement failed",
+          "value": "169",
+          "action": "Warning: measuring continues.",
+          "causes": "Check grounding; or switch off conductivity measurement."
+        },
+        {
+          "code": "F170",
+          "name": "Coil resistance",
+          "value": "170",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check ambient and process temperature."
+        },
+        {
+          "code": "F180",
+          "name": "Temperature sensor defective",
+          "value": "180",
+          "action": "Warning: measuring continues.",
+          "causes": "Check sensor connections; replace cable or sensor; or turn off temperature measurement."
+        },
+        {
+          "code": "F181",
+          "name": "Sensor connection",
+          "value": "181",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check sensor cable and sensor, run Heartbeat Verification, replace cable or sensor."
+        }
+      ]
+    },
+    {
+      "name": "Electronics",
+      "codes": [
+        {
+          "code": "F201",
+          "name": "Device failure",
+          "value": "201",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart the device."
+        },
+        {
+          "code": "F242",
+          "name": "Software incompatible",
+          "value": "242",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check software; flash or change the main electronics."
+        },
+        {
+          "code": "F252",
+          "name": "Modules incompatible",
+          "value": "252",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check modules are the right type (e.g. Ex/non-Ex); replace modules."
+        },
+        {
+          "code": "F252",
+          "name": "Modules incompatible (second entry)",
+          "value": "252",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check the correct electronic module is plugged in; replace it."
+        },
+        {
+          "code": "F261",
+          "name": "Electronic modules",
+          "value": "261",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart; check modules; change I/O module or main electronics."
+        },
+        {
+          "code": "F262",
+          "name": "Sensor electronics connection faulty",
+          "value": "262",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check/replace cable between sensor electronic module (ISEM) and main electronics; check/replace ISEM or main electronics."
+        },
+        {
+          "code": "F270",
+          "name": "Main electronics failure",
+          "value": "270",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Change the main electronic module."
+        },
+        {
+          "code": "F271",
+          "name": "Main electronics failure",
+          "value": "271",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart; change the main electronic module."
+        },
+        {
+          "code": "F272",
+          "name": "Main electronics failure",
+          "value": "272",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart the device."
+        },
+        {
+          "code": "F273",
+          "name": "Main electronics failure",
+          "value": "273",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Change electronics."
+        },
+        {
+          "code": "F275",
+          "name": "I/O module defective",
+          "value": "275",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Change the I/O module."
+        },
+        {
+          "code": "F276",
+          "name": "I/O module faulty",
+          "value": "276",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart; change the I/O module."
+        },
+        {
+          "code": "F283",
+          "name": "Memory content",
+          "value": "283",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Reset the device."
+        },
+        {
+          "code": "F283",
+          "name": "Memory content (second entry)",
+          "value": "283",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart the device."
+        },
+        {
+          "code": "C302",
+          "name": "Device verification in progress",
+          "value": "302",
+          "action": "Warning: measuring continues.",
+          "causes": "Heartbeat verification running; wait."
+        },
+        {
+          "code": "M311",
+          "name": "Electronic failure",
+          "value": "311",
+          "action": "Warning: measuring continues.",
+          "causes": "Do not reset the device; contact service."
+        },
+        {
+          "code": "F372",
+          "name": "Sensor electronics (ISEM) faulty",
+          "value": "372",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart; if it recurs replace the ISEM."
+        },
+        {
+          "code": "F373",
+          "name": "Sensor electronics (ISEM) faulty",
+          "value": "373",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Transfer data or reset the device."
+        },
+        {
+          "code": "F375",
+          "name": "I/O communication failed",
+          "value": "375",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart; if it recurs replace module rack with electronics."
+        },
+        {
+          "code": "S376",
+          "name": "Sensor electronics (ISEM) faulty",
+          "value": "376",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Replace the ISEM or turn off the message."
+        },
+        {
+          "code": "S377",
+          "name": "Sensor electronics (ISEM) faulty",
+          "value": "377",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Enable empty pipe detection; check for part-filled pipe, orientation and sensor cabling; or disable diagnostic 377."
+        },
+        {
+          "code": "F378",
+          "name": "Supply voltage ISEM faulty",
+          "value": "378",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check supply voltage to the ISEM."
+        },
+        {
+          "code": "F382",
+          "name": "Data storage",
+          "value": "382",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Insert or replace the T-DAT."
+        },
+        {
+          "code": "F383",
+          "name": "Memory content",
+          "value": "383",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart; delete T-DAT via Device reset; replace T-DAT."
+        },
+        {
+          "code": "F387",
+          "name": "HistoROM data faulty",
+          "value": "387",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Contact service."
+        },
+        {
+          "code": "F512",
+          "name": "Sensor electronics (ISEM) faulty",
+          "value": "512",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check electrode cleaning (ECC) recovery time or turn ECC off."
+        }
+      ]
+    },
+    {
+      "name": "Configuration",
+      "codes": [
+        {
+          "code": "F410",
+          "name": "Data transfer",
+          "value": "410",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check connection; retry the transfer."
+        },
+        {
+          "code": "C412",
+          "name": "Processing download",
+          "value": "412",
+          "action": "Warning: measuring continues.",
+          "causes": "Download running; wait."
+        },
+        {
+          "code": "C431",
+          "name": "Trim 1",
+          "value": "431",
+          "action": "Warning: measuring continues.",
+          "causes": "Carry out the trim."
+        },
+        {
+          "code": "F437",
+          "name": "Configuration incompatible",
+          "value": "437",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Restart the device."
+        },
+        {
+          "code": "M438",
+          "name": "Dataset",
+          "value": "438",
+          "action": "Warning: measuring continues.",
+          "causes": "Check the dataset file and device configuration; upload/download again."
+        },
+        {
+          "code": "S441",
+          "name": "Current output 1",
+          "value": "441",
+          "action": "Warning: measuring continues.",
+          "causes": "Check process and current output settings."
+        },
+        {
+          "code": "S442",
+          "name": "Frequency output",
+          "value": "442",
+          "action": "Warning: measuring continues.",
+          "causes": "Check process and frequency output settings."
+        },
+        {
+          "code": "S443",
+          "name": "Pulse output",
+          "value": "443",
+          "action": "Warning: measuring continues.",
+          "causes": "Check process and pulse output settings."
+        },
+        {
+          "code": "C453",
+          "name": "Flow override",
+          "value": "453",
+          "action": "Warning: measuring continues.",
+          "causes": "Switch off flow override."
+        },
+        {
+          "code": "C484",
+          "name": "Failure mode simulation",
+          "value": "484",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Switch off simulation."
+        },
+        {
+          "code": "C485",
+          "name": "Measured variable simulation",
+          "value": "485",
+          "action": "Warning: measuring continues.",
+          "causes": "Switch off simulation."
+        },
+        {
+          "code": "C491",
+          "name": "Current output 1 simulation",
+          "value": "491",
+          "action": "Warning: measuring continues.",
+          "causes": "Switch off simulation."
+        },
+        {
+          "code": "C492",
+          "name": "Simulation frequency output",
+          "value": "492",
+          "action": "Warning: measuring continues.",
+          "causes": "Switch off frequency output simulation."
+        },
+        {
+          "code": "C493",
+          "name": "Pulse output simulation active",
+          "value": "493",
+          "action": "Warning: measuring continues.",
+          "causes": "Switch off pulse output simulation."
+        },
+        {
+          "code": "C494",
+          "name": "Switch output simulation",
+          "value": "494",
+          "action": "Warning: measuring continues.",
+          "causes": "Switch off switch output simulation."
+        },
+        {
+          "code": "C495",
+          "name": "Diagnostic event simulation",
+          "value": "495",
+          "action": "Warning: measuring continues.",
+          "causes": "Switch off simulation."
+        },
+        {
+          "code": "C502",
+          "name": "CT activation/deactivation failed",
+          "value": "502",
+          "action": "Warning: measuring continues.",
+          "causes": "Custody transfer: log in as authorised user first, then set the DIP switch."
+        },
+        {
+          "code": "C511",
+          "name": "ISEM settings faulty",
+          "value": "511",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check measuring period, integration time and sensor properties."
+        },
+        {
+          "code": "C530",
+          "name": "Electrode cleaning is running",
+          "value": "530",
+          "action": "Warning: measuring continues.",
+          "causes": "Turn off ECC if not wanted."
+        },
+        {
+          "code": "S531",
+          "name": "Empty pipe adjustment faulty",
+          "value": "531",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Run the empty pipe detection (EPD) adjustment."
+        },
+        {
+          "code": "F537",
+          "name": "Configuration",
+          "value": "537",
+          "action": "Warning: measuring continues.",
+          "causes": "Check IP addresses on the network; change the IP address."
+        },
+        {
+          "code": "F540",
+          "name": "Custody transfer mode failed",
+          "value": "540",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Power off and toggle the DIP switch; deactivate and reactivate custody transfer; check electronics."
+        },
+        {
+          "code": "F599",
+          "name": "Custody transfer logbook full",
+          "value": "599",
+          "action": "Warning: measuring continues.",
+          "causes": "Deactivate custody transfer, clear the logbook (30 entries), reactivate."
+        }
+      ]
+    },
+    {
+      "name": "Process",
+      "codes": [
+        {
+          "code": "F803",
+          "name": "Current loop",
+          "value": "803",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check wiring; change the I/O module."
+        },
+        {
+          "code": "S832",
+          "name": "Electronics temperature too high",
+          "value": "832",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Ambient temperature too high."
+        },
+        {
+          "code": "S833",
+          "name": "Electronics temperature too low",
+          "value": "833",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Ambient temperature too low."
+        },
+        {
+          "code": "S834",
+          "name": "Process temperature too high",
+          "value": "834",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Process temperature too high."
+        },
+        {
+          "code": "S835",
+          "name": "Process temperature too low",
+          "value": "835",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Process temperature too low."
+        },
+        {
+          "code": "S842",
+          "name": "Process limit",
+          "value": "842",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Low flow cut off is active; check the low flow cut off setting."
+        },
+        {
+          "code": "F882",
+          "name": "Input signal",
+          "value": "882",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state.",
+          "causes": "Check input configuration and the external device or process."
+        },
+        {
+          "code": "S937",
+          "name": "Sensor symmetry",
+          "value": "937",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Remove external magnetic fields near the sensor or turn the message off."
+        },
+        {
+          "code": "F938",
+          "name": "EMC interference",
+          "value": "938",
+          "action": "Alarm: measuring stops, Modbus values and totalizers go to their failure state. Behavior can be changed.",
+          "causes": "Check EMC conditions around the meter or turn the message off."
+        },
+        {
+          "code": "S961",
+          "name": "Electrode potential out of specification",
+          "value": "961",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Check process and ambient conditions."
+        },
+        {
+          "code": "S962",
+          "name": "Pipe empty",
+          "value": "962",
+          "action": "Warning: measuring continues. Behavior can be changed.",
+          "causes": "Run full pipe and empty pipe adjustment, or turn off empty pipe detection."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "252 and 283 are each printed twice in the manual with different remedies; both are kept.",
+    "Numbers are not the same as on the older Promag 53, even though the registers are compatible."
+  ],
+  "source": {
+    "title": "Operating Instructions Proline Promag W 400 Modbus RS485",
+    "doc_number": "BA01231D/06/EN/06.21",
+    "url": "https://bdih-download.endress.com/files/DLA/005056A500261EEC9FD6C60729593587/BA01231DEN_0621-00.pdf",
+    "pages": "status signals and behavior pp. 134-135; diagnostics via Modbus p. 139; diagnostic list pp. 140-143; diagnostic list submenu + event logbook pp. 144-145; Promag 53 compatibility p. 86"
+  },
+  "extra_sources": [
+    {
+      "title": "Description of Device Parameters Proline Promag 400 Modbus RS485",
+      "doc_number": "GP01045D/06/EN/02.21",
+      "url": "https://bdih-download.endress.com/files/DLA/005056A500261EEC9FD771039688391B/GP01045DEN_0221-00.pdf",
+      "pages": "device reset p. 184; failure mode p. 191; diagnostics registers p. 194"
+    }
+  ],
+  "updated": "2026-12-14"
+}

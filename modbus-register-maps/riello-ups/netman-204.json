@@ -1135,7 +1135,36 @@
   "gotchas": [
    "The same table is used for every Riello UPS family, so many registers stay 0xFFFF on single-phase units.",
    "No Modbus unit ID is documented."
-  ]
+  ],
+  "startup": [
+   "Plug the card's RJ45 into the LAN. It ships with DHCP on. A flashing red status LED means DHCP gave it no address.",
+   "If you can't find the card's address, connect the micro-USB port to a Windows PC. Open the virtual COM port 'NetMan 204 Serial' at 115200 baud, no parity, 8 data bits, 1 stop bit, no flow control. Log in as admin.",
+   "Set a fixed address under Setup > IP config: hostname, IP address/DHCP, netmask, gateway and DNS. When you leave with ESC, then Y, then ENTER, the settings are applied right away.",
+   "In the web Device configuration page, enter the PRTK code printed on the back of the UPS. A solid red status LED means the card is not talking to the UPS, so check the PRTK code first.",
+   "Open Command configuration and decide with the site whether 'Disable remote shutdown' and 'Disable remote commands' should be ticked. They block shutdown commands and all other commands from SNMP, Modbus and the other remote services.",
+   "Tick Enable MODBUS on the MODBus/BACNET page and save. If the browser says a reboot is needed, let the card reboot.",
+   "First test read: discrete input 63 (bit 64, communication lost with UPS) should be 0. Then read holding register address 11 (register 12, input voltage V1). Re-read addresses 118 and 119 (good and bad message counters) to check that polls are being counted.",
+   "First command, only with the site's agreement: write code 20 (test battery) to address 112, then read address 116. It returns 20 if the UPS accepted the command, 120 if the UPS did not handle it, and 0 if the code is invalid."
+  ],
+  "field_notes": [
+   "Status LED: solid red means no communication with the UPS (check the PRTK code), flashing red means no DHCP address, and off means normal. The RJ45 LEDs show link and activity (yellow) and 100 Mb/s (green).",
+   "A short press of the reset button (about 2 s, until the LED flashes) only restarts the card. A long press (about 10 s, until the LED is solid red) reboots it on 192.168.0.204 with HTTP and SSH on. The manual says HTTP and SSH are only turned on for that session, without changing the saved configuration.",
+   "The UPS command codes are 1 shutdown, 2 shutdown and restore, 3 cancel a pending 1, 2 or 12, 12 UPS on bypass, 20 battery test and 22 panel test. The delays are separate registers: shutdown delay at address 113 (seconds) and restore delay at address 114 (minutes).",
+   "If commands come back as code+100 or are ignored, check the Command configuration page. 'Disable remote commands' and 'Disable remote shutdown' block Modbus commands even when the Modbus service is on.",
+   "Addresses 118 and 119 count the Modbus messages the card processed correctly and incorrectly. Read both before and after a test poll to see whether your requests are being rejected.",
+   "A firmware upgrade over HTTP reboots the card on its own, and an FTP upgrade needs a reset-button restart. Expect Modbus to drop for about 2 minutes either way, because that is how long the card takes to come up after a reboot.",
+   "The published table is the UPS table only. The manual points to a separate Modbus table document for registers of other device types the card can serve.",
+   "Of the built-in users, only admin can change the configuration and also operate the UPS, including shutdown. The 'power' user is off by default; once given a password it can change configuration via the web but cannot operate the device."
+  ],
+  "sources": [
+   {
+    "title": "NetMan 204 user manual",
+    "doc_number": "0MNACCSA4ENUL",
+    "url": "https://www.riello-ups.com/uploads/file/768/2768/0MNACCSA4ENUL__MAN_ACC_NETMAN_204_EN_.pdf",
+    "pages": "LEDs p. 9; reset button and users p. 10; DHCP default, 2-minute start, save/reboot p. 15; USB and SSH configuration p. 16; setup and IP config menus pp. 19-20; device configuration (PRTK) p. 25; command configuration p. 26; MODBus/BACNET page p. 33; firmware upgrade p. 61; Modbus TCP tables and command codes pp. 65-68"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/riello-ups/netman-204",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

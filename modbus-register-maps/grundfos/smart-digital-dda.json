@@ -1202,13 +1202,49 @@
    "DDA model C (SoftCIM RTU): in Grundfos GO, Settings > Communication > RS485 AYB: protocol Modbus RTU, address 1-247, 9600/19200/38400 baud, parity and stop bits; the M12 port needs a termination plug at the line end.",
    "DDA model C (SoftCIM TCP): Settings > Communication > Ethernet RJ45: Ethernet On, protocol Modbus TCP, DHCP or static IP, TCP port (default 502).",
    "CIM 200: the slave address is set in the pump menu (its hex rotary switches are not used with DDA). SW4/SW5 select 9600 (OFF/ON), 19200 (OFF/OFF, default), 38400 (ON/OFF) or software-defined (ON/ON); SW3 OFF = even parity 1 stop, ON = no parity 2 stop; SW1+SW2 ON = 150 ohm termination in.",
-   "CIM 500: set the rotary switch to Modbus TCP and set the IP in its web server (default 192.168.1.100, user admin); the Modbus TCP IP must differ from the web server IP."
+   "CIM 500: set the rotary switch to Modbus TCP and set the IP in its web server (default 192.168.1.100); the Modbus TCP IP must differ from the web server IP."
   ],
   "gotchas": [
    "If Bus/Cloud control is not enabled in the pump, 00201 bit 0 stays 0 and no write takes effect.",
    "With Bus/Cloud control on, settings can no longer be changed from the pump HMI or GO app.",
    "Measured capacity and pressure read nothing useful unless FlowControl (00102 bit 1) is enabled."
-  ]
+  ],
+  "startup": [
+   "Choose the interface. DDA model C has built-in SoftCIM (M12 AYB for RTU, M12 Ethernet for TCP). For a CIM 200/500 in a CIU 900, the pump's RS485 AYB port must stay on GENIbus (the model C default; DDA XL is always GENIbus). Check this under Settings > Communication > RS485 AYB.",
+   "CIM 200 in a CIU 900: set baud on SW4/SW5, parity on SW3 and termination on SW1/SW2. When the pump finds the CIM, a pop-up on the pump asks for the Modbus address (1-247) and Bus/Cloud control. The hex address switches are not used with DDA.",
+   "Power on and check: LED2 steady green and LED1 off until polled. For SoftCIM, GO shows the port state: 'Communication successful' needs a telegram within 10 s and under 10 % CRC errors. After a 'Fault in communication', errors must drop below 1 % before it clears.",
+   "First test read: UnitFamily 00030 (wire 29) should be 30 (DDA). UnitType 00031 (wire 30): 1 DDA S, 3 DDA XL, 4 DDA-C.",
+   "Set 00101 bit 0 RemoteAccessReq (wire 100). ActRemoteAccess in 00201 bit 0 (wire 200) goes to 1 only after the pump has also been started with the start key on the pump or in GO.",
+   "Decide on the watchdog. It is a fixed 10 s, on by default once Bus/Cloud control is first enabled, and switched with 00102 bit 2 (wire 101). The setting survives a power cycle. Read it back in 00202 bit 2 (wire 201).",
+   "First dosing command: OperatingMode 00105 (wire 104) = 0 Manual. Write SetSetpointManual 00106 (HI) and 00107 (LO) (wire 105-106, 0.1 ml/h, value = HI x 65536 + LO). Then ReqStartStop 00104 (wire 103) = 0 ReqStart.",
+   "Confirm: ActualStartStop 00205 (wire 204) = 0 Started, 00204 bit 0 Dosing (wire 203) = 1, and ActualSetpointManual 00207-00208 (wire 206) matches what you wrote."
+  ],
+  "field_notes": [
+   "FaultCode 00217 (wire 216) holds one alarm at a time, even with several active. WarningCode 00218 (wire 217) holds only the first warning. The full warning set is in WarningBits 00219, which this map leaves out because the profile does not say which byte is low.",
+   "An alarm stops dosing. Some alarms clear on their own when the cause goes away; others need ResetFault, 00103 bit 0 (wire 102), rising edge. That also restarts a pump stopped by an alarm. ResetFaultAck appears in 00203 bit 0 (wire 202). Lower the bit before the next reset unless AutoAckControlBits = 1.",
+   "If the pump was stopped from Modbus, nobody can start it from the pump keys or GO until Bus control is switched off. Tell operators before handing over.",
+   "Watchdog trip (10 s with no traffic): dosing stops, the backlight turns red and code 15 goes to the event log. The backlight stays blue if GO is connected. Dosing resumes when traffic returns. A separate GENIbus watchdog watches the CIU 900 cable (code 159). It can be turned off only on model C, with GO; on DDA XL it is always on.",
+   "Event 247 'Pump powered on' is an alarm only when the pump is set to stay stopped after power-up. After a power cut on such a pump, expect FaultCode 247 and a manual or bus reset.",
+   "In Analog mode, an input below 2 mA (4-20 mA mode) raises alarm 97 and stops the pump; above 21 mA raises 165. The AnalogMode bit (00101 bit 2) falls back to 4-20 mA whenever another operating mode is chosen.",
+   "Backpressure too low (211) uses a fixed 1.5 bar limit and needs FlowControl. Whether it acts as an alarm or a warning is chosen in the pump Settings menu, not over Modbus.",
+   "If you write illegal settings to the SoftCIM through 00003/00004/00009/00010, it falls back to 19200 baud, even parity and 1 stop bit. An illegal address is ignored and the old one kept.",
+   "CIM 500: if it misbehaves, factory-reset it by turning the protocol selector to F for more than 20 s, then set it up again in the web server. The first web login forces a new password."
+  ],
+  "sources": [
+   {
+    "title": "Modbus for Smart Digital Dosing - SoftCIM Modbus RTU, SoftCIM Modbus TCP, CIM 200 Modbus RTU, CIM 500 Ethernet for Modbus TCP - Functional profile",
+    "doc_number": "98473491",
+    "url": "https://api.grundfos.com/literature/Grundfosliterature-6012959.pdf",
+    "pages": "CIM 200 setup and termination pp. 9-10; control bits pp. 16-18; RTC registers pp. 18-19; status bits pp. 21-22; alarms and event codes pp. 26-27; commissioning pp. 28-30; fault finding pp. 31-34"
+   },
+   {
+    "title": "Modbus for Grundfos boosters - SoftCIM Modbus RTU/TCP, CIM/CIU 200 Modbus RTU, CIM/CIU 500 Modbus TCP - Functional profile and user manual",
+    "doc_number": "98393459",
+    "url": "https://api.grundfos.com/literature/Grundfosliterature-6012934.pdf",
+    "pages": "CIM 200 termination resistor value p. 12 (cross-check only)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/grundfos/smart-digital-dda",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

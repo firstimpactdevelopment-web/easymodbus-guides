@@ -934,7 +934,36 @@
     "gotchas": [
       "Current, power and energy monitors change resolution with drive size, so check the capacity before scaling them.",
       "Setting Pr.37/Pr.144 (or Pr.811) for rpm display also changes the frequency registers."
-    ]
+    ],
+    "startup": [
+      "Wire the RS-485 terminal block (RDA/RDB receive, SDA/SDB send, SG). For a 2-wire master, link the receive and send terminals as the manual's two-wire figure shows. Leave the terminating resistor switch at OPEN (factory) on every drive except the one farthest from the master, which goes to 100 ohm.",
+      "Set Pr.549 = 1 (MODBUS RTU). Give the drive an address in Pr.331 (1-247), set Pr.332 speed (96 = 9600 bps; up to 1152 = 115200 bps) and Pr.334 parity (0 none, 1 odd, 2 even). With Pr.334 = 0, Pr.333 picks 1 or 2 stop bits.",
+      "Choose the comms watchdog: Pr.539 (0.1-999.8 s, 9999 = off) and Pr.502 for what the drive does on a comms loss. Do not leave Pr.539 at 0 if the drive must run over the network.",
+      "If a communication option card is fitted, set Pr.550 = 1 so the RS-485 terminals are the NET command source; at 9999 the option takes over and commands written through the RS-485 terminals are ignored.",
+      "Pick how NET mode is reached: Pr.340 = 2 or 12 makes the drive power up in NET mode (the manual names 2 or 12 for RS-485 terminal communication), otherwise write H0014 to 40010 (wire 9) after each power-up or reset. Pr.338 = 0 and Pr.339 = 0 keep start and frequency commands on the network.",
+      "Reset the drive (or cycle power). Changed communication settings are not used until a reset.",
+      "First read: 40010 (wire 9) should return H0004 for NET mode; then read 40009 (wire 8) status and 40501 (wire 500) for the last fault. 44001-44010 return the model name in ASCII if you need to confirm the unit.",
+      "First command: write the speed to 40014 (wire 13, 0.01 Hz), then write H0002 to 40009 (wire 8, bit 1 forward rotation). Confirm 40009 bit 0 (RUN) and 40201 (wire 200). Write H0000 to 40009 to drop the run command."
+    ],
+    "field_notes": [
+      "Pr.502 sets the comms-loss reaction once Pr.539 detects silence: 0 = output off and E.SER, 1/11 = decelerate then show E.SER, 2/12 = decelerate and restart when comms return (no fault output), 3 = keep running at the Pr.779 frequency, 4 = keep running and show the CF warning. With 3 or 4 the motor keeps turning with no master, so the manual asks for a separate safety stop.",
+      "Pr.539 = 0 still lets you read monitors and parameters, but the drive trips E.SER the moment it enters NET mode. If it starts up in NET mode with this setting, the first exchange works and then the drive faults.",
+      "Writing anything to 40002 (wire 1) resets the drive and it sends no reply. Do not treat the missing answer as a comms failure, and allow about 1 s before the next query. Check the start command is off before resetting, or the motor restarts at once.",
+      "40501-40508 (wire 500-507) hold the last eight faults. The code is the low byte (for example E.OC1 = H10 = 16). Writing any value to 40501 clears the whole history, so a block write that touches that register wipes it.",
+      "Parity, framing, overrun, short-frame (under 4 bytes) and CRC errors get no Modbus reply. Each one adds 1 to Pr.343 (register 41343, wire 1342) and turns on the LF signal if it is assigned to an output (Pr.190-Pr.196). Read Pr.343 to see whether a line is noisy.",
+      "Exceptions are 01 (function), 02 (register does not exist, or cannot be read or written) and 03 (value out of range, or a mode problem). In a multi-register read or write, a missing register does not raise an exception as long as at least one register in the block is valid; missing ones read 0 and writes to them are dropped.",
+      "Response times: monitors, commands and RAM frequency under 20 ms; EEPROM frequency under 50 ms; parameter read/write about 50 ms; parameter clear up to 5 s. Write the speed to 40014 (RAM) for frequent changes; 40015 also writes EEPROM.",
+      "Bit 15 of 40009 (read) means a fault is active; bit 7 is the ABC1 fault relay with factory output settings. Bits 3-12 of the command word are the RH/RM/RL/JOG/RT/AU/CS/MRS/STP/RES input functions, so their meaning changes if Pr.180-Pr.189 reassign the terminals."
+    ],
+    "sources": [
+      {
+        "title": "FR-A800 Instruction Manual (Detailed)",
+        "doc_number": "IB(NA)-0600503ENG-P",
+        "url": "https://dl.mitsubishielectric.com/dl/fa/document/manual/inv/ib0600503eng/ib0600503engp.pdf",
+        "pages": "RS-485 terminal block and terminating resistor switch p. 87; Pr.340 p. 404; Pr.550/Pr.338/Pr.339 p. 405; two-wire connection p. 691; Pr.502 communication error stop pp. 693-696; reset after communication setup p. 700; signal loss detection p. 707; Modbus parameters Pr.331-Pr.549 p. 715; specifications and data check time p. 716; exception codes p. 722; error check items and system registers p. 723; control word / operation mode p. 724; fault history and product profile p. 726; fault indications, reset and fault history pp. 802-807; fault causes pp. 808-831 (printed page numbers; PDF page = printed + 1)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-19",

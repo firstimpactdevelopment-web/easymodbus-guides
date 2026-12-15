@@ -546,7 +546,36 @@
    "Factory SW1 setting is follower, which needs a Daikin wired remote acting as header on P1P2.",
    "Writing an external temperature to register 22 turns on virtual temperature: the wired remote can no longer change the setpoint and register 23 may differ from register 4.",
    "Error code 65535 means the gateway lost the indoor unit."
-  ]
+  ],
+  "startup": [
+   "Switch off the Daikin indoor unit. Land the gateway's AC-unit terminals on the P1P2 bus at any point; the bus may also carry a wired remote and may be up to 500 m long.",
+   "Set SW1 for the remote-controller case: no Daikin wired remote = gateway as header (master); remote set as header = gateway as follower; remote set as follower = gateway as header.",
+   "Wire EIA-485 A+ and B- and the SG ground terminal, keeping polarity. Turn SW4 position 4 ON (120 ohm) only if the gateway sits at a bus end, and then fit no second resistor at that end.",
+   "Set the slave address on SW3 (factory 1), the baud rate on SW3/SW4 (factory 9600) and the temperature scale on SW4. DIP changes are only read at boot, so set them before power-up.",
+   "Refit the cover and power the AC unit; the gateway needs no separate supply. Green LED1 should give a short flash every 2 s (100 ms on / 1900 ms off); a steady 500 ms on/off blink means a communication error.",
+   "First read: function 03, start at wire address 0, 12 registers (PLC 1-12). Check wire 11 (error code) is not 65535 and wire 49 (PLC 50) reads the device ID 0x0801.",
+   "First write: function 06 to wire address 0 (on/off) with 1, then read wire 0 back. Read wire 21 (maximum fan speeds) before writing fan speeds to wire 2.",
+   "On a VRV heat-pump system with several indoor units in different modes, make only one indoor unit the operation-mode master (set from its Daikin remote); the others are limited to the modes the master allows."
+  ],
+  "field_notes": [
+   "The register table prints a protocol address (0-based, the wire address) and a PLC address one higher. Error code is wire 11 = PLC 12; alarm status is wire 10 = PLC 11. Mixing the two columns is the usual off-by-one.",
+   "Mode codes on this gateway are 0 Auto, 1 Heat, 2 Dry, 3 Fan, 4 Cool (wire 1). Heat is 1 and Cool is 4, so do not copy a mode table from another brand's gateway.",
+   "Gateway disablement (wire 7), remote disablement (wire 8) and operation time (wire 9) are kept in non-volatile memory, so they survive a power cycle. If the gateway was disabled during an earlier test (wire 7 = 1), it is still disabled after a restart; read wire 7 before chasing other causes.",
+   "The error code register (wire 11) returns a Daikin number, not the remote-controller letters: for example 17 = A0, 145 = U0. 65535 (or -1 if your tool reads signed) means the gateway cannot talk to the indoor unit.",
+   "One gateway can drive up to 16 indoor units as a single group. Wire 81 (PLC 82) gives the address of the indoor unit that is reporting the error.",
+   "With block periodic sendings (wire 97) at 0, every Modbus write is passed to the AC; at 1, only changed values are sent. The register exists from gateway firmware 1.5; read wire 50 (software version) first.",
+   "A 3-second red LED2 pulse means under-voltage; wire 55 (PLC 56) is an under-voltage counter (0-300) that is both readable and writable over Modbus.",
+   "The gateway auto-detects 8-N-1 or 8-N-2 framing; up to 63 Intesis devices can share one network, and the manual notes repeaters may be needed depending on baud rate."
+  ],
+  "sources": [
+   {
+    "title": "INMBSDAI001R000 Modbus RTU Gateway (VRV and Sky Air, Daikin) User Manual",
+    "doc_number": "User Manual Version 1.0.1 (2024-03-01)",
+    "url": "https://www.hms-networks.com/docs/default-source/products/intesis/manuals-and-guides---manuals/user-manual-inmbsdai001r000.pdf",
+    "pages": "printed page numbers (PDF page = printed + 3): connections pp. 3-4; quickstart p. 5; physical layer and register table pp. 6-8; temperature registers pp. 9-10; DIP switches pp. 11-12; functions p. 12; LEDs and termination p. 13; error code table pp. 17-20; operation-mode master/slave Appendix A p. 21"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/intesis/inmbsdai001r000",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

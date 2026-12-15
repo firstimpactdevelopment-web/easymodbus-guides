@@ -491,7 +491,45 @@
     "gotchas": [
       "Use AMPERE_VOLATILE (299) for frequent changes; AMPERE_EEPROM (300) is stored in EEPROM with roughly 100,000 write cycles.",
       "AMPERE_VOLATILE resets to the stored EEPROM value at the next boot."
-    ]
+    ],
+    "startup": [
+      "Connect the charger's station interface to the site WLAN (its other WLAN interface is always a hotspot). On the local network it takes its IP from DHCP, so find the address it was given. Modbus TCP runs over WLAN on port 502.",
+      "Check the firmware: the Modbus TCP API needs version 0.40 or newer. Over Modbus, FWV is 4 ASCII bytes in input registers 105-106 (not in this map).",
+      "In the go-eCharger app, turn on API access under Advanced Settings, then restart the charger; the document requires the restart after activation.",
+      "Point the master at the charger IP, TCP port 502, unit ID 1. The table numbers are the raw (0-based) addresses to put in the request.",
+      "First read: FC04 input register 100 (CAR_STATE), count 1, then 107 (ERROR). With no car plugged in, CAR_STATE should read 1 (ready, no car). Read 101 (PP_CABLE, cable ampere coding, 0 = no cable) and 205 (PHASES, bit flags for each phase before and after the contactor).",
+      "Read the holding registers with FC03: 200 ALLOW, 201 ACCESS_STATE, 211 AMPERE_MAX, 299 AMPERE_VOLATILE. This records the settings the app left in place before you change anything.",
+      "First write: FC06 to holding register 299 (AMPERE_VOLATILE) with a whole-amp value from 6 to 32, then read 299 back. Start or pause the charge signal with FC06 to 200 (ALLOW): 1 allows, 0 blocks."
+    ],
+    "field_notes": [
+      "The values the map leaves out each use a different scale. AMP_L1-L3 (114-119) are 0.1 A. POWER_TOTAL (120-121) is 0.01 kW, but POWER_L1-L3 (146-151) are 0.1 kW. ENERGY_TOTAL (128-129) is 0.1 kWh. ENERGY_CHARGE (132-133) is in deca-watt-seconds: divide by 360,000 for kWh (100,000 = 0.277 kWh).",
+      "The charger can clear ALLOW by itself. The v1 HTTP API documents an automatic stop: when stop_state (stp) = 2 and the session energy reaches the shutdown value dwo (0.1 kWh), alw goes to 0. stp and dwo are not in the Modbus table. If ALLOW drops to 0 without a write, check stp and dwo in the HTTP status.",
+      "Push-button levels AMPERE_L1-L5 (212-216): the HTTP API v1 doc says each level must be 0 or higher than the level before it (al2 > al1 and so on). The Modbus doc only gives the 6-32 / 0 range. Write the levels in rising order.",
+      "ERROR 8 (NO_GROUND) comes from the earth check. NORWAY_MODE (218) = 1 switches that check off, and the doc limits it to IT networks. It is a site decision, not a way to clear the error.",
+      "The API v1 repository describes itself as the specification for the go-eCharger Home+ with WiFi. The HTTP API page says it is valid for adapter firmware 033, while Modbus needs 0.40 or newer. The v1 documents name no other hardware, so check the firmware (FWV) before using this map on another charger.",
+      "With ACCESS_STATE (201) = 1 (RFID / app needed), a session only starts after a card or the app unlocks it. UNLOCKED_BY (203) then shows the card number. With 2 (automatic by electricity tariff), charging follows ELECTRICITY_PRICES_HOURS (208), _FINISHED (209) and the aWATTar zone (210: 0 Austria, 1 Germany).",
+      "The two v1 documents differ on ACCESS_STATE. The Modbus table lists 3 = scheduler, but the HTTP status field ast lists only 0-2. Before relying on 3, set the scheduler in the app and read 201 to see what this firmware returns."
+    ],
+    "sources": [
+      {
+        "title": "GO-E Charger Modbus TCP/IP Documentation English",
+        "doc_number": "go-eCharger Modbus TCP API v1 EN, version 1.0 (2020-10-01)",
+        "url": "https://raw.githubusercontent.com/goecharger/go-eCharger-API-v1/master/go-eCharger%20Modbus%20TCP%20API%20v1%20EN.md",
+        "pages": "single page: API activation and Connection sections; Modbus Register table (registers 100-326); code example (writeSingleRegister)"
+      },
+      {
+        "title": "go-eCharger API Specification (english version)",
+        "doc_number": "go-eCharger API v1 EN (valid for firmware 033)",
+        "url": "https://raw.githubusercontent.com/goecharger/go-eCharger-API-v1/master/go-eCharger%20API%20v1%20EN.md",
+        "pages": "single page: section 1 Connection (hotspot / local network / DHCP); section 2 status parameters (ast, alw, stp, dwo, al1-al5, err, car)"
+      },
+      {
+        "title": "go-eCharger-API-v1 README",
+        "url": "https://raw.githubusercontent.com/goecharger/go-eCharger-API-v1/master/README.md",
+        "pages": "single page: repository scope line (go-eCharger Home+ with WiFi connection)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-17",

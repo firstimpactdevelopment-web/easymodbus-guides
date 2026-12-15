@@ -1,0 +1,515 @@
+{
+  "slug": "altivar-212-fault-codes",
+  "title": "Schneider Electric Altivar 212 fault codes",
+  "short_title": "ATV212 fault codes",
+  "controller": "Altivar 212 (ATV212H, ATV212W) HVAC drives, embedded Modbus RTU",
+  "applies_to": [
+    "atv212"
+  ],
+  "summary": "A trip stops the drive and shows a code such as OL2 or Err8 on the keypad. Over Modbus, FC90 returns the same trip as a decimal number, and FE10-FE13 keep the last four. Pre-alarms (current, DC bus, motor overload, overheat) only flash a letter and set bits in FC91, without stopping the drive. Most trips reset with bit 13 of FA00 or the RES input. OL1/OL2 need a cooling time first, and EtYP needs tYP = 6.",
+  "reading": [
+    "Present trip: read FC90 (manual 16#FC90, wire 64656) with function 3, quantity 1. 0 = no trip. The drive refuses quantities above 1 at this address.",
+    "Trip history: FE10 (latest), FE11, FE12, FE13 (wire 65040-65043), one register per read. FE00/FE01 (wire 65024/65025) hold output frequency and status word at the last trip.",
+    "Pre-alarm bits: FC91 (wire 64657). Run-time service alarms: FE79 (wire 65145). Fd01 bit 1 = tripped, bit 2 = alarm.",
+    "Reset over Modbus: set bit 13 'Drive reset in fault state' in FA00 (manual 16#FA00, wire 64000), keeping any priority bits 15/14 in use, then clear it. OL1 waits 30 s and OL2 120 s before a reset is accepted."
+  ],
+  "registers": [
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 64656,
+      "use": "FC90 present trip code"
+    },
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 65040,
+      "use": "FE10 latest trip"
+    },
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 65041,
+      "use": "FE11 2nd previous trip"
+    },
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 65042,
+      "use": "FE12 3rd previous trip"
+    },
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 65043,
+      "use": "FE13 4th previous trip"
+    },
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 64657,
+      "use": "FC91 pre-alarm bits"
+    },
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 65145,
+      "use": "FE79 run-time alarm bits"
+    },
+    {
+      "model": "atv212",
+      "table": "holding_register",
+      "address": 64000,
+      "use": "FA00 bit 13 fault reset"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Trips (FC90 / FE10-FE13 values)",
+      "codes": [
+        {
+          "code": "NErr",
+          "name": "No error",
+          "value": "0"
+        },
+        {
+          "code": "OC1",
+          "name": "Overcurrent during acceleration",
+          "value": "1",
+          "reset": "Lengthen ACC/F500, set Pt correctly, enable catch on the fly (F301), or adjust F300.",
+          "causes": "Ramp too short, wrong motor control mode (Pt), starting into a spinning load or a low-impedance motor."
+        },
+        {
+          "code": "OC2",
+          "name": "Overcurrent during deceleration",
+          "value": "2",
+          "reset": "Lengthen dEC/F501; megger the motor and cables.",
+          "causes": "Deceleration too short or a ground fault."
+        },
+        {
+          "code": "OC3",
+          "name": "Overcurrent at constant speed",
+          "value": "3",
+          "reset": "Check the load and the motor cables.",
+          "causes": "Sudden load swings or an abnormal load."
+        },
+        {
+          "code": "OCL",
+          "name": "Short circuit in motor cable at start",
+          "value": "4",
+          "reset": "Megger the motor and motor cables.",
+          "causes": "Phase-to-phase output short or motor impedance too low."
+        },
+        {
+          "code": "OCA",
+          "name": "Short circuit in inverter at start",
+          "value": "5",
+          "reset": "Megger the motor and motor cables.",
+          "causes": "Ground fault."
+        },
+        {
+          "code": "EPHI",
+          "name": "Input phase loss",
+          "value": "8",
+          "reset": "Find the missing input phase; check F608.",
+          "causes": "One supply phase missing."
+        },
+        {
+          "code": "EPHO",
+          "name": "Output phase loss",
+          "value": "9",
+          "reset": "Find the open phase; check F605.",
+          "causes": "One or more output phases open (bad connection, output contactor, open winding)."
+        },
+        {
+          "code": "OP1",
+          "name": "Overvoltage during acceleration",
+          "value": "10",
+          "reset": "Line reactor, catch on the fly (F301), F302 = 2.",
+          "causes": "Supply fluctuation, PF capacitor or SCR switching, starting into a spinning load."
+        },
+        {
+          "code": "OP2",
+          "name": "Overvoltage during deceleration",
+          "value": "11",
+          "reset": "Lengthen dEC/F501, enable F305, line reactor.",
+          "causes": "Deceleration too short or an overhauling load."
+        },
+        {
+          "code": "OP3",
+          "name": "Overvoltage at constant speed",
+          "value": "12",
+          "reset": "Line reactor; check for phase loss.",
+          "causes": "Supply fluctuation or the load regenerating."
+        },
+        {
+          "code": "OL1",
+          "name": "Drive overload",
+          "value": "13",
+          "reset": "Reset only after 30 s cooling time; see manual remedies.",
+          "causes": "Ramp too short, DC injection too high, wrong Pt, load too large."
+        },
+        {
+          "code": "OL2",
+          "name": "Motor overload",
+          "value": "14",
+          "reset": "Reset only after 120 s cooling time; check load and OLM.",
+          "causes": "Wrong Pt, jammed motor, long low-speed running or excess load."
+        },
+        {
+          "code": "OH",
+          "name": "Drive overtemperature",
+          "value": "16",
+          "reset": "Let it cool, then reset; fix cooling.",
+          "causes": "Fan stopped, ambient too hot, blocked vents, heat source nearby."
+        },
+        {
+          "code": "E",
+          "name": "Emergency stop",
+          "value": "17",
+          "causes": "Emergency stop from FA00 bit 12 or from the operation panel STOP key in remote mode."
+        },
+        {
+          "code": "EEP1",
+          "name": "EEPROM fault 1 (write)",
+          "value": "18",
+          "reset": "Cycle power.",
+          "causes": "A data writing error occurred."
+        },
+        {
+          "code": "EEP2",
+          "name": "EEPROM fault 2 (read)",
+          "value": "19",
+          "reset": "Cycle power and repeat the parameter reset.",
+          "causes": "Power removed during a parameter reset."
+        },
+        {
+          "code": "EEP3",
+          "name": "EEPROM fault 3",
+          "value": "20",
+          "reset": "Cycle power.",
+          "causes": "A data reading error occurred."
+        },
+        {
+          "code": "Err1",
+          "name": "Speed reference error",
+          "reset": "Correct the reference point settings.",
+          "causes": "F202, F203, F210 or F212 set improperly (reference points too close)."
+        },
+        {
+          "code": "Err2",
+          "name": "RAM fault",
+          "value": "21",
+          "reset": "Drive repair.",
+          "causes": "Control board RAM inoperable."
+        },
+        {
+          "code": "Err3",
+          "name": "ROM fault",
+          "value": "22",
+          "reset": "Drive repair.",
+          "causes": "Control board ROM inoperable."
+        },
+        {
+          "code": "Err4",
+          "name": "CPU fault 1",
+          "value": "23",
+          "reset": "Drive repair.",
+          "causes": "Control board CPU inoperable."
+        },
+        {
+          "code": "Err5",
+          "name": "Communication fault on RJ45 port",
+          "value": "24",
+          "reset": "Check master, cables, F803 and F829.",
+          "causes": "Serial link loss on the RJ45 command channel, F803 time-out, remote display cable, F829 setting."
+        },
+        {
+          "code": "Err7",
+          "name": "Current sensor fault",
+          "value": "26",
+          "reset": "Replace the drive.",
+          "causes": "A motor current sensor is inoperable."
+        },
+        {
+          "code": "Err8",
+          "name": "Network error fault",
+          "value": "27",
+          "reset": "Check the network devices and cables.",
+          "causes": "Network communication loss on the open-style port."
+        },
+        {
+          "code": "Err9",
+          "name": "Remote keypad fault",
+          "value": "28",
+          "reset": "Check the RJ45 cable.",
+          "causes": "Graphic display option cable disconnected."
+        },
+        {
+          "code": "UC",
+          "name": "Underload (undercurrent)",
+          "value": "29",
+          "reset": "Check F610-F612.",
+          "causes": "Motor current fell below F611."
+        },
+        {
+          "code": "UP1",
+          "name": "Undervoltage (main circuit)",
+          "value": "30",
+          "reset": "Check the supply; F627, F301, F302.",
+          "causes": "Input voltage too low."
+        },
+        {
+          "code": "Ot",
+          "name": "Overtorque",
+          "value": "32",
+          "reset": "Adjust F615/F616; check the machine.",
+          "causes": "Calculated torque reached F616."
+        },
+        {
+          "code": "EF2",
+          "name": "Ground fault",
+          "value": "34",
+          "reset": "Megger the motor and cables.",
+          "causes": "Ground fault in motor or motor cables."
+        },
+        {
+          "code": "OC1P",
+          "name": "Short circuit or ground fault during acceleration",
+          "value": "37",
+          "reset": "Megger the motor and cables; F316 = 1 or 3.",
+          "causes": "Short or ground fault while accelerating."
+        },
+        {
+          "code": "OC2P",
+          "name": "Short circuit or ground fault during deceleration",
+          "value": "38",
+          "reset": "Megger the motor and cables; F316 = 1 or 3.",
+          "causes": "Short or ground fault while decelerating."
+        },
+        {
+          "code": "OC3P",
+          "name": "Short circuit or ground fault at constant speed",
+          "value": "39",
+          "reset": "Megger the motor and cables; F316 = 1 or 3.",
+          "causes": "Short or ground fault at steady speed."
+        },
+        {
+          "code": "EtYP",
+          "name": "Drive fault (inverter type error)",
+          "value": "41",
+          "reset": "Set tYP = 6; replace the drive if it persists.",
+          "causes": "Main control board inoperable."
+        },
+        {
+          "code": "OH2",
+          "name": "PTC overheating (external thermal input)",
+          "value": "46",
+          "reset": "Correct the motor overload; check the PTC.",
+          "causes": "Motor PTC signals overtemperature."
+        },
+        {
+          "code": "SOUt",
+          "name": "PM motor step-out",
+          "value": "47",
+          "causes": "Permanent-magnet motor lost synchronism (see notes: the Modbus manual labels this value differently)."
+        },
+        {
+          "code": "E-18",
+          "name": "VIA signal fault",
+          "value": "50",
+          "reset": "Check the VIA signal and F633.",
+          "causes": "VIA analog signal below the F633 level."
+        },
+        {
+          "code": "E-19",
+          "name": "CPU communication error",
+          "value": "51",
+          "reset": "Check EMC, cycle power, keep F300 below 12 kHz.",
+          "causes": "Communication error between control CPUs."
+        },
+        {
+          "code": "E-20",
+          "name": "Excess torque boost",
+          "value": "52",
+          "reset": "Repeat auto-tuning and reduce F402.",
+          "causes": "Auto torque boost F402 too high or motor impedance too low."
+        },
+        {
+          "code": "E-21",
+          "name": "CPU error 2",
+          "value": "53",
+          "reset": "Drive repair.",
+          "causes": "Control board CPU inoperable."
+        },
+        {
+          "code": "Etn1",
+          "name": "Auto-tuning fault",
+          "value": "84",
+          "reset": "Correct the motor data; make sure the motor is stopped.",
+          "causes": "F401-F494 wrong, motor too large, cable too small, motor turning, or not a 3-phase induction motor."
+        },
+        {
+          "code": "Fd1",
+          "name": "Closed damper 1 fault",
+          "value": "72",
+          "reset": "Check F583, FL relay wiring and F130/F132.",
+          "causes": "Damper stuck closed."
+        },
+        {
+          "code": "Fd2",
+          "name": "Closed damper 2 fault",
+          "value": "73",
+          "reset": "Check F580, FL relay wiring and F130/F132.",
+          "causes": "Damper stuck open or contacts welded."
+        },
+        {
+          "code": "CFI2",
+          "name": "Download transfer fault",
+          "reset": "Load a compatible configuration.",
+          "causes": "Configuration loaded via bus or PC tool is inconsistent, e.g. rating mismatch."
+        }
+      ]
+    },
+    {
+      "name": "Trips listed only in the 2025 programming manual (no Modbus value published)",
+      "codes": [
+        {
+          "code": "CApF",
+          "name": "Cavitation error",
+          "reset": "Reduce the load.",
+          "causes": "Loss of speed due to overload or too much torque."
+        },
+        {
+          "code": "E-38",
+          "name": "EEPROM power incompatible",
+          "reset": "Drive repair.",
+          "causes": "Product hardware fault."
+        },
+        {
+          "code": "E-39",
+          "name": "Initial position detection error",
+          "reset": "Check the motor phases and current.",
+          "causes": "Current at initial position detection too small or too large, or output phase loss."
+        },
+        {
+          "code": "EPtF",
+          "name": "Threshold error",
+          "reset": "Check the system.",
+          "causes": "Overheating condition reached, threshold F353 exceeded."
+        },
+        {
+          "code": "M020",
+          "name": "Total input power",
+          "reset": "Clear it with logic input function 51 or F748.",
+          "causes": "Accumulated input energy above 999.999 kWh."
+        },
+        {
+          "code": "pSrF",
+          "name": "Prestart speed error",
+          "causes": "Prestart speed not reached."
+        }
+      ]
+    },
+    {
+      "name": "Pre-alarm bits in FC91 (drive keeps running)",
+      "codes": [
+        {
+          "code": "FC91 bit 0",
+          "name": "Overcurrent alarm",
+          "causes": "Drive at current limit (F601/F185)."
+        },
+        {
+          "code": "FC91 bit 1",
+          "name": "Drive overload alarm"
+        },
+        {
+          "code": "FC91 bit 2",
+          "name": "Motor overload alarm",
+          "causes": "Motor overload timer at 50 % or more of its trip level."
+        },
+        {
+          "code": "FC91 bit 3",
+          "name": "Overheat alarm",
+          "causes": "Drive approaching an overheat trip."
+        },
+        {
+          "code": "FC91 bit 4",
+          "name": "Overvoltage alarm",
+          "causes": "DC bus high from supply or regenerative braking (F305, F626)."
+        },
+        {
+          "code": "FC91 bit 5",
+          "name": "Main circuit undervoltage alarm"
+        },
+        {
+          "code": "FC91 bit 7",
+          "name": "Undercurrent alarm"
+        },
+        {
+          "code": "FC91 bit 8",
+          "name": "Over-torque alarm"
+        },
+        {
+          "code": "FC91 bit 10",
+          "name": "Cumulative operation hours reached"
+        },
+        {
+          "code": "FC91 bit 13",
+          "name": "Main circuit undervoltage (MOFF), same as MS-relay status"
+        },
+        {
+          "code": "FC91 bit 14",
+          "name": "Forced deceleration/stop at momentary power loss",
+          "causes": "Related to F256 / F302 settings."
+        },
+        {
+          "code": "FC91 bit 15",
+          "name": "Automatic stop after continuous running at lower limit frequency",
+          "causes": "F256 low-speed time limit."
+        }
+      ]
+    },
+    {
+      "name": "Run-time alarm bits in FE79",
+      "codes": [
+        {
+          "code": "FE79 bit 0",
+          "name": "Fan life alarm"
+        },
+        {
+          "code": "FE79 bit 1",
+          "name": "Circuit board life alarm"
+        },
+        {
+          "code": "FE79 bit 2",
+          "name": "Main-circuit capacitor life alarm"
+        },
+        {
+          "code": "FE79 bit 3",
+          "name": "User set alarm"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Value 47 (SOUt): the Modbus manual's description column, read row by row, calls it 'VIA cable break', while the programming manual calls SOUt a PM motor step-out and lists the VIA signal fault as E-18 (value 50). Check the keypad when 47 appears.",
+    "Err1 and CFI2 have no numeric value in the Modbus manual. CApF, E-38, E-39, EPtF, M020 and pSrF appear only in the 2025 programming manual, with no Modbus value.",
+    "Keypad-only messages (Atn1, CLr, dbOn, EOFF, InIt, LStp, rtrY, StOp and similar) in the programming manual's alarm table are status displays. They are not in the Modbus manual's trip code table."
+  ],
+  "source": {
+    "title": "Altivar 212 Variable speed drives - Modbus communication manual",
+    "doc_number": "S1A53844 (09/2012)",
+    "url": "https://download.schneider-electric.com/files?p_Doc_Ref=S1A53844",
+    "pages": "FC91/FE79 p. 53; trip code table with hex and decimal values p. 54; FA00 bit 13 p. 48; status word p. 51"
+  },
+  "extra_sources": [
+    {
+      "title": "Altivar 212 Variable speed drives - Programming manual",
+      "doc_number": "S1A53838 (06/2025)",
+      "url": "https://download.schneider-electric.com/files?p_Doc_Ref=S1A53838",
+      "pages": "Detected fault table pp. 180-183; alarm and pre-alarm codes pp. 184-186; clearing faults p. 187; tYP p. 66"
+    }
+  ],
+  "updated": "2026-12-14"
+}

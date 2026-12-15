@@ -35,7 +35,12 @@
     "url": "https://assets.legrand.com/pim/NP-FT-GT/PR133FR.pdf",
     "pages": "Data format p. 4; commands p. 7; variables p. 8"
   },
-  "related_link": {"before": "The M-Bus version of this meter has no registers; it answers with self-describing data records. The", "anchor": "IME Conto D1 M-Bus points list", "url": "https://mbuslibrary.com/meters/ime/conto-d1-mbus", "after": "is on MbusLibrary."},
+  "related_link": {
+    "before": "The M-Bus version of this meter has no registers; it answers with self-describing data records. The",
+    "anchor": "IME Conto D1 M-Bus points list",
+    "url": "https://mbuslibrary.com/meters/ime/conto-d1-mbus",
+    "after": "is on MbusLibrary."
+  },
   "notes": [
     "Double words are sent most significant word first, as stated in the data format section with a worked example.",
     "Scaling is taken from the printed formats: xxx,x V and A (tenths), xx,xx Hz (hundredths), energy 'Wh * 10' and 'varh * 10'.",
@@ -227,7 +232,7 @@
         "why": "Reactive energy"
       }
     ],
-    "enable": "Set node address and baud rate on the meter or through 0x2A/0x2B.",
+    "enable": "There is no comms menu on the meter: set node address and baud rate from a PC with IME IDM, or write 0x2A/0x2B with function 0x10.",
     "watchdog": null,
     "quirks": [
       "A request may ask for at most 14 bytes of data (7 registers).",
@@ -238,7 +243,53 @@
     ],
     "gotchas": [
       "Energy registers count in tens of Wh/varh."
-    ]
+    ],
+    "startup": [
+      "Check the label code first: this map is for the CE111 Conto D1 (instruction sheet code CE11165A4). The newer 45 A Conto D1 Modbus (CE1D45AMB) is a different meter with different serial settings.",
+      "Wire the RS-485 pair and GND to the meter's OUTPUT terminals 23, 24 and 25 as drawn on the wiring label (marked Rx/TX, GND, +). Keep the line to 32 devices including the master; add a repeater beyond that.",
+      "The front key only scrolls readings and wakes the backlight, so set comms from a PC: install the free IME IDM configurator, connect a USB-RS485 converter, choose Modbus RTU and the COM port under 'Rechercher dispositifs'.",
+      "If the meter's baud or parity is unknown, tick 'Toutes les combinaisons' and 'Toutes les adresses' in the IDM search. Once the meter is found, open 'Editer la configuration en ligne' to view and change its settings.",
+      "If the master already talks to the meter, you can instead write baud code (1=1200, 2=2400, 3=4800, 4=9600) to 0x2A (wire address 42) and node address 1-247 to 0x2B (wire 43) with function 0x10.",
+      "Set the master to 8 data bits, 1 stop bit and the meter's baud, allow at least 20 ms for the reply and at least 1 ms after a reply before the next request.",
+      "First test read: function 03, start 0x00 (wire 0), 6 registers. Voltage at wire 0 reads in tenths of a volt; compare it with the meter's own display.",
+      "Then read 2 registers at 0x07 (wire 7) for active energy: high word first, each count is 10 Wh."
+    ],
+    "field_notes": [
+      "There is no front-panel comms menu on the CE111: the instruction sheet says communication settings are programmed from a PC with IDM. Plan for a laptop and RS-485 adapter on site.",
+      "Function 06 (write single register) is not in PR133's list of supported codes. Masters that default to 06 for single writes should send the address or baud change as function 0x10 with a count of 1; an unsupported function gets exception 01.",
+      "A frame with a bad CRC gets no answer at all, while a good frame with a wrong function, start address or data gets exception 01, 02 or 03. Silence points to baud, parity, wiring or address; an exception means the meter heard you.",
+      "Address 0 is broadcast: the meter acts on it but never replies, so do not use 0 for polling.",
+      "PR133 lists parity as 'programmable (device dependant)', but its write table holds only baud (0x2A) and node address (0x2B), so parity cannot be changed over Modbus. The IDM search lets you pick a baud/parity pair or try all combinations if a scan finds nothing.",
+      "The newer Conto D1 Modbus CE1D45AMB ships at 19.2k, even parity, address 5 and can be set from its own front panel. Those defaults do not apply to the CE111, whose baud choices stop at 9600.",
+      "IDM's device search also checks for firmware updates; the IDM manual notes that MID-certified devices cannot be updated."
+    ],
+    "sources": [
+      {
+        "title": "Communication Modbus protocol PR133 - CE111 Conto D1",
+        "doc_number": "PR133",
+        "url": "https://assets.legrand.com/pim/NP-FT-GT/PR133FR.pdf",
+        "pages": "Physical level and line limits p. 2; address/broadcast and function codes p. 3; double-word order p. 4; CRC and error handling p. 5; timing p. 6; exception codes p. 7; variables and write table p. 8"
+      },
+      {
+        "title": "Conto D1 CE11165A4 instruction sheet",
+        "doc_number": "LE11231AA",
+        "url": "https://assets.legrand.com/pim/NP-FT-GT/LE11231FR.pdf",
+        "pages": "Wiring label and terminal numbers p. 1; front key, display and IDM programming note p. 2"
+      },
+      {
+        "title": "IDM Logiciel de Configuration - Manuel d'installation (with addenda 2.01.00 and 2.02.00)",
+        "doc_number": "SWK00329",
+        "url": "https://assets.legrand.com/pim/NP-FT-GT/MAN_IDM_2.02.00_FR.pdf",
+        "pages": "(PDF page numbers) PC/USB requirement p. 4; device search, Modbus RTU baud/parity/address scan p. 10; firmware update and MID note p. 11; online configuration page pp. 13-14; CE11165A4 support p. 22; CE1D45AMB support p. 26"
+      },
+      {
+        "title": "Conto D1 single phase DIN rail energy meter - Installation manual (CE1D45A0 ... CE1D45AMB)",
+        "doc_number": "LE15704AA_EN",
+        "url": "https://dar.bticino.it/asset/Documents/LE15704AA_EN.pdf",
+        "pages": "RS485 settings and defaults of the CE1D45AMB p. 7"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-17",

@@ -407,7 +407,7 @@
       "address": 41,
       "documented": "42",
       "name": "STW bit 9 (coil 42)",
-      "description": "0 = hand mode, 1 = auto mode.",
+      "description": "0 = hand mode, 1 = auto mode per the coil table; the FC profile status word calls bit 9 local operation / bus control. See field notes.",
       "data_type": "BIT",
       "length": 1,
       "word_order": null,
@@ -1474,7 +1474,49 @@
     ],
     "gotchas": [
       "Register numbers in the manual are 1-based; subtract 1 in the request."
-    ]
+    ],
+    "startup": [
+      "Land the bus on terminal 68 (P+) and 69 (N-) with shielded twisted pair and clamp the shield. Switch S801 (bus termination) leaves the factory OFF; turn it ON only on the drives at the two ends of the segment.",
+      "Set 8-30 Protocol = [2] Modbus RTU first, then 8-31 Address (1-247 for Modbus; FC bus only allows 1-126), 8-32 Baud Rate ([0] 2400 to [7] 115200) and 8-33 Parity / Stop Bits. The defaults of 8-32 and 8-33 follow the protocol picked in 8-30, so read both back after changing 8-30.",
+      "Pick the control site in 8-01: [0] Digital and ctrl.word (default), [1] Digital only or [2] Controlword only, and set 8-02 Control Source = [1] FC Port for the built-in RS-485. With [0], 8-50 to 8-56 set how each control-word bit combines with its digital input (bus, logic AND, logic OR).",
+      "Choose the loss-of-comms reaction in 8-04: [2] Stop restarts by itself when telegrams return, while [5] Stop and trip stays tripped until a reset from the fieldbus, [Reset] or a digital input. 8-03 sets the time.",
+      "First test read: function 01, start coil address 32 (coil 33), quantity 16 returns the status word; the design guide's example answer is 0607h. Cross-check with a function 03 read of 16-03 Status Word (manual register 16030, wire address 16029).",
+      "Confirm 16-90 Alarm Word (manual register 16900, wire 16899, 2 registers) reads 0 before the first run command.",
+      "First write: function 15 to coils 1-16 (wire start 0). Bit 10 (coil 11) must be 1, bits 2, 3, 4 and 5 at 1 mean ramp (no DC brake), no coast, no quick stop and no freeze; bit 6 = 1 starts and 0 ramps to stop. Write the speed reference to coils 17-32 (wire start 16) in the same or next telegram.",
+      "Decide whether parameter writes from the master should survive a power loss: coil 65 (wire 64) = 1 stores them in RAM and EEPROM, 0 keeps them in RAM only."
+    ],
+    "field_notes": [
+      "The two status-word tables in the FC 360 design guide disagree. The Modbus coil table (Table 5.17) marks coils 37, 38, 39 and 45 (bits 4, 5, 6, 12) as not used and calls coil 42 (bit 9) hand/auto. The FC profile table (Table 5.37, under a heading that says 8-30 = [0] FC) gives bit 4 = error without trip, bit 6 = trip lock, bit 9 = local operation/bus control and bit 12 = stopped by overtemperature, auto restart. Read 16-03 Status Word (wire 16029) or coils 33-48 during a known trip lock and with the drive in local to see which applies to your unit.",
+      "Holding register 7 (wire 6) in the Modbus register table holds the fault code from the parameter database, not the drive alarm. The drive alarm number is in 15-30 Alarm Log: Error Code (manual register 15300, wire 15299) or as bits in 16-90/16-91.",
+      "15-30 is a 10-entry array (index 0 newest, 9 oldest). Write the index to holding register 9 (wire 8, IND) first, then read 15300. 15-31 InternalFaultReason (register 15310, wire 15309, Int16) gives extra detail, mainly the sub-code for alarm 38 Internal fault.",
+      "Control word bit 7 (coil 8, wire 7) resets only on its 0 to 1 edge. Write it back to 0 so the next reset can fire. Trip-lock alarms (for example 13, 14, 16, 27, 30-32, 38) need mains removed until the display goes blank before any reset works.",
+      "The bus reference (coils 17-32) and the actual value returned in coils 49-64 use the same scale: 4000h = 100 % of 3-03 Maximum Reference, negatives in two's complement. With 3-00 set to [0] min-max, 0 % maps to 3-02 Minimum Reference, not to 0 Hz.",
+      "Warning 17 Control word timeout only appears when 8-04 is not [0] Off. With 8-04 = [5] Stop and trip the drive shows the warning, ramps down and then trips with alarm 17.",
+      "14-20 Reset Mode defaults to [0] Manual reset. [1]-[12] allow 1 to 20 automatic resets, [13] infinite, [14] reset at power-up; 14-21 Automatic Restart Time (0-600 s, default 10 s) is the wait before each try. When the count runs out the drive stays in trip (reset).",
+      "The function code list for the built-in Modbus RTU is 01, 03, 05, 06, 0F, 10, 0B, 11 and 08 (diagnostics). Function 04 is not listed, so read parameters with function 03.",
+      "The 2014 FC 360 programming guide (MG06C302) has a shorter alarm list than the 12/2018 edition (MG06C802) and names alarm 61 Encoder loss instead of Feedback error. If a number read from 15-30 is missing from one edition's list, look it up in the other."
+    ],
+    "sources": [
+      {
+        "title": "VLT AutomationDrive FC 360 Programming Guide",
+        "doc_number": "MG06C802 (12/2018)",
+        "url": "https://files.danfoss.com/download/Drives/MG06C802.pdf",
+        "pages": "8-0* and 8-3* pp. 77-78; 14-2* Reset pp. 99-100; 15-3* Alarm Log p. 103; warnings/alarms 6.1 p. 143, Table 6.2 code list pp. 144-145, Table 6.3 alarm/warning word bits pp. 146-147, alarm descriptions pp. 147-151 (printed page numbers; PDF page = printed + 2)"
+      },
+      {
+        "title": "VLT AutomationDrive FC 360 Design Guide (chapter 5 RS485 Installation and Set-up)",
+        "doc_number": "MG06B502 (03/2019)",
+        "url": "https://files.danfoss.com/download/Drives/MG06B502.pdf",
+        "pages": "cable and termination p. 67; network connection and Table 5.2 p. 68; Modbus network configuration p. 74; coil addressing p. 75; coil tables 5.15-5.17 p. 76; register table 5.18 p. 77; function codes p. 78; IND and coil 65 p. 79; examples pp. 79-82; FC control word pp. 82-83; FC status word p. 84; bus reference scaling p. 85 (printed; PDF = printed + 2)"
+      },
+      {
+        "title": "VLT AutomationDrive FC 360 Programming Guide (older edition)",
+        "doc_number": "MG06C302",
+        "url": "https://files.danfoss.com/download/Drives/MG06C302.pdf",
+        "pages": "Table 5.1 Warnings and Alarms Code List pp. 116-117; alarm descriptions pp. 118-120 (printed)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-17",

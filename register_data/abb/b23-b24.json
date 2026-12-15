@@ -37,7 +37,12 @@
     "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&LanguageCode=en&DocumentPartId=&Action=Launch",
     "pages": "Chapter 9 'Communication with Modbus', PDF pages 75-93 (mapping tables PDF pp. 81-88)"
   },
-  "related_link": {"before": "The M-Bus versions of these meters have no registers; they answer with self-describing data records. The", "anchor": "ABB EQ meter (A41, B23) M-Bus points list", "url": "https://mbuslibrary.com/meters/abb/eq-meters-a41-b23-m-bus", "after": "is on MbusLibrary."},
+  "related_link": {
+    "before": "The M-Bus versions of these meters have no registers; they answer with self-describing data records. The",
+    "anchor": "ABB EQ meter (A41, B23) M-Bus points list",
+    "url": "https://mbuslibrary.com/meters/abb/eq-meters-a41-b23-m-bus",
+    "after": "is on MbusLibrary."
+  },
   "notes": [
     "Addresses are printed in hexadecimal exactly as sent on the bus (the manual says not to subtract 40000 or 1). All data is in holding registers, read with function 3 and written with function 6 or 16.",
     "Multi-register values are big-endian: the most significant byte is the high byte of the lowest register, so 32-bit and 64-bit values are ABCD (high word first).",
@@ -113,7 +118,44 @@
     "gotchas": [
       "Modbus runs over the RS485 port; meters fitted with the M-Bus interface talk M-Bus instead.",
       "Powers above about 21 MW overflow the 0.01 W registers; use the DMTME block (whole watts) instead."
-    ]
+    ],
+    "startup": [
+      "Wire the RS485 pair to the communication terminals as shown on the diagram printed on the meter (0.5-1 mm2 conductors, 0.25 Nm). Do this with mains off, per the install procedure.",
+      "Power up. If the warning symbol shows, check the logs under the Status menu. Under Instantaneous Values, confirm voltages, currents and power factors look right and that total power is positive for a consuming load. On a B24, also confirm CT primary/secondary direction and that each CT lands on the right terminals.",
+      "B24 only: set the CT ratio in Settings > Ratios (Ct, 1-9999 / 1-9); the default is 1. Every CT change adds an entry to the Settings Log, which holds at most 80 and then refuses further CT changes.",
+      "Check Settings > Wires: 4 wires (TPE+N, the default) or 3 wires (TPE) must match the installation.",
+      "Go to Settings > RS485 and set the protocol to Modbus. The display drops back to the default menu after a protocol change, so re-enter the RS485 menu and step with the down button through baud rate, address and parity.",
+      "First test read: function 3, 2 registers at 0x8900 (wire address 35072, serial number). Compare it with the serial number printed on the front label. Then read 4 registers at 0x5000 (wire 20480, total active import) and compare with display page 1/20.",
+      "Read 0x8910 (wire 35088): the high byte is the Modbus mapping major version and the low byte the minor version. Record it with the firmware string at 0x8908 (wire 35080, 8 registers ASCII) in the commissioning sheet.",
+      "If the BMS will switch an output: set that port to Communication out in Settings > I/O, then write 1 (ON) or 0 (OFF) to 0x6300 (wire 25344) for output 1 or 0x6301 (wire 25345) for output 2, and read it back.",
+      "If the BMS will select tariffs: set the tariff source to Comm in Settings > Tariff, then write 1-4 to Current tariff 0x8A07 (wire 35335) and read it back. With source Input, tariffs follow inputs 3/4 instead."
+    ],
+    "field_notes": [
+      "Steel-type meters (type designation B23/B24 1xx-xxx) only have import registers, so on those the export and net energy points read as invalid.",
+      "On the B24, energy and power are already primary values: the meter multiplies by the programmed transformer ratio before sending. Do not apply the CT ratio again in the BMS. The pulse outputs are also primary.",
+      "The Settings Log holds at most 80 entries and does not wrap. Once it is full, the meter refuses any new CT ratio or element-count setting. Repeated CT trial-and-error during commissioning eats into this.",
+      "The meter adds the three phases as vectors into the total register. With mixed-sign phase powers, the per-phase registers can add up to more than the total. The manual says to bill a 3-phase load from the total registers and to use per-phase registers for billing only on pure single-phase loads.",
+      "With fixed display units, the LCD rolls over to zeros after all nines while the internal register keeps counting. A Modbus reading with more leading digits than the display is normal, not a scaling fault.",
+      "Up to 25 alarms are set through a selector block. Write the alarm number (1-25) to 0x8C60 first, then read or write quantity (0x8C61, OBIS code), thresholds (0x8C64, two signed 64-bit values with the normal mapping scaling), delays (0x8C6C, two 32-bit values in ms) and actions (0x8C70). Active alarms are logged as event codes 2013-2037.",
+      "Revisions A (2020-08-01), B (2020-12-16) and a 162-page Revision C (2022-06-16) of the manual list error, information, warning and alarm flag words at 0x8A13, 0x8A19, 0x8A1F and 0x8A25 (4 registers each) and log readout blocks from 0x6500. Revision E (2025-11-07), and a 155-page file also labelled Revision C, no longer list them. If you depend on them, test-read them on the actual firmware first.",
+      "Exception codes: 01 means an unsupported function; 03 means a malformed request; 04 means an internal meter error. Function 16 writes up to 123 registers per request.",
+      "The install procedure says to look up error codes under 'Troubleshooting', but this manual has no such chapter. The event code table under Logs (codes 41-42, 1000-1008, 2013-2037) is the list that exists."
+    ],
+    "sources": [
+      {
+        "title": "B23/B24 User Manual",
+        "doc_number": "2CMC485003M0201 Revision E (2025-11-07)",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+        "pages": "PDF pages: meter types p. 11; label p. 12-13; install + verify steps p. 18-19; default settings p. 19; ratios menu p. 30; wires, pulse output, I/O, alarm menus p. 31-33; RS485 menu p. 35-36; protocol Table 4:4 p. 37; tariff source menu p. 38; energy calculation / primary values / roll-over p. 41-42; instrumentation p. 43; alarm function p. 45; I/O and tariff inputs p. 46; pulse outputs p. 47; logs p. 49-51; settings log + event codes p. 52-53; technical data p. 55-58; Modbus function codes p. 75; FC16 example p. 77; exceptions p. 79; readable range / write rules p. 80; outputs 6300 p. 85; identification p. 85-86; misc + settings p. 86; operations p. 87; alarm configuration p. 89-90; I/O values p. 90; tariff source 8C90 p. 92-93"
+      },
+      {
+        "title": "B23/B24 User Manual (earlier revision)",
+        "doc_number": "2CMC485003M0201 Revision B (2020-12-16)",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&LanguageCode=en&DocumentPartId=&Action=Launch&DocumentRevisionId=B",
+        "pages": "PDF pages: error/information/warning/alarm flag registers 8A13-8A28 p. 86; log reset commands 8F31-8F34 p. 88; event log header/data block mapping 6500-681E p. 90-92; category values p. 92; readout steps p. 93"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "registers": [
     {

@@ -1402,6 +1402,23 @@
   },
   {
    "table": "holding_register",
+   "address": 6858,
+   "documented": "6859",
+   "name": "Diagnostic number",
+   "description": "Active diagnosis as an integer (e.g. 270 for F270), per the operating instructions BA02302D p. 146.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "holding_register",
    "address": 22771,
    "documented": "22772 to 22773",
    "name": "Turbulence",
@@ -1470,7 +1487,43 @@
   "gotchas": [
    "Values are sent in the units set in the unit registers; read the unit registers at start-up.",
    "Clamp-on accuracy depends on the pipe and sensor setup done on the device; check signal strength and acceptance rate if values look wrong."
-  ]
+  ],
+  "startup": [
+   "Wire the bus to terminal 26 (B) and 27 (A) on order option M (option O: 20 = B, 21 = A). If the bus will not talk later, the manual's first two checks are terminal assignment and termination.",
+   "Switch the bus terminating resistor on with the DIP switch on the electronics module at the first and last node of the segment.",
+   "Under Setup > Communication set Bus address (factory 247), Baudrate (factory 19200; this model also offers 230400 = code 8), Data transfer mode (RTU), Parity, Byte order and Failure mode to match the master.",
+   "Run the Setup > Measuring point wizard (medium, pipe material and dimensions, liner, sensor type, mounting type, cable length) before trusting any flow reading.",
+   "Match word order: set the master to CDAB or change Byte order (register 4915, wire 4914; 3 = 1-0-3-2 factory, 0 = 0-1-2-3, 1 = 3-2-1-0, 2 = 2-3-0-1).",
+   "If the BMS writes, confirm Fieldbus writing access, register 6807 (wire 6806), is 0 = Read + write; 1 = Read only blocks parameter writes.",
+   "Read the units first: Volume flow unit register 2103 (wire 2102) and totalizer 1 'Process variable unit' register 4604 (wire 4603).",
+   "First test read: FC 03 or 04, 2 registers at register 2007 (wire 2006), and compare with the volume flow on the display (see the register conflict note). Device ID at register 2547 (wire 2546) is a single-register check.",
+   "First control write: write 3 (Reset + hold) to Totalizer 1 control, register 2608 (wire 2607), confirm totalizer 1 at register 2610 (wire 2609) reads 0, then write 0 (Totalize)."
+  ],
+  "field_notes": [
+   "Diagnostic number as an integer is at register 6859 (e.g. 270) and the lettered code as a string at 6821 (e.g. F270); wire 6858 (in this map) and 6820 (left out: its length is not printed). The Actual/Previous/Diagnostics 1-5 registers (2732-2744) carry no published integer coding.",
+   "Registers for process values and diagnostics stay compatible with the older Prosonic Flow 93, but the diagnostic numbers changed. Update any fault-number tables carried over from a 93.",
+   "The documents disagree on flow registers: the GP register table puts volume flow at 2007 and mass flow at 2009, the BA compatibility table lists mass flow 2007 and volume flow 2009. On site, read both and compare with the display before mapping points.",
+   "Clamp-on problems show up as their own numbers: 104-106 (signal path or transducer), 881 signal-to-noise too low, 930/931 sound velocity too high/low and 953 asymmetry noise. For 881, 930 and 931 the remedy after checking process conditions is sensor position and coupling on clamp-on meters.",
+   "During an alarm the Modbus values follow Failure mode, register 4920 (wire 4919): 255 = NaN (factory), 1 = last valid value. Adjustable diagnostics can be set to 'Logbook entry only' (event logbook only) or 'Off' (no diagnostic message at all).",
+   "Parity codes conflict in GP01207D: the parameter description and the BA give 2 = None/1 stop bit, 3 = None/2 stop bits; the register table gives the reverse. Set no-parity framing on the display, not by writing Parity, register 4914 (wire 4913).",
+   "FC 03 and 04 return the same data; reads go up to 125 registers, writes up to 120, FC 23 up to 118. Broadcast is only accepted for FC 06, 16 and 23.",
+   "The diagnostic list keeps at most 5 pending events; if more are active, the highest priority ones are shown."
+  ],
+  "sources": [
+   {
+    "title": "Description of Device Parameters Proline Prosonic Flow W 400 Modbus RS485",
+    "doc_number": "GP01207D/06/EN/01.24-00",
+    "url": "https://bdih-download.endress.com/file/005056A5E3831EEF84BF247676F6F971/GP01207DEN_0124-00.pdf",
+    "pages": "Modbus configuration parameters pp. 108-112; address model p. 174; process variables p. 190; device reset p. 190; baud codes p. 201; parity/byte order/failure mode/writing access register table p. 202; volume flow unit p. 192; reset all totalizers p. 204; totalizer registers p. 205; diagnostics registers p. 206"
+   },
+   {
+    "title": "Operating Instructions Proline Prosonic Flow W 400 Modbus RS485",
+    "doc_number": "BA02302D/06/EN/01.24-00",
+    "url": "https://bdih-download.endress.com/files/DLA/005056A500261EDF84BEA70E09A6DCD2/BA02302DEN_0124-00.pdf",
+    "pages": "terminals p. 47; termination DIP switch p. 51; Prosonic Flow 93 compatibility p. 79; function codes pp. 80-81; data map pp. 82-83; Setup > Communication pp. 93-94; Measuring point wizard pp. 94-95; Modbus troubleshooting p. 139; diagnostics via Modbus + behavior p. 146; diagnostic list pp. 147-150; diagnostic list submenu p. 151"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/endress-hauser/prosonic-flow-w-400-modbus",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

@@ -1326,7 +1326,38 @@
     "gotchas": [
       "Re-commission the gateway whenever the unit engineering data (addresses, number of units) changes.",
       "Keep communication wiring at least 15 cm from power cabling."
-    ]
+    ],
+    "startup": [
+      "With power off, open the gateway and set its Modbus address (1-255, unique on the bus) on S1/S2: S1-1 = 1, S1-2 = 2, S1-3 = 4, S1-4 = 8, S2-1 = 16, S2-2 = 32, S2-3 = 64, S2-4 = 128 (Annex B table, e.g. 43 = S1-1, S1-2, S1-4, S2-2).",
+      "Set S3: switch 4 for CAN2 termination (0 = resistor in, when the gateway is at either end of CAN2), switch 3 for RS-485 termination (factory: none), switch 2 for the starting indoor engineering code (1 or 129).",
+      "Wire the BMS RS-485 pair and the CAN2 bus, keeping communication cables at least 15 cm from power wiring and away from the lightning protection grid. The protocol advises soldering and taping the joints.",
+      "Set the master to 9600 baud, 8 data bits, no parity, 1 stop bit, and use only functions 0x01, 0x03, 0x0F and 0x10 with no more than 127 words per read.",
+      "Power up and give the gateway time: its RS-485 port is non-polar and flips polarity every 3 s until it finds the right one, and it answers with exception 04 until it has collected unit data.",
+      "Read coils 88-103 (systems 1-16 present) and coils 120 onward (IDU 1 = coil 120) to map which units exist, then read word 101 to confirm whether this gateway serves engineering codes 1-128 or 129-255.",
+      "First write: function 0x10 with one word to word 102 (IDU 1 on/off) = 0xAA (on), then read words 102-105 back. If the value did not take, check the precaution list (mode conflicts, energy-saving limits, forced modes).",
+      "Add the fault coils to the poll: 319 (IDU 1 general error) and 8488-8495 (system 1 communication, refrigerant loss, phase sequence and general outdoor errors), stepping +64 per IDU and +48 per system."
+    ],
+    "field_notes": [
+      "The gateway's Modbus port has no polarity: after power-up it swaps A/B every 3 s until frames decode. Expect a short period of no replies after every power cycle before suspecting the wiring.",
+      "Exception 04 has two meanings in this protocol: the gateway has lost the air conditioners, or it has just powered up and has no valid data yet. Wait and retry before treating it as a fault.",
+      "An On command is ignored while the system is in forced shut-off for insufficient power supply (unit shows L8), and any forced (compulsory) outdoor-unit mode overrides BMS commands. Read back after every write.",
+      "In 8 C heating (absence) mode the setpoint is fixed at 8 C, and in low-temperature dehumidifying at 12 C; setpoint writes are ignored then. Both modes and the temperature-setting shield exclude each other: whichever is set first wins.",
+      "On indoor units with a 3-speed fan motor, the five fan commands collapse: low and medium-low both give low, medium-high and high both give high. In dry mode the fan is forced to low and other speeds are refused.",
+      "Only sleep mode 2 exists on current indoor units; writing sleep 1, 2 or 3 gives sleep 2. Setting a temperature shield cancels sleep and blocks it.",
+      "System communication error (coil 8488 for system 1) is raised when the outdoor unit gets no data from any indoor unit or the gateway module has an internal communication fault.",
+      "Group commands (coils 280-282: all IDUs on, all off, all remotely locked) are answered by every indoor unit on CAN2, not only the units this gateway lists.",
+      "Faults in the multi VRF part are yes/no bits only (general IDU error, outlet sensor, communication, refrigerant loss, phase sequence, EEPROM); there is no register carrying the unit's error code, so read the code on the unit or wired controller."
+    ],
+    "sources": [
+      {
+        "title": "Modbus Gateway(Mini) Communication Protocol V2.0 (Gree; distributor-hosted copy)",
+        "doc_number": "V2.0",
+        "url": "https://www.asami.lt/uploads/Products/product_78/me30-24_e6-m-_mini_modbus_variable_list_en_1708354351.pdf",
+        "pages": "network limits p. 6; serial settings p. 8; read limit p. 11; exception codes p. 12; BMS precautions pp. 13-17; presence bits p. 28; installation precautions p. 85; DIP switches pp. 86-88; non-polar RS-485 A.4 p. 90; address table p. 91",
+        "unofficial": true
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-19",

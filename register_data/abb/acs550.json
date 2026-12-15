@@ -1488,7 +1488,37 @@
     "gotchas": [
       "5302 = 0 holds the RS-485 channel in reset and stops communication.",
       "Parameter writes over Modbus are lost at power-down unless saved with 1607."
-    ]
+    ],
+    "startup": [
+      "Run the RS-485 pair to X1:28 (screen), 29 (B+), 30 (A-) and 31 (AGND logic ground) with a two-pair shielded 120 ohm cable: one pair for A/B, one wire of the second pair for terminal 31. Daisy-chain the drives with no drop lines and do not ground the RS-485 conductors anywhere.",
+      "Set 9802 COMM PROT SEL = 1 (STD MODBUS), then 5302 EFB STATION ID, 5303 EFB BAUD RATE and 5304 EFB PARITY to match the master. Read 5304 back on the panel rather than trusting a default (see field notes).",
+      "Choose 5305 EFB CTRL PROFILE: 0 ABB DRV LIM, 1 DCU PROFILE or 2 ABB DRV FULL. Then reactivate the protocol: cycle power, or set 5302 to 0 and back to the station ID. Leaving 5302 at 0 holds the port in reset.",
+      "Check the link with 5309 EFB STATUS (register 45309, wire 5308): 5 ON-LINE is good, 4 OFF-LINE means traffic is seen but for other addresses, 2 TIME OUT, 3 CONFIG ERROR. 5306 should rise; 5307 CRC and 5308 UART error counts should stay still.",
+      "First test read: 40004 status word (wire 3), then 40305-40309 fault and alarm words (wire 304-308) and 40401 last fault (wire 400). A value of 0 in 0401 means the fault history was cleared.",
+      "Give Modbus control by number: 1001 EXT1 COMMANDS = 10 (COMM), 1103 REF1 SELECT = 8 (COMM), 1604 FAULT RESET SEL = 8 (COMM) for reset on control word bit 7, and 1601 RUN ENABLE = 7 (COMM) if bit 3 should also carry run enable.",
+      "Set 3018 COMM FAULT FUNC (0 NOT SEL, 1 FAULT, 2 CONST SP 7, 3 LAST SPEED) and 3019 COMM FAULT TIME (0.0...600.0 s); the site picks the reaction.",
+      "First control write: REF1 to 40002 (wire 1), 0...+20000 = 0...1105 REF1 MAX, negative values for reverse. Then run the ABB Drives start sequence on 40001 and watch 40103 output frequency. Store any parameters written over Modbus with 1607 PARAM SAVE = 1."
+    ],
+    "field_notes": [
+      "The manual gives two defaults for 5304 EFB PARITY: the parameter list says 0 (8 NONE 1), the embedded fieldbus chapter says 1 (8 NONE 2). Read 45304 (wire 5303) or check the panel and set the master to match.",
+      "0401 LAST FAULT returns the fault number itself (for example 28 = SERIAL 1 ERR); the panel shows a short name for the same number. 0412 and 0413 hold the two faults before it.",
+      "Coils 00001-00016 and discrete inputs 10001-10032 change meaning with 5305. With the DCU profile, discrete input bit 3 is RUNNING, not TRIPPED, and bit 7 is AT_SETPOINT, not ALARM. The bit names in this map are the ABB DRV ones.",
+      "With 5305 = 1 (DCU PROFILE) registers 40001 and 40004 stay empty; control and status move to 40031-40034. Writing the ABB control word there does nothing.",
+      "Exception 03 is also returned when a parameter write is refused because the drive is started or a factory macro is selected, not only for out-of-range values.",
+      "Fault 28 SERIAL 1 ERR comes from a stopped master, a bad connection at the drive, or a 3019 time shorter than the master's real poll cycle. Faults 31-33 (EFB 1-3) are listed but not used by the ACS550 Modbus.",
+      "Fault 1007 PAR FIELDBUS MISSING means a parameter was set to COMM while 9802 is still 0. Set 9802 first, then the COMM selections.",
+      "Alarms 2013 AUTORESET, 2014 AUTOCHANGE and 2018 PID SLEEP never drive a relay output set to ALARM. Read them from alarm words 0308 (bits 12, 13) and 0309 (bit 1).",
+      "For faults shown with a flashing red LED the manual gives only one reset: power off for 5 minutes. Faults with a steady red LED can also be reset over the serial link when 1604 allows it."
+    ],
+    "sources": [
+      {
+        "title": "ACS550-01/U1 User's Manual",
+        "doc_number": "3AFE64804588 (3AUA0000001418) Rev H",
+        "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AFE64804588&LanguageCode=en&DocumentPartId=1&Action=Launch",
+        "pages": "parameter list defaults p. 103; fault/alarm words p. 113; fault history p. 114; group 53 pp. 184-185; EFB wiring pp. 204-205; EFB setup pp. 205-208; comm fault p. 210 (3019 range p. 97); EFB diagnostics pp. 212-214; Modbus function codes and mapping pp. 215-219; 4xxxx table pp. 219-221; exception codes p. 223; diagnostics pp. 259-270 (fault listing pp. 260-265, fault resetting pp. 265-266, alarm listing pp. 267-269, panel alarm codes pp. 269-270)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-17",

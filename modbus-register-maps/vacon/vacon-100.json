@@ -1521,7 +1521,7 @@
   ],
   "setup": [
    "RS-485 on the standard terminal block terminals A and B (A = negative, B = positive); ground the cable shield with the supplied clamp.",
-   "Set the RS-485 termination DIP switch (next to the keypad) to ON on the first and last device on the bus; biasing is built into the termination.",
+   "Set the RS-485 termination DIP switch (next to the keypad) to ON on the first and last device on the bus. The manual contradicts itself on whether bus biasing is built in (see field notes).",
    "RTU defaults: slave address 1, 9600 baud, even parity; 300 to 230400 baud supported.",
    "Ethernet: DHCP by default; switching to Fixed gives 192.168.0.10 / 255.255.0.0 / gateway 192.168.0.1. Up to three Modbus TCP/UDP connections.",
    "UDP is supported from firmware FW0072V025 (INDUSTRIAL / 100 X), FW0159V016 (FLOW) and FW0065V035 (HVAC); use UDP for cyclic process data and TCP for parameter reads/writes."
@@ -1532,7 +1532,43 @@
    "Reading 30 consecutive IDs fails with Illegal Data Address if any one ID in the range does not exist.",
    "Exception 04 (slave device failure) is returned for an invalid register count, as in the manual's example.",
    "Broadcast works only with function codes 06 and 16 on RTU and UDP, never on TCP."
-  ]
+  ],
+  "startup": [
+   "Land the RS-485 pair on terminals A and B of the standard terminal block; on VACON, A is the negative line and B the positive. Ground the shield with the supplied clamp (if PE potentials differ between drives, tie the shield to PE at one point only) and keep the bus cable at least 30 cm from motor cables.",
+   "Set the RS-485 termination DIP switch ON at the first and the last device of the line; the manual suggests making the master the first, terminated device.",
+   "Enable the protocol: P5.8.1.1 RS-485 protocol (ID 2208) = 1 Modbus RTU. The RTU menu P5.8.3 then appears: P5.8.3.1.1 slave address (ID 2320), P5.8.3.1.2 baud (ID 2378), P5.8.3.1.3 parity (ID 2379: 0 even, 1 odd, 2 none), P5.8.3.1.4 stop bits (ID 2380), P5.8.3.1.5 time-out (ID 2321, seconds, 0 = off).",
+   "Give the bus control: Remote Control Place (ID 172) = 1 Fieldbus CTRL (quick setup P1.21, full menu P3.2.1), Fieldbus Control Reference Selection (ID 122) = 3 Fieldbus (P1.24 / P3.3.1.10), and Local/Remote (ID 211) = 0 Remote or press LOC/REM on the keypad.",
+   "Check P3.2.8 Fieldbus Start Logic (ID 889). The default 0 needs a rising edge on control word bit 0 to start; 1 = State starts whenever bit 0 is 1.",
+   "Set P3.9.1.6 Response to Fieldbus Communication Fault (ID 733). If it is set to an alarm-type response, P3.9.1.17 Fieldbus Communication Fault Force Delay (ID 751, 0-320 s) decides whether the drive later forces a fault.",
+   "First test read: P5.8.3.2.1 Fieldbus protocol status (ID 2381, wire 2380) should read 2 = Operational once the master polls. Then read FB status word 2101 (wire 2100) and process data out 1 at 2104 (wire 2103, output frequency, 0.01 Hz).",
+   "First control write, as in the manual's quick setup: write 0 then 1 to FB control word 2001 (wire 2000) and 5000 to FB speed reference 2003 (wire 2002) for 50.00 % of the min-max span; write 0 to 2001 to stop."
+  ],
+  "field_notes": [
+   "Control word bit 2 resets active faults, alarms and infos only on its 0 to 1 edge, so write it back to 0 afterwards. With Fieldbus Start Logic (ID 889) at its default of 0, a start needs a rising edge on bit 0, so after a reset drop bit 0 to 0 and raise it again to restart.",
+   "Each fault has a fault code and a fault ID. The code is in ID 37 (wire 36) and by default in process data out 8 (manual 2111, wire 2110); the ID is in ID 95 (wire 94) and tells the sub-cause, for example code 1 with ID 1 is a hardware overcurrent and ID 2 a software one. Alarms use ID 74 (wire 73) for the code and ID 94 for the alarm ID.",
+   "The manual contradicts itself on RS-485 biasing. The installation steps say biasing is built into the drive's termination resistor; the fault-tracing chapter says to add a separate active terminator. On site, measure the idle bus: the manual treats -200 mV to +200 mV as undefined and wants the idle line held above +200 mV.",
+   "Menu index numbers move between documents: the Modbus manual's quick setup calls Remote control place P1.15, the INDUSTRIAL application guide quick setup calls it P1.21 and the full menu P3.2.1. Go by the ID (172), which stays the same.",
+   "With ID 733 set to an alarm-type response and ID 751 left at 0.00 s, a lost master leaves the drive running indefinitely. ID 751 has no effect when ID 733 is already a fault response.",
+   "Communication status (ID 2382) packs two counters: bad messages 0-99 (CRC and parity errors) and good messages 0-999, and they reset when the drive restarts. A climbing bad count points at termination, cabling or baud/parity. IDs 2383-2388 count exception cases (illegal function, address, value, busy, memory parity, device failure).",
+   "Fault history is readable from manual address 40401 (29 entries, newest first, upper byte = fault code, lower byte = sub-code) and as 16-bit code/sub-code pairs from 40511 to 40568. The manual warns that reading the whole history can take up to 600 ms, so poll it rarely and allow a longer response timeout.",
+   "Fault 7 Saturation (ID 60) cannot be reset from the panel; the guide says switch off the power, do not restart and ask the factory. Leave it out of any automatic reset logic in the master.",
+   "More than 5 active fieldbus or PC-tool connections raises fault 77 (ID 1077). Check this when several masters, a SCADA and a PC tool all connect to the same drive."
+  ],
+  "sources": [
+   {
+    "title": "VACON 100 INDUSTRIAL / FLOW / HVAC / 100 X - Modbus TCP/UDP and Modbus RTU User Manual",
+    "doc_number": "DPD00156D",
+    "url": "https://assets.danfoss.com/documents/270144/BC361182856709en-000401.pdf",
+    "pages": "RS-485 wiring pp. 16-18; fieldbus parametrization Table 4 p. 22; enabling RTU Table 5 and RTU parameters Table 6 p. 23; parity/stop bits and timeout p. 24; RTU monitoring values Tables 9-11 pp. 25-26; fault history Tables 33-34 p. 40; fault tracing and RS-485 biasing p. 45; quick setup p. 48; process data out Table 50 p. 49; control word Tables 51-52 pp. 50-51; status word Table 53 p. 52 (printed 'vacon - N' numbers; PDF = printed + 2)"
+   },
+   {
+    "title": "VACON 100 INDUSTRIAL Application Guide",
+    "doc_number": "AB275637269262en-000201 / DPD00927",
+    "url": "https://assets.danfoss.com/documents/317031/AB275637269262en-000901.pdf",
+    "pages": "quick setup P1.21/P1.24 p. 33; P3.2.8 Fieldbus Start Logic p. 78; P3.9.1.x protections pp. 94-95; FB control word bits p. 143; last active fault/alarm IDs p. 141; ID 889 p. 173; ID 733/751 p. 217; fault types and full fault code list 12.1-12.3 pp. 289-315 (printed = PDF page)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/vacon/vacon-100",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

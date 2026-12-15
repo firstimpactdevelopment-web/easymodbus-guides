@@ -1,0 +1,1716 @@
+{
+  "slug": "ga500-fault-codes",
+  "title": "Yaskawa GA500 fault, alarm and error codes",
+  "short_title": "GA500 fault codes",
+  "controller": "Yaskawa GA500 AC drive (MEMOBUS/Modbus RTU)",
+  "applies_to": [
+    "ga500"
+  ],
+  "summary": "The GA500 shows faults, minor faults/alarms and setting errors as keypad codes (oC, CE, oPE05). A fault shuts the output off, holds the ALM/ERR LED on and needs a fault reset with the Run command removed; an alarm flashes the LED, lets the drive run and needs no fault reset; oPE, Auto-Tuning and backup errors clear when the setting is fixed or the job is repeated. Over Modbus the active fault number is in 0080H, the alarm number in 007FH and the oPE number in 00BFH.",
+  "reading": [
+    "Fault number: U2-01 Current Fault at 0080H (wire 128) and U2-02 Previous Fault at 0081H, decoded with the fault group below (values are the manual's hex numbers in decimal, hex in brackets). History: U3-01 to U3-04 at 0090H-0093H, U3-05 to U3-10 at 0804H-0809H. U2-01 and U2-02 are in the map; the U3 history registers are not, so read those directly.",
+    "Alarm number: register 007FH (wire 127), decoded with the alarm group below. oPE number: 00BFH (wire 191) returns the two digits of oPExx.",
+    "Bit maps: 0020H bit 3 = fault, bit 4 = oPE; 0021H, 0029H and 00C0H-00C5H hold fault bits; 002AH and 00C8H-00CCH alarm bits; 002CH bit E = fault, bit F = Modbus timeout.",
+    "Reset over Modbus: write 0001H (wire 1) with bits 0 and 1 off and bit 3 (Fault Reset) = 1. With a Run command still present the drive refuses and shows CrST.",
+    "003DH (wire 61) holds the last serial error type (CRC, data length, parity, overrun, framing, timeout) until a fault reset."
+  ],
+  "registers": [
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 128,
+      "use": "U2-01 Current Fault: the number in the Modbus value column"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 129,
+      "use": "U2-02 Previous Fault"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 127,
+      "use": "Active minor fault/alarm number (alarm group values)"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 191,
+      "use": "oPE error number (xx of oPExx)"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 32,
+      "use": "Drive Status 1: bit 3 fault, bit 4 oPE"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 33,
+      "use": "Fault Description 1 (grouped fault bits)"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 41,
+      "use": "Fault Description 2"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 42,
+      "use": "Minor Fault Description 1 (alarm bits)"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 44,
+      "use": "Drive Status 2: bit E fault, bit F Modbus timeout"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 61,
+      "use": "Communications error description bits"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 192,
+      "use": "Fault Description 3 (individual fault bits)"
+    },
+    {
+      "model": "ga500",
+      "table": "holding_register",
+      "address": 1,
+      "use": "Command word: bit 3 fault reset"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Faults (U2-01 / U3-xx fault numbers)",
+      "codes": [
+        {
+          "code": "bAT",
+          "name": "Keypad Battery Low Voltage",
+          "value": "1026 (0402H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "bCE",
+          "name": "Bluetooth Communication Fault",
+          "value": "1046 (0416H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "boL",
+          "name": "Braking Transistor Overload Fault",
+          "value": "79 (004FH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "bUS",
+          "name": "Option Communication Error",
+          "value": "34 (0022H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Option card lost the controller signal: wiring, noise, card not seated or damaged"
+        },
+        {
+          "code": "CE",
+          "name": "Modbus Communication Error",
+          "value": "33 (0021H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Comms wiring wrong, shorted or open; noise; H5-xx settings not matching the master; H5-09 shorter than the master's polling cycle"
+        },
+        {
+          "code": "CF",
+          "name": "Control Fault",
+          "value": "37 (0025H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Wrong motor data or no auto-tune, torque limit too low, high inertia, Run command given while the motor was coasting"
+        },
+        {
+          "code": "CoF",
+          "name": "Current Offset Fault",
+          "value": "70 (0046H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CP1",
+          "name": "Comparator 1 Limit Fault",
+          "value": "1044 (0414H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CP2",
+          "name": "Comparator 2 Limit Fault",
+          "value": "1045 (0415H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF00",
+          "name": "Control Circuit Error",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF01",
+          "name": "Control Circuit Error",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF02",
+          "name": "Control Circuit Error",
+          "value": "131 (0083H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF03",
+          "name": "Control Circuit Error",
+          "value": "132 (0084H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF06",
+          "name": "Control Circuit Error (EEPROM memory data error)",
+          "value": "135 (0087H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF08",
+          "name": "Terminal Board Connection Error",
+          "value": "137 (0089H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF11",
+          "name": "Control Circuit Error",
+          "value": "140 (008CH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF12",
+          "name": "Control Circuit Error",
+          "value": "141 (008DH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF13",
+          "name": "Control Circuit Error",
+          "value": "142 (008EH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF14",
+          "name": "Control Circuit Error",
+          "value": "143 (008FH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF16",
+          "name": "Control Circuit Error",
+          "value": "145 (0091H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF17",
+          "name": "Control Circuit Error",
+          "value": "146 (0092H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF18",
+          "name": "Control Circuit Error",
+          "value": "147 (0093H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF19",
+          "name": "Control Circuit Error",
+          "value": "148 (0094H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF20",
+          "name": "Control Circuit Error",
+          "value": "149 (0095H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF21",
+          "name": "Control Circuit Error",
+          "value": "150 (0096H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF22",
+          "name": "Control Circuit Error",
+          "value": "151 (0097H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF23",
+          "name": "Control Circuit Error",
+          "value": "152 (0098H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF24",
+          "name": "Control Circuit Error",
+          "value": "153 (0099H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "CPF25",
+          "name": "Terminal Board not Connected",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Terminal board not connected properly to the drive"
+        },
+        {
+          "code": "CPF38",
+          "name": "EEPROM Memory Data Error",
+          "value": "167 (00A7H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "dCE1",
+          "name": "Communication Error1",
+          "value": "1050 (041AH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Temporary hardware error from noise; replace the control board if it stays"
+        },
+        {
+          "code": "dCE2",
+          "name": "Communication Error2",
+          "value": "1051 (041BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Temporary hardware error from noise; replace the control board if it stays"
+        },
+        {
+          "code": "dEv",
+          "name": "Speed Deviation",
+          "value": "25 (0019H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "dv7",
+          "name": "Polarity Judge Timeout",
+          "value": "91 (005BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "dWF1",
+          "name": "EEPROM Memory DWEZ Data Error",
+          "value": "74 (004AH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "dWF2",
+          "name": "DriveWorksEZ Fault 2",
+          "value": "75 (004BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "dWF3",
+          "name": "DriveWorksEZ Fault 3",
+          "value": "76 (004CH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "dWFL",
+          "name": "DriveWorksEZ Fault",
+          "value": "73 (0049H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "E5",
+          "name": "MECHATROLINK Watchdog Timer Error",
+          "value": "57 (0039H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "MECHATROLINK watchdog error while receiving data; check the MECHATROLINK cable and noise"
+        },
+        {
+          "code": "EF0",
+          "name": "Option Card External Fault",
+          "value": "39 (0027H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "EF1",
+          "name": "External Fault (Terminal S1)",
+          "value": "66 (0042H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "EF2",
+          "name": "External Fault (Terminal S2)",
+          "value": "67 (0043H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "EF3",
+          "name": "External Fault (Terminal S3)",
+          "value": "17 (0011H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "EF4",
+          "name": "External Fault (Terminal S4)",
+          "value": "18 (0012H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "EF5",
+          "name": "External Fault (Terminal S5)",
+          "value": "19 (0013H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "EF6",
+          "name": "External Fault (Terminal S6)",
+          "value": "20 (0014H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "EF7",
+          "name": "External Fault (Terminal S7)",
+          "value": "21 (0015H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "Err",
+          "name": "EEPROM Write Error",
+          "value": "31 (001FH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "FbH",
+          "name": "Excessive PID Feedback",
+          "value": "65 (0041H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "FbL",
+          "name": "PID Feedback Loss",
+          "value": "40 (0028H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "GF",
+          "name": "Ground Fault",
+          "value": "6 (0006H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "LF",
+          "name": "Output Phase Loss",
+          "value": "28 (001CH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "LF2",
+          "name": "Output Current Imbalance",
+          "value": "54 (0036H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "LSo",
+          "name": "Low Speed Motor Step-Out",
+          "value": "81 (0051H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "nSE",
+          "name": "Node Setup Error",
+          "value": "82 (0052H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oC",
+          "name": "Overcurrent",
+          "value": "7 (0007H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oC2",
+          "name": "Overcurrent2",
+          "value": "1119 (045FH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Output current above L8-27 in the PM motor control methods (A1-02 = 5, 6, 8)"
+        },
+        {
+          "code": "oFA00",
+          "name": "Option Not Compatible with Port",
+          "value": "257 (0101H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA01",
+          "name": "Option Fault/Connection Error",
+          "value": "258 (0102H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Option card in CN5 was changed while powered"
+        },
+        {
+          "code": "oFA03",
+          "name": "Option Card Error at Option Port CN5",
+          "value": "260 (0104H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA04",
+          "name": "Option Card Error at Option Port CN5",
+          "value": "261 (0105H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA05",
+          "name": "Option A/D Error",
+          "value": "262 (0106H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA06",
+          "name": "Option Communication Error",
+          "value": "263 (0107H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA10",
+          "name": "Option RAM Error",
+          "value": "273 (0111H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA11",
+          "name": "Option Ope Mode Error",
+          "value": "274 (0112H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA12",
+          "name": "Drive Receive CRC Error",
+          "value": "275 (0113H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA13",
+          "name": "Drive Receive Frame Error",
+          "value": "276 (0114H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA14",
+          "name": "Drive Receive Abort Error",
+          "value": "277 (0115H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA15",
+          "name": "Option Receive CRC Error",
+          "value": "278 (0116H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA16",
+          "name": "Option Receive Frame Error",
+          "value": "279 (0117H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA17",
+          "name": "Option Receive Abort Error",
+          "value": "280 (0118H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA30",
+          "name": "COM ID Error",
+          "value": "305 (0131H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA31",
+          "name": "Type Code Error",
+          "value": "306 (0132H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA32",
+          "name": "SUM Check Error",
+          "value": "307 (0133H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA33",
+          "name": "Option Receive Time Over",
+          "value": "308 (0134H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA34",
+          "name": "Memobus Time Over",
+          "value": "309 (0135H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA35",
+          "name": "Drive Receive Time Over 1",
+          "value": "310 (0136H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA36",
+          "name": "CI Check Error",
+          "value": "311 (0137H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA37",
+          "name": "Drive Receive Time Over 2",
+          "value": "312 (0138H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA38",
+          "name": "Control Reference Error",
+          "value": "313 (0139H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA39",
+          "name": "Drive Receive Time Over 3",
+          "value": "314 (013AH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA40",
+          "name": "CtrlResSel 1Err",
+          "value": "315 (013BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA41",
+          "name": "Drive Receive Time Over 4",
+          "value": "316 (013CH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA42",
+          "name": "CtrlResSel 2Err",
+          "value": "317 (013DH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oFA43",
+          "name": "Drive Receive Time Over 5",
+          "value": "318 (013EH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oH",
+          "name": "Heatsink Overheat",
+          "value": "9 (0009H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oH1",
+          "name": "Heatsink Overheat",
+          "value": "10 (000AH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oH3",
+          "name": "Motor Overheat (PTC Input)",
+          "value": "29 (001DH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oH4",
+          "name": "Motor Overheat Fault (PTC Input)",
+          "value": "32 (0020H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oL1",
+          "name": "Motor Overload",
+          "value": "11 (000BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oL2",
+          "name": "Drive Overload",
+          "value": "12 (000CH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oL3",
+          "name": "Overtorque Detection 1",
+          "value": "13 (000DH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oL4",
+          "name": "Overtorque Detection 2",
+          "value": "14 (000EH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oL5",
+          "name": "Mechanical Weakening Detection 1",
+          "value": "68 (0044H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oL7",
+          "name": "High Slip Braking Overload",
+          "value": "43 (002BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oPr",
+          "name": "Keypad Connection Fault",
+          "value": "30 (001EH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "oS",
+          "name": "Overspeed",
+          "value": "24 (0018H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "ov",
+          "name": "Overvoltage",
+          "value": "8 (0008H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "PE1",
+          "name": "PLC Faults",
+          "value": "71 (0047H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "The communication option reported a fault; see the option card manual"
+        },
+        {
+          "code": "PE2",
+          "name": "PLC Faults",
+          "value": "72 (0048H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "The communication option reported a fault; see the option card manual"
+        },
+        {
+          "code": "PF",
+          "name": "Input Phase Loss",
+          "value": "27 (001BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Input phase loss, loose input wiring, unbalanced or unstable supply, worn bus capacitors"
+        },
+        {
+          "code": "PGo",
+          "name": "Encoder (PG) Feedback Loss",
+          "value": "26 (001AH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "rF",
+          "name": "Braking Resistor Fault",
+          "value": "78 (004EH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "rH",
+          "name": "Braking Resistor Overheat",
+          "value": "16 (0010H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "rr",
+          "name": "Dynamic Braking Transistor Fault",
+          "value": "15 (000FH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "SC",
+          "name": "Short Circuit/IGBT Failure",
+          "value": "5 (0005H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "SCF",
+          "name": "Safety Circuit Fault",
+          "value": "1039 (040FH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "SEr",
+          "name": "Speed Search Retries Exceeded",
+          "value": "59 (003BH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "STPo",
+          "name": "Motor Step-Out Detected",
+          "value": "55 (0037H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "TiM",
+          "name": "Keypad Time Not Set",
+          "value": "1025 (0401H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "UL3",
+          "name": "Undertorque Detection 1",
+          "value": "41 (0029H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "UL4",
+          "name": "Undertorque Detection 2",
+          "value": "42 (002AH)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "UL5",
+          "name": "Mechanical Weakening Detection 2",
+          "value": "69 (0045H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "Uv1",
+          "name": "DC Bus Undervoltage",
+          "value": "2 (0002H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle",
+          "causes": "Input phase loss, loose input terminals, unstable supply or power loss; worn bus capacitors (check U4-05)"
+        },
+        {
+          "code": "Uv2",
+          "name": "Control Power Undervoltage",
+          "value": "3 (0003H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "Uv3",
+          "name": "Soft Charge Answerback Fault",
+          "value": "4 (0004H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        },
+        {
+          "code": "(none)",
+          "name": "Hardware fault, includes oFx faults (Table 6.18 entry with no single keypad code)",
+          "value": "48 (0030H)",
+          "action": "Output off, motor coasts (some faults have a selectable stop method); fault output on; ALM/ERR LED steady",
+          "reset": "Fault reset with the Run command off: 0001H bit 3, the keypad reset key, an H1-xx = 14 input, or a power cycle"
+        }
+      ]
+    },
+    {
+      "name": "Minor faults and alarms (register 007FH)",
+      "codes": [
+        {
+          "code": "Uv",
+          "name": "Undervoltage",
+          "value": "1 (0001H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "Unstable supply, input phase loss, loose input wiring, power loss or worn bus capacitors"
+        },
+        {
+          "code": "ov",
+          "name": "Overvoltage",
+          "value": "2 (0002H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oH",
+          "name": "Heatsink Overheat",
+          "value": "3 (0003H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oH2",
+          "name": "External Overheat (H1-xx = B)",
+          "value": "4 (0004H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oL3",
+          "name": "Overtorque 1",
+          "value": "5 (0005H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oL4",
+          "name": "Overtorque 2",
+          "value": "6 (0006H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF",
+          "name": "FWD/REV Run Command Input Error",
+          "value": "7 (0007H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "bb",
+          "name": "Baseblock",
+          "value": "8 (0008H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "External baseblock input on S1-S7 stopped the output"
+        },
+        {
+          "code": "EF3",
+          "name": "External Fault (Terminal S3)",
+          "value": "9 (0009H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF4",
+          "name": "External Fault (Terminal S4)",
+          "value": "10 (000AH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF5",
+          "name": "External Fault (Terminal S5)",
+          "value": "11 (000BH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF6",
+          "name": "External Fault (Terminal S6)",
+          "value": "12 (000CH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF7",
+          "name": "External Fault (Terminal S7)",
+          "value": "13 (000DH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oS",
+          "name": "Overspeed",
+          "value": "16 (0010H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "dEv",
+          "name": "Speed Deviation",
+          "value": "17 (0011H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "PGo",
+          "name": "Encoder (PG) Feedback Loss",
+          "value": "18 (0012H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "CE",
+          "name": "Modbus Communication Error",
+          "value": "20 (0014H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "Same causes as the CE fault; shows as an alarm when H5-04 = 3 (Alarm Only)"
+        },
+        {
+          "code": "bUS",
+          "name": "Option Communication Error",
+          "value": "21 (0015H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "CALL",
+          "name": "Serial Comm Transmission Error (second number listed in Table 6.19)",
+          "value": "22 (0016H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "Comms wiring wrong, shorted or open, master program error, damaged port, or S2 terminator not ON at the last drive"
+        },
+        {
+          "code": "oL1",
+          "name": "Motor Overloaded (Table 6.19 only)",
+          "value": "23 (0017H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oL2",
+          "name": "Drive Overloaded (Table 6.19 only)",
+          "value": "24 (0018H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF0",
+          "name": "Option Card External Fault",
+          "value": "26 (001AH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "rUn",
+          "name": "Motor Switch during Run",
+          "value": "27 (001BH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "CALL",
+          "name": "Serial Comm Transmission Error",
+          "value": "29 (001DH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "Comms wiring wrong, shorted or open, master program error, damaged port, or S2 terminator not ON at the last drive"
+        },
+        {
+          "code": "UL3",
+          "name": "Undertorque Detection 1",
+          "value": "30 (001EH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "UL4",
+          "name": "Undertorque Detection 2",
+          "value": "31 (001FH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "SE",
+          "name": "Modbus Test Mode Error",
+          "value": "32 (0020H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "Modbus self-diagnostics (H1-xx = 67) started while the drive was running"
+        },
+        {
+          "code": "L24v",
+          "name": "Loss of External Power 24 Supply",
+          "value": "33 (0021H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oH3",
+          "name": "Motor Overheat (PTC Input)",
+          "value": "34 (0022H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "FbL",
+          "name": "PID Feedback Loss",
+          "value": "39 (0027H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "FbH",
+          "name": "Excessive PID Feedback",
+          "value": "40 (0028H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "CyPo",
+          "name": "Cycle Power to Accept Changes (Table 7.2 only)",
+          "value": "41 (0029H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "F6-15 = 1 did not reload the option parameters; cycle power"
+        },
+        {
+          "code": "dnE",
+          "name": "Drive Disabled",
+          "value": "42 (002AH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "A Drive Enable input (H1-xx = 6A) is off"
+        },
+        {
+          "code": "E5",
+          "name": "MECHATROLINK Watchdog Timer Error (Table 7.2 only)",
+          "value": "49 (0031H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "AEr",
+          "name": "Station Address Setting Error",
+          "value": "50 (0032H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)",
+          "causes": "Option card node address out of range (F6-10, F6-20 or F6-35)"
+        },
+        {
+          "code": "CyC",
+          "name": "MECHATROLINK CommCycleSettingErr",
+          "value": "51 (0033H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "HCA",
+          "name": "High Current Alarm",
+          "value": "52 (0034H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "LT-1",
+          "name": "Cooling Fan Maintenance Time",
+          "value": "53 (0035H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "LT-2",
+          "name": "Capacitor Maintenance Time",
+          "value": "54 (0036H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF1",
+          "name": "External Fault (Terminal S1)",
+          "value": "57 (0039H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EF2",
+          "name": "External Fault (Terminal S2)",
+          "value": "58 (003AH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "SToF",
+          "name": "Safe Torque OFF Hardware",
+          "value": "59 (003BH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "oL5",
+          "name": "Mechanical Weakening Detection 1",
+          "value": "61 (003DH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "UL5",
+          "name": "Mechanical Weakening Detection 2",
+          "value": "62 (003EH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "TrPC",
+          "name": "IGBT Maintenance Time (90%)",
+          "value": "66 (0042H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "LT-3",
+          "name": "SoftChargeBypassRelay MainteTime",
+          "value": "67 (0043H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "LT-4",
+          "name": "IGBT Maintenance Time (50%)",
+          "value": "68 (0044H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "boL",
+          "name": "Braking Transistor Overload",
+          "value": "69 (0045H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "PF",
+          "name": "Input Phase Loss (Table 7.2 only)",
+          "value": "71 (0047H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "dWAL",
+          "name": "DriveWorksEZ Alarm",
+          "value": "73 (0049H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "dWA2",
+          "name": "DriveWorksEZ Alarm 2",
+          "value": "74 (004AH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "dWA3",
+          "name": "DriveWorksEZ Alarm 3",
+          "value": "75 (004BH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "EP24v",
+          "name": "External Power 24V Supply",
+          "value": "129 (0081H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "bAT",
+          "name": "Keypad Battery Low Voltage",
+          "value": "133 (0085H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "CP1",
+          "name": "Comparator 1 Limit Error",
+          "value": "135 (0087H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "CP2",
+          "name": "Comparator 2 Limit Error",
+          "value": "136 (0088H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "TiM",
+          "name": "Keypad Time Not Set",
+          "value": "137 (0089H)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "bCE",
+          "name": "Bluetooth Communication Error",
+          "value": "138 (008AH)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        },
+        {
+          "code": "LoG",
+          "name": "Log Com Error (keypad micro SD logging, no Modbus number given)",
+          "action": "Drive keeps running (some alarms have a selectable stop method); ALM/ERR LED flashes",
+          "reset": "No fault reset needed; remove the cause (some alarms name their own fix, e.g. CyPo needs a power cycle)"
+        }
+      ]
+    },
+    {
+      "name": "Parameter setting errors (register 00BFH)",
+      "codes": [
+        {
+          "code": "oPE01",
+          "name": "Drive Capacity Setting Fault",
+          "value": "1 in 00BFH",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE02",
+          "name": "Parameter Range Setting Error",
+          "value": "2 in 00BFH",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE03",
+          "name": "Multi-Function Input Setting Err",
+          "value": "3 in 00BFH",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE05",
+          "name": "Run Cmd/Freq Ref Source Sel Err",
+          "value": "5 in 00BFH",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected",
+          "causes": "b1-01 or b1-02 = 3 (option card) with no option card fitted, or a pulse-train reference set up inconsistently"
+        },
+        {
+          "code": "oPE07",
+          "name": "Analog Input Selection Error",
+          "value": "7 in 00BFH",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE08",
+          "name": "Parameter Selection Error",
+          "value": "8 in 00BFH",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE09",
+          "name": "PID Control Selection Fault",
+          "value": "9 in 00BFH",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE10",
+          "name": "V/f Data Setting Error",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE11",
+          "name": "Carrier Frequency Setting Error",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE13",
+          "name": "Pulse Monitor Selection Error",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE16",
+          "name": "Energy Saving Constants Error",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        },
+        {
+          "code": "oPE33",
+          "name": "Digital Output Selection Error",
+          "action": "Drive will not run; no alarm output",
+          "reset": "Clears when the conflicting parameters are corrected"
+        }
+      ]
+    },
+    {
+      "name": "Auto-Tuning errors (keypad only)",
+      "codes": [
+        {
+          "code": "End1",
+          "name": "Excessive Rated Voltage Setting",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End2",
+          "name": "Iron Core Saturation Coefficient",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End3",
+          "name": "Rated Current Setting Alarm",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End4",
+          "name": "Adjusted Slip Calculation Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End5",
+          "name": "Resistance Tuning Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End6",
+          "name": "Leakage Inductance Alarm",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End7",
+          "name": "No-Load Current Alarm",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End8",
+          "name": "HFI Alarm",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "End9",
+          "name": "Initial Pole Detection Alarm",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-01",
+          "name": "Motor Data Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-02",
+          "name": "Drive in an Alarm State",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-03",
+          "name": "STOP Button was Pressed",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-04",
+          "name": "Resistance Tuning Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-05",
+          "name": "No-Load Current Alarm",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-08",
+          "name": "Rated Slip Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-09",
+          "name": "Acceleration Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-10",
+          "name": "Motor Direction Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-11",
+          "name": "Motor Speed Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-12",
+          "name": "Current Detection Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-13",
+          "name": "Leakage Inductance Alarm",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-14",
+          "name": "Motor Speed Error 2",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-15",
+          "name": "Torque Saturation Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-16",
+          "name": "Inertia ID Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-17",
+          "name": "Reverse Prohibited Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-18",
+          "name": "Back EMF Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-19",
+          "name": "PM Inductance Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-20",
+          "name": "Stator Resistance Error",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        },
+        {
+          "code": "Er-25",
+          "name": "HighFreq Inject Param Tuning Err",
+          "action": "Auto-Tuning stops, motor coasts; no alarm output",
+          "reset": "Remove the cause and run Auto-Tuning again"
+        }
+      ]
+    },
+    {
+      "name": "Keypad backup function errors (keypad only)",
+      "codes": [
+        {
+          "code": "CPEr",
+          "name": "Control Mode Mismatch",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "CPyE",
+          "name": "Error Writing Data",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "CSEr",
+          "name": "Control Mode Mismatch",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "dFPS",
+          "name": "Drive Model Mismatch",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "iFEr",
+          "name": "Communication Err",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "ndAT",
+          "name": "Model, VolClass, Capacity Mismatch",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "PWEr",
+          "name": "DWEZ Password Mismatch",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "rdEr",
+          "name": "Error Reading Data",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "vAEr",
+          "name": "Voltage Class, Capacity Mismatch",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        },
+        {
+          "code": "vFyE",
+          "name": "Parameters do not Match",
+          "action": "Keypad backup, restore or verify stops; no alarm output",
+          "reset": "Press a keypad key, fix the cause and repeat the operation"
+        }
+      ]
+    },
+    {
+      "name": "Status messages (not alarms)",
+      "codes": [
+        {
+          "code": "bUSy",
+          "name": "Busy",
+          "causes": "Parameter changed over Modbus is waiting for the Enter command, or the drive is still processing a setting"
+        },
+        {
+          "code": "CrST",
+          "name": "Remove RUN Command to Reset",
+          "causes": "Fault reset received while a Run command was active"
+        },
+        {
+          "code": "ovEr",
+          "name": "Too Many Parameters Changed",
+          "causes": "More than 150 parameters changed from default"
+        },
+        {
+          "code": "PASS",
+          "name": "Modbus Communication Test",
+          "causes": "Modbus self-test finished OK"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Values come from Tables 6.18 and 6.19 of SIEPC71061752C, converted from hex to decimal. Entries missing from those tables are taken from Table 7.2: E5 fault 0039H; E5 0031H, CyPo 0029H and PF 0047H alarms; oFA03/oFA04 0104H/0105H; oPr 001EH.",
+    "CPF00, CPF01 and CPF25 have no Modbus number in the manual. Table 6.18 also lists 0030H as a general hardware fault that includes oFx faults.",
+    "CALL appears in the alarm table as both 0016H and 001DH; Table 7.2 shows 001DH. The oL1/oL2 alarms (0017H/0018H) appear only in Table 6.19.",
+    "This list is for the GA500 only; do not decode GA500 numbers with the A1000 tables.",
+    "The fault pages say fault trace is not available for the CPF faults, dCE1/dCE2, oFA00 and Uv1-Uv3, yet Table 6.18 lists codes for most of them. Do not rely on U2/U3 history for these faults; read the keypad as well.",
+    "00BFH returns the xx of oPExx; the manual does not say whether two-digit numbers (oPE10 and up) are sent as decimal or hex, so only oPE01-oPE09 carry a value here. Check on site."
+  ],
+  "source": {
+    "title": "GA500 Drive Technical Reference (Versatile Compact Type)",
+    "doc_number": "SIEPC71061752C",
+    "url": "https://www.yaskawa.com/delegate/getAttachment?documentId=SIEPC71061752&cmd=documents&documentName=SIEPC71061752.pdf",
+    "pages": "Table 6.18 fault codes pp. 250-251; Table 6.19 alarm codes pp. 251-252; Table 6.16 status/fault registers pp. 238-249; Table 7.1 fault types p. 258; Table 7.2 code list pp. 259-263; fault details pp. 264-285; alarm details pp. 286-295; oPE pp. 296-300; Auto-Tuning pp. 301-304; backup errors pp. 305-306; reset Table 7.3 pp. 307-308; U2/U3 monitors pp. 466-469"
+  },
+  "updated": "2026-12-14"
+}

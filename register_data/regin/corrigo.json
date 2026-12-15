@@ -14,7 +14,8 @@
  "applies_to": "Regin Corrigo controllers running the pre-programmed ventilation (air handling unit) application, version 3.6 or later; not the heating or Exigo applications.",
  "summary": "The Regin Corrigo is a pre-programmed air handling unit controller whose ventilation application is reachable over EXOline, Modbus and BACnet. As a Modbus slave it publishes temperatures, pressures, flows and humidity as input registers, setpoints and manual/auto modes as holding registers, and alarm and I/O states as discrete inputs. Every value is a single 16-bit register; real values are sent multiplied by 10, except air flow (factor 1) and time settings (factor 100).",
  "transport": [
-  "RTU"
+  "RTU",
+  "TCP"
  ],
  "defaults": {
   "unit_id": 1,
@@ -47,7 +48,8 @@
   "Left out: weekly schedules (40040-40263, HH.MM x100), holiday dates, PID tuning, alarm delays, I/O assignment indexes, expansion-unit I/O, the real-time clock and the slave-drive tables in chapter 7.",
   "Printing errors in the source: the UAI3 and DO3 assignment registers are printed as 3040 and 3066 instead of 30040 and 30066 (neither is included here).",
   "Transport: the manual describes RTU framing only. It names Modbus TCP just as one possible physical layer in a general paragraph, so TCP is not listed here.",
-  "Terminology: the manual's introduction defines 'exhaust' and 'extract' the opposite way round from the register descriptions; the descriptions here follow the register rows and the 3.2 list, where point 9 is the extract (room return) air and point 20 the exhaust air."
+  "Terminology: the manual's introduction defines 'exhaust' and 'extract' the opposite way round from the register descriptions; the descriptions here follow the register rows and the 3.2 list, where point 9 is the extract (room return) air and point 20 the exhaust air.",
+  "Modbus TCP is available on the ...W models with the TCP/IP port (manual 3.6 pp. 15-16; variable list p. 8). Neither document prints a TCP port number."
  ],
  "registers": [
   {
@@ -2514,7 +2516,42 @@
    "To override an output, first set its mode register to Manual, then write the matching manual-output register.",
    "Configuration registers 40474-40478 (control mode, fan, heating, cooling and exchanger type) change how the whole unit runs; treat them as read-only outside commissioning.",
    "Air flow setpoints and readings are m3/h with no scaling, unlike every other Real value."
-  ]
+  ],
+  "startup": [
+   "Pick the port for the BMS: serial port 1 (isolated RS-485) or, on ...W models, the TCP/IP port (the 3.6 manual lists Modbus over RS485 or TCP/IP). Do not use a port set to 'Exp and freq/press' or used for frequency converters; there the Corrigo drives the converters over Modbus at fixed settings.",
+   "Log on at Admin level from the start display (Access rights > Log on). Lower levels cannot open all Configuration menus.",
+   "In Configuration > Communication set 'Modbus communication slave, port 1' to Active (the manual's menu example shows Not Active). Then set the Modbus address, speed and parity; the port function must be Slave.",
+   "Match the master: RTU, 8 data bits, the same address/baud/parity, and at most 47 registers per read. The Corrigo Modbus baud list stops at 9600.",
+   "First test read: FC 04 from 30001 (wire 0) for 3 registers. Outdoor temperature x10 is at wire 0, and run state at wire 2 should read 5 (Normal run) on a running unit or 0 (Stopped).",
+   "Add the sum alarms: FC 02 discrete inputs 10184 Sum alarm, 10185 A-alarm and 10186 B-alarm (wire 183-185).",
+   "First control write: holding 40368 Running mode air unit (wire 367) takes 0 manual off, 1 manual reduced speed, 2 manual normal speed, 3 auto (factory 3). Write it with FC 06 and read 30003 back.",
+   "If the BMS will start/stop the unit as an external signal, look at 40451 External control (wire 450): 0 extended run full speed, 1 external stop, 2 no external control (factory), 3 external stop with support control. The site decides which it uses."
+  ],
+  "field_notes": [
+   "Run state 30003 (wire 2) on Modbus: 0 stopped, 1 starting up, 2 starting reduced speed, 3 starting full speed, 4 starting normal run, 5 normal run, 6 support control heating, 7 support control cooling, 8 CO2 run, 9 night cooling, 10 full speed stop, 11 stopping fan.",
+   "Alarm priorities are A, B, C or not active, set per alarm number under Configuration > Alarm settings. A- and B-alarms stay latched until acknowledged; C-alarms clear themselves when the cause goes away.",
+   "An alarm with the stop function active stops the unit, and the unit restarts by itself once the alarm is acknowledged. For electric-heater overheat and water-coil frost protection the program forces the stop function on even if someone sets it to inactive.",
+   "Acknowledge over Modbus in two ways: coil 00003 (wire 2) acknowledges all alarms, or write the alarm number (1-125, from the manual's alarm list) to 40400 (wire 399) to acknowledge one alarm. 40401 (wire 400) blocks and 40402 (wire 401) unblocks by number. All three default to 255.",
+   "Many factory priorities are '-' (not active), including alarms 91-125 (extra sensor limits, extra alarm inputs, motor controls) and alarms 9, 14, 17, 18, 28, 31 and 32. They stay inactive until someone gives them a priority under Configuration > Alarm settings.",
+   "Corrigo can drive Vacon, Lenze, Omron, Emerson, LS, EBM, Danfoss, ABB and ECBlue fan drives over Modbus. That port runs as master at fixed settings (9600, 1 stop bit, no parity, drive addresses 1-4) and cannot also serve the BMS.",
+   "Outputs are overridden by putting their mode register in manual and then writing the matching manual-set register. A forgotten manual mode shows up as alarms 35-47 or 85 (class C), so poll those to catch leftover overrides.",
+   "The communication menu picture on manual p. 104 shows 'Two stop bits: Yes' next to text saying only one stop bit can be used. Set the master to 1 stop bit and confirm with a test read."
+  ],
+  "sources": [
+   {
+    "title": "Corrigo ventilation - List of network variables for EXOline, Modbus and BACnet communication (from version 3.6)",
+    "doc_number": "Revision 20 (2016-07)",
+    "url": "https://www.regincontrols.com/globalassets/pimmediafiles/documents/corrigo_ventilation_variables_for_exoline_modbus_and_bacnet_3.6_manu_en.pdf",
+    "pages": "p. 4 (signal types, function codes); p. 8 (message gap, scale factors, 47 registers); p. 10 (slave address, RTU, writing via manual mode); p. 12 (coil 00003 acknowledge all); p. 13 (30003 run state codes); p. 19 (alarm status legend 0-3); p. 47 (40368 running mode air unit); p. 51 (alarm acknowledge/block/unblock by number, default 255); p. 54 (40451 external control); p. 69 (10184-10186 sum alarms)"
+   },
+   {
+    "title": "Manual Corrigo Ventilation (application version 3.6)",
+    "doc_number": "revision V",
+    "url": "https://www.regincontrols.com/globalassets/pimmediafiles/documents/corrigo_ventilation_3.6_manu_en.pdf",
+    "pages": "p. 9 (port mode Slave per port); pp. 15-16 (communication spec, Modbus via RS485 or TCP/IP, ...W TCP/IP option); p. 52 (alarm handling, A/B/C priorities, acknowledge/reset rules, stop function); pp. 57-58 (access levels, log on); pp. 99-103 (alarm setting, alarm list 1-125 with factory priorities); pp. 104-105 (Modbus slave activation, port functions, frequency converters on Modbus)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "verified": {
   "date": "2026-10-24",

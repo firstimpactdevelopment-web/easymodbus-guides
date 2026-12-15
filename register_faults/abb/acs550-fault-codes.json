@@ -1,0 +1,602 @@
+{
+  "slug": "acs550-fault-codes",
+  "title": "ABB ACS550 fault and alarm codes",
+  "short_title": "ACS550 fault codes",
+  "controller": "ACS550-01 and ACS550-U1 general purpose drives (embedded Modbus RTU)",
+  "applies_to": [
+    "acs550"
+  ],
+  "summary": "The ACS550 numbers faults 1-38 plus system errors 101-299 and parameter-conflict faults 1000-1016; alarms are 2001-2028. Faults trip the drive and stay until reset from the panel, a digital input or serial link (1604), automatically (group 31) or by power-off; faults shown with a flashing red LED need power off for 5 minutes. Alarms only warn.",
+  "reading": [
+    "Last fault: 0401 LAST FAULT at 40401 (wire 400) returns the fault number; 0 = history cleared. 0412 PREVIOUS FAULT 1 (40412, wire 411) and 0413 PREVIOUS FAULT 2 (40413, wire 412) hold older faults.",
+    "Active faults as bits: 0305-0307 FAULT WORD 1-3 at 40305-40307 (wire 304-306); alarms as bits: 0308-0309 ALARM WORD 1-2 at 40308-40309 (wire 307-308). Alarm bits stay set until 0 is written to the whole word.",
+    "ABB DRV profiles: status word 40004 (wire 3) bit 3 TRIPPED and bit 7 ALARM, also readable as discrete inputs 10004 (wire 3) and 10008 (wire 7). With the DCU profile those discrete inputs mean other things.",
+    "Reset over Modbus: with 1604 FAULT RESET SEL = 8 (COMM), raise control word 40001 (wire 0) bit 7 from 0 to 1. If a start command is still active the drive may restart right after the reset."
+  ],
+  "registers": [
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 400,
+      "use": "0401 Last fault (fault number)"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 411,
+      "use": "0412 Previous fault 1"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 412,
+      "use": "0413 Previous fault 2"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 304,
+      "use": "0305 Fault word 1"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 305,
+      "use": "0306 Fault word 2"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 306,
+      "use": "0307 Fault word 3"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 307,
+      "use": "0308 Alarm word 1 (write 0 to clear)"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 308,
+      "use": "0309 Alarm word 2 (write 0 to clear)"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 3,
+      "use": "Status word: bit 3 TRIPPED, bit 7 ALARM"
+    },
+    {
+      "model": "acs550",
+      "table": "discrete_input",
+      "address": 3,
+      "use": "Status bit 3 TRIPPED (ABB DRV profiles)"
+    },
+    {
+      "model": "acs550",
+      "table": "discrete_input",
+      "address": 7,
+      "use": "Status bit 7 ALARM (ABB DRV profiles)"
+    },
+    {
+      "model": "acs550",
+      "table": "holding_register",
+      "address": 0,
+      "use": "Control word: bit 7 RESET on 0->1 edge"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Faults",
+      "codes": [
+        {
+          "code": "1",
+          "name": "OVERCURRENT",
+          "value": "1",
+          "action": "Trip; 0305 bit 0",
+          "causes": "Motor load too high, accel time too short (2202/2205), faulty motor or cables."
+        },
+        {
+          "code": "2",
+          "name": "DC OVERVOLT",
+          "value": "2",
+          "action": "Trip; 0305 bit 1",
+          "causes": "Supply transients, decel too short (2203/2206), undersized brake chopper, overvoltage controller (2005) off."
+        },
+        {
+          "code": "3",
+          "name": "DEV OVERTEMP",
+          "value": "3",
+          "action": "Trip; 0305 bit 2",
+          "causes": "Heatsink at 115 °C (R1-R4) or 125 °C (R5, R6): fan, air flow, dust, ambient, load."
+        },
+        {
+          "code": "4",
+          "name": "SHORT CIRC",
+          "value": "4",
+          "action": "Trip; 0305 bit 3",
+          "causes": "Short circuit in motor or motor cables; supply disturbances."
+        },
+        {
+          "code": "6",
+          "name": "DC UNDERVOLT",
+          "value": "6",
+          "action": "Trip; 0305 bit 5",
+          "causes": "Missing supply phase, blown fuse or low mains."
+        },
+        {
+          "code": "7",
+          "name": "AI1 LOSS",
+          "value": "7",
+          "action": "Trip; 0305 bit 6",
+          "causes": "AI1 below 3021 AI1 FAULT LIMIT; see 3001."
+        },
+        {
+          "code": "8",
+          "name": "AI2 LOSS",
+          "value": "8",
+          "action": "Trip; 0305 bit 7",
+          "causes": "AI2 below 3022 AI2 FAULT LIMIT; see 3001."
+        },
+        {
+          "code": "9",
+          "name": "MOT OVERTEMP",
+          "value": "9",
+          "action": "Trip; 0305 bit 8",
+          "causes": "Motor too hot by estimate (3005-3009) or sensor (group 35)."
+        },
+        {
+          "code": "10",
+          "name": "PANEL LOSS",
+          "value": "10",
+          "action": "Trip; 0305 bit 9",
+          "causes": "Panel link lost while the panel controls the drive; see 3002."
+        },
+        {
+          "code": "11",
+          "name": "ID RUN FAIL",
+          "value": "11",
+          "action": "Trip; 0305 bit 10",
+          "causes": "Motor ID run did not complete; check connections and 9905-9909."
+        },
+        {
+          "code": "12",
+          "name": "MOTOR STALL",
+          "value": "12",
+          "action": "Trip; 0305 bit 11",
+          "causes": "Motor or process stall; load, motor size, 3010-3012."
+        },
+        {
+          "code": "14",
+          "name": "EXT FAULT 1",
+          "value": "14",
+          "action": "Trip; 0305 bit 13",
+          "causes": "Digital input set in 3003 EXTERNAL FAULT 1 is active."
+        },
+        {
+          "code": "15",
+          "name": "EXT FAULT 2",
+          "value": "15",
+          "action": "Trip; 0305 bit 14",
+          "causes": "Digital input set in 3004 EXTERNAL FAULT 2 is active."
+        },
+        {
+          "code": "16",
+          "name": "EARTH FAULT",
+          "value": "16",
+          "action": "Trip; 0305 bit 15",
+          "causes": "Possible ground fault in motor or cable; see 3028 level, 3023 WIRING FAULT, 3017 EARTH FAULT."
+        },
+        {
+          "code": "18",
+          "name": "THERM FAIL",
+          "value": "18",
+          "action": "Trip; 0306 bit 1",
+          "causes": "Internal temperature thermistor open or shorted."
+        },
+        {
+          "code": "19",
+          "name": "OPEX LINK",
+          "value": "19",
+          "action": "Trip; 0306 bit 2",
+          "causes": "Fiber link fault between control and OINT boards."
+        },
+        {
+          "code": "20",
+          "name": "OPEX PWR",
+          "value": "20",
+          "action": "Trip; 0306 bit 3",
+          "causes": "Very low voltage on the OINT power supply."
+        },
+        {
+          "code": "21",
+          "name": "CURR MEAS",
+          "value": "21",
+          "action": "Trip; 0306 bit 4",
+          "causes": "Current measurement out of range."
+        },
+        {
+          "code": "22",
+          "name": "SUPPLY PHASE",
+          "value": "22",
+          "action": "Trip; 0306 bit 5",
+          "causes": "DC link ripple too high: missing phase or blown fuse."
+        },
+        {
+          "code": "23",
+          "name": "ENCODER ERR",
+          "value": "23",
+          "action": "Trip; 0306 bit 6",
+          "causes": "No valid encoder signal: wiring, OTAC-01 module, 5001 PULSE NR, 5002."
+        },
+        {
+          "code": "24",
+          "name": "OVERSPEED",
+          "value": "24",
+          "action": "Trip; 0306 bit 7",
+          "causes": "Speed above 120 % of the larger of 2001/2002."
+        },
+        {
+          "code": "26",
+          "name": "DRIVE ID",
+          "value": "26",
+          "action": "Trip; 0306 bit 9",
+          "causes": "Configuration block drive ID invalid (internal)."
+        },
+        {
+          "code": "27",
+          "name": "CONFIG FILE",
+          "value": "27",
+          "action": "Trip; 0306 bit 10",
+          "causes": "Internal configuration file error."
+        },
+        {
+          "code": "28",
+          "name": "SERIAL 1 ERR",
+          "value": "28",
+          "action": "Trip; 0306 bit 11",
+          "causes": "Fieldbus timeout: master down, poor connection or noise, 3018/3019 settings, group 53."
+        },
+        {
+          "code": "29",
+          "name": "EFB CON FILE",
+          "value": "29",
+          "action": "Trip; 0306 bit 12",
+          "causes": "Error reading the embedded fieldbus configuration file."
+        },
+        {
+          "code": "30",
+          "name": "FORCE TRIP",
+          "value": "30",
+          "action": "Trip; 0306 bit 13",
+          "causes": "Trip forced by the fieldbus."
+        },
+        {
+          "code": "31",
+          "name": "EFB 1",
+          "value": "31",
+          "action": "0307 bit 0",
+          "causes": "Reserved for the EFB protocol; not used with Modbus."
+        },
+        {
+          "code": "32",
+          "name": "EFB 2",
+          "value": "32",
+          "action": "0307 bit 1",
+          "causes": "Reserved for the EFB protocol; not used with Modbus."
+        },
+        {
+          "code": "33",
+          "name": "EFB 3",
+          "value": "33",
+          "action": "0307 bit 2",
+          "causes": "Reserved for the EFB protocol; not used with Modbus."
+        },
+        {
+          "code": "34",
+          "name": "MOTOR PHASE",
+          "value": "34",
+          "action": "Trip; 0306 bit 14",
+          "causes": "A motor phase is lost: motor, cable or thermal relay."
+        },
+        {
+          "code": "35",
+          "name": "OUTP WIRING",
+          "value": "35",
+          "action": "Trip; 0306 bit 15",
+          "causes": "Supply cable connected to the motor terminals; 3023 can disable it."
+        },
+        {
+          "code": "36",
+          "name": "INCOMPATIBLE SW",
+          "value": "36",
+          "action": "Trip; 0307 bit 3",
+          "causes": "Loaded software not compatible with the drive."
+        },
+        {
+          "code": "37",
+          "name": "CB OVERTEMP",
+          "value": "37",
+          "action": "Trip; 0305 bit 12",
+          "causes": "Control board above 88 °C: ambient, fan, air flow. Not for OMIO boards."
+        },
+        {
+          "code": "38",
+          "name": "USER LOAD CURVE",
+          "value": "38",
+          "action": "Trip; 0307 bit 4",
+          "causes": "3701 condition held longer than 3703 USER LOAD C TIME."
+        },
+        {
+          "code": "101...199",
+          "name": "SYSTEM ERROR",
+          "value": "101-199",
+          "action": "Trip; 0307 bits 10-14",
+          "causes": "Internal drive error; report the number to ABB."
+        },
+        {
+          "code": "201...299",
+          "name": "SYSTEM ERROR",
+          "value": "201-299",
+          "action": "Trip; 0307 bits 10-14",
+          "causes": "System error; report the number to ABB."
+        }
+      ]
+    },
+    {
+      "name": "Faults: parameter setting conflicts",
+      "codes": [
+        {
+          "code": "1000",
+          "name": "PAR HZRPM",
+          "value": "1000",
+          "action": "0307 bit 15",
+          "causes": "Speed/frequency limits inconsistent (2001/2002, 2007/2008 vs 9907/9908)."
+        },
+        {
+          "code": "1001",
+          "name": "PAR PFC REF NEG",
+          "value": "1001",
+          "action": "0307 bit 15",
+          "causes": "2007 MINIMUM FREQ negative while 8123 PFC ENABLE active."
+        },
+        {
+          "code": "1003",
+          "name": "PAR AI SCALE",
+          "value": "1003",
+          "action": "0307 bit 15",
+          "causes": "1301 > 1302 or 1304 > 1305."
+        },
+        {
+          "code": "1004",
+          "name": "PAR AO SCALE",
+          "value": "1004",
+          "action": "0307 bit 15",
+          "causes": "1504 > 1505 or 1510 > 1511."
+        },
+        {
+          "code": "1005",
+          "name": "PAR PCU 2",
+          "value": "1005",
+          "action": "0307 bit 15",
+          "causes": "Motor nominal kVA/power inconsistent (9905, 9906, 9909)."
+        },
+        {
+          "code": "1006",
+          "name": "PAR EXT RO",
+          "value": "1006",
+          "action": "0307 bit 15",
+          "causes": "Relays 4-6 (1410-1412) set without the extension relay module."
+        },
+        {
+          "code": "1007",
+          "name": "PAR FIELDBUS MISSING",
+          "value": "1007",
+          "action": "0307 bit 15",
+          "causes": "A parameter set to COMM while 9802 COMM PROT SEL = 0."
+        },
+        {
+          "code": "1008",
+          "name": "PAR PFC MODE",
+          "value": "1008",
+          "action": "0307 bit 15",
+          "causes": "9904 must be 3 (SCALAR:FREQ) when 8123 PFC ENABLE is on."
+        },
+        {
+          "code": "1009",
+          "name": "PAR PCU 1",
+          "value": "1009",
+          "action": "0307 bit 15",
+          "causes": "Motor nominal frequency/speed inconsistent (9907, 9908)."
+        },
+        {
+          "code": "1012",
+          "name": "PAR PFC IO 1",
+          "value": "1012",
+          "action": "0307 bit 15",
+          "causes": "Not enough relays set for PFC, or conflict with 8117/8118."
+        },
+        {
+          "code": "1013",
+          "name": "PAR PFC IO 2",
+          "value": "1013",
+          "action": "0307 bit 15",
+          "causes": "8127 MOTORS does not match the PFC relays in group 14."
+        },
+        {
+          "code": "1014",
+          "name": "PAR PFC IO 3",
+          "value": "1014",
+          "action": "0307 bit 15",
+          "causes": "No interlock digital input available for each PFC motor (8120, 8127)."
+        },
+        {
+          "code": "1016",
+          "name": "PAR USER LOAD C",
+          "value": "1016",
+          "action": "0307 bit 15",
+          "causes": "User load curve points 3704-3718 not in rising order or low above high."
+        }
+      ]
+    },
+    {
+      "name": "Alarms",
+      "codes": [
+        {
+          "code": "2001",
+          "name": "OVERCURRENT",
+          "action": "0308 bit 0",
+          "causes": "Current limit controller active."
+        },
+        {
+          "code": "2002",
+          "name": "OVERVOLTAGE",
+          "action": "0308 bit 1",
+          "causes": "Overvoltage controller active."
+        },
+        {
+          "code": "2003",
+          "name": "UNDERVOLTAGE",
+          "action": "0308 bit 2",
+          "causes": "Undervoltage controller active."
+        },
+        {
+          "code": "2004",
+          "name": "DIR LOCK",
+          "action": "0308 bit 3",
+          "causes": "Direction change not allowed by 1003."
+        },
+        {
+          "code": "2005",
+          "name": "IO COMM",
+          "action": "0308 bit 4",
+          "causes": "Fieldbus timeout (3018/3019, group 51/53, wiring)."
+        },
+        {
+          "code": "2006",
+          "name": "AI1 LOSS",
+          "action": "0308 bit 5",
+          "causes": "AI1 lost or below 3021."
+        },
+        {
+          "code": "2007",
+          "name": "AI2 LOSS",
+          "action": "0308 bit 6",
+          "causes": "AI2 lost or below 3022."
+        },
+        {
+          "code": "2008",
+          "name": "PANEL LOSS",
+          "action": "0308 bit 7",
+          "causes": "Panel link lost while panel has control."
+        },
+        {
+          "code": "2009",
+          "name": "DEVICE OVERTEMP",
+          "action": "0308 bit 8",
+          "causes": "Heatsink hot: 100 °C (R1-R4) or 110 °C (R5, R6)."
+        },
+        {
+          "code": "2010",
+          "name": "MOTOR TEMP",
+          "action": "0308 bit 9",
+          "causes": "Motor hot by estimate or sensor."
+        },
+        {
+          "code": "2012",
+          "name": "MOTOR STALL",
+          "action": "0308 bit 11",
+          "causes": "Motor in stall region."
+        },
+        {
+          "code": "2013",
+          "name": "AUTORESET",
+          "action": "0308 bit 12; not shown on relay outputs",
+          "causes": "Automatic fault reset about to happen (group 31)."
+        },
+        {
+          "code": "2014",
+          "name": "AUTOCHANGE",
+          "action": "0308 bit 13; not shown on relay outputs",
+          "causes": "PFC autochange active."
+        },
+        {
+          "code": "2015",
+          "name": "PFC I LOCK",
+          "action": "0308 bit 14",
+          "causes": "PFC interlocks active."
+        },
+        {
+          "code": "2018",
+          "name": "PID SLEEP",
+          "action": "0309 bit 1; not shown on relay outputs",
+          "causes": "PID sleep active; motor may start when it ends (4022-4026, 4122-4126)."
+        },
+        {
+          "code": "2019",
+          "name": "ID RUN",
+          "action": "0309 bit 2",
+          "causes": "ID run in progress."
+        },
+        {
+          "code": "2021",
+          "name": "START ENABLE 1 MISSING",
+          "action": "0309 bit 4",
+          "causes": "Start enable 1 signal missing (1608)."
+        },
+        {
+          "code": "2022",
+          "name": "START ENABLE 2 MISSING",
+          "action": "0309 bit 5",
+          "causes": "Start enable 2 signal missing (1609)."
+        },
+        {
+          "code": "2023",
+          "name": "EMERGENCY STOP",
+          "action": "0309 bit 6",
+          "causes": "Emergency stop activated."
+        },
+        {
+          "code": "2024",
+          "name": "ENCODER ERROR",
+          "action": "0309 bit 7",
+          "causes": "No valid encoder signal."
+        },
+        {
+          "code": "2025",
+          "name": "FIRST START",
+          "action": "0309 bit 8",
+          "causes": "First start motor evaluation after motor data change."
+        },
+        {
+          "code": "2027",
+          "name": "USER LOAD CURVE",
+          "action": "0309 bit 10",
+          "causes": "3701 condition held for half of 3703 time."
+        },
+        {
+          "code": "2028",
+          "name": "START DELAY",
+          "action": "0309 bit 11",
+          "causes": "Start delay (2113) running."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Fault names read from 0401 or the panel's fault logger may be shorter than the names in this list.",
+    "0307 bits 10-14 are all 'System error' and bit 15 is 'Param. setting fault'; read 0401 for the exact number.",
+    "Wrong panel type connected shows UNKNOWN DRIVE TYPE on the panel; it has no fault number.",
+    "Rows the manual marks as reserved or obsolete (5, 13, 17, 25, 1002, 1010/1011, 1015, 2011, 2016/2017, 2020, 2026) are left out.",
+    "The basic control panel also shows its own A5xxx alarms (codes 5001-5092, manual pp. 269-270). They are panel messages with no Modbus register, so they are not listed here."
+  ],
+  "source": {
+    "title": "ACS550-01/U1 User's Manual",
+    "doc_number": "3AFE64804588 (3AUA0000001418) Rev H",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=3AFE64804588&LanguageCode=en&DocumentPartId=1&Action=Launch",
+    "pages": "Diagnostics pp. 259-270 (fault listing pp. 260-265, fault resetting and history pp. 265-266, alarm listing pp. 267-269, panel alarm codes pp. 269-270); fault and alarm word bits p. 113; 0401 p. 114; EFB fault queue p. 212; EFB faults 28 and 31-33 p. 214; 1604 p. 208"
+  },
+  "updated": "2026-12-14"
+}

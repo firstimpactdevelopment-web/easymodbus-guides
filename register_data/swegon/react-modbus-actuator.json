@@ -388,7 +388,49 @@
     ],
     "gotchas": [
       "Flow units (l/s or m³/h) follow register 201."
-    ]
+    ],
+    "startup": [
+      "Read the actuator type on its label before using this map. The 2018 sheet covers 309C-024-150-MB/SL8/ST15/SWE and 227VM-024-**-MB/SWE. Current REACT GMB dampers use other Gruner actuators (327VM, 309VM, GT-VM, GUAC) with a newer register document whose codings differ.",
+      "Wire the bus and fit the 120 ohm termination yourself: the 2018 sheet lists it as external. For reference, the current REACT M GMB instructions show terminals 1-2 for 24 V AC/DC, A = Modbus -CA and B = Modbus +CB.",
+      "Set address and line settings on the actuator. The current REACT M GMB instructions describe it: in the address menu turn the Edit wheel to set 1-247, then turn past the '+' end stop until '2' shows to reach the second level and pick the communication setting by display number (1-24).",
+      "Match the master to that setting. Factory setting is display 14 (19200, 8E1) on the 227VM and display 24 (38400, 8N1) on the 309C. Use FC 03 for reads and FC 06 for writes; FC 16 is not implemented.",
+      "First test read: FC 03 holding registers 0-7 in one block. Register 3 Device ID should read 1 (standard actuator), 2 (VAV) or 3 (fire damper); register 103 gives the software version.",
+      "Choose where the set point comes from with register 122: 0 = analog input 1 with analog feedback, 1 = set point via Modbus register 0 with analog feedback, 2 = set point via register 0 scaled between min and max flow with feedback in register 10, 3 = analog set point with feedback in register 10. The site decides which mode it uses.",
+      "Set the flow unit (201: 0 = l/s, 1 = m3/h), the flow limits (105/106 in %, 120/121 absolute) and the bus-fail action (108) once at commissioning.",
+      "First control write: write register 0 Set point (0-10000 = 0-100 %) with FC 06, then follow register 4 Relative position and 6 Relative flow until they settle."
+    ],
+    "field_notes": [
+      "The setting number shown on the display is one higher than the value stored in the actuator: display 14 (19200, even, 1 stop) is stored value 13, and display 24 (38400, none, 1 stop) is stored value 23. Use the display number when following the sheet.",
+      "Settings 19-24 (no parity, 1 stop bit) are not Modbus standard and only exist on actuators whose label number is 1160984-01-17/20 (year 17 week 20) or later. Older actuators offer settings 1-18 only.",
+      "On the 2018 actuators, register 1 Override control uses 0 = override not available, 1 open, 2 close, 3 min, 4 max. The 2024 Gruner document for the newer actuators uses 0 = auto mode and adds 5-8 (intermediate flow, rapid open, rapid close, stop). Do not copy one coding onto the other generation.",
+      "Register 2 Command takes 1 to start an adaption run and 4 to reset the controller (0, 2 and 3 are unused). These are one-shot service commands.",
+      "Bus-fail coding also changed. In the 2018 sheet, register 108 uses 0 = no monitoring, 1 = close, 2 = open after 120 s without traffic. In the 2024 document for the newer actuators, 0 = keep the last set point, 1 close, 2 open, 3 min, 4 intermediate, 5 max, and register 109 sets the timeout in seconds.",
+      "Swegon's 2024 Gruner document says, for the newer GMB actuators, that registers above 100 are stored permanently and allow at most 1 million writes. Write limits, units, mode and address once at commissioning, not from a cyclic BMS write.",
+      "The 2018 sheet lists 'register address are read only' under both exception 02 and 03; register 0 is read-only while register 122 is 0. Exception 03 is also used for a wrong register count, and 06 means the actuator is busy with a long command.",
+      "When an actuator does not answer, Swegon's checklist is: power present, bus wiring, communication setting, and a unique address. Settings 1-3 and 19 also limit a read to 8 registers, so a long block read fails at low baud rates.",
+      "On the REACT M GMB, forced/test mode set from the display switches itself off after 10 hours. A damper that goes back to its BMS set point after a site visit has simply timed out of test mode."
+    ],
+    "sources": [
+      {
+        "title": "REACT Modbus",
+        "doc_number": "sheet dated 2018-11-08",
+        "url": "https://www.swegon.com/siteassets/_products-documents-archive/flow-control/demand-controlled-ventilation/_en/reacta_modbus-m.pdf",
+        "pages": "p. 1 (protocol, byte formats, 120 ohm external, delay, setting 14, FC 03/06); p. 2 (registers 0-10, override/command/device ID codings); p. 3 (registers 103-130, bus fail, mode 122); p. 4 (register 201, exception codes, communication setting table with display numbers and footnotes)"
+      },
+      {
+        "title": "REACT Gruner - Modbus settings",
+        "doc_number": "dated 30/01/2024",
+        "url": "https://www.swegon.com/globalassets/digizuite/10898-en-react_gruner_modbus_installation_en.pdf",
+        "pages": "p. 2-3 (REACT V GMB: actuator types 327VM, default address 1, register 1 forced control 0-8, permanent registers above 100 with write limit, register 108 coding 0-5 and 109 timeout); p. 8-9 (REACT M GMB: Adr function, 24 settings, permanent-register note)"
+      },
+      {
+        "title": "REACT M GMB - Instructions for Use",
+        "doc_number": "dated 31/07/2025",
+        "url": "https://www.swegon.com/globalassets/digizuite/10715-en-reactmgmb_a_iommanual_en.pdf",
+        "pages": "p. 6 (wiring: 1-2 supply 24 V, A = Modbus -CA, B = Modbus +CB); p. 7-8 (display, Function and Edit wheels, Mode menu: 0-10 V / 2-10 V / bus, test mode ends after 10 h); p. 9 (How to use Modbus: address 1-247, second level for settings); p. 10 (troubleshooting no communication)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-19",

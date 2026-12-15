@@ -1,0 +1,987 @@
+{
+  "slug": "corrigo-alarm-codes",
+  "title": "Regin Corrigo ventilation alarm list",
+  "short_title": "Corrigo alarm list",
+  "controller": "Regin Corrigo with the ventilation application 3.6",
+  "applies_to": [
+    "corrigo"
+  ],
+  "summary": "The Corrigo ventilation application numbers its alarms 1-125. Each alarm has a priority set on site (A, B, C or not active; factory values shown below) and an optional stop function. A- and B-alarms latch until acknowledged, C-alarms clear themselves, and alarms can be acknowledged, blocked and unblocked by number over Modbus.",
+  "reading": [
+    "Sum alarms: discrete inputs 10184 Sum alarm (any A or B), 10185 A-alarm and 10186 B-alarm (B or C), wire addresses 183-185, FC 02.",
+    "Single alarms: each alarm number has an alarm discrete input (0 = no alarm, 1 = alarm), starting at 10033 for alarm 1 (wire 32). The addresses do not follow the alarm number all the way (alarm 101 is at 10187), so take each one from the variable list pp. 61-69; the map carries the most used ones. Per-alarm status input registers (from 30071) use 0 not used, 1 normal, 2 blocked, 3 acknowledged.",
+    "Acknowledge all: write 1 to coil 00003 (wire 2) with FC 05. Acknowledge one alarm: write its number to holding 40400 (wire 399). Block / unblock one alarm: write its number to 40401 / 40402 (wire 400 / 401). These registers sit at 255 when idle.",
+    "Alarm numbers are not returned in a register; they are the numbers used for the acknowledge/block registers and on the display alarm list."
+  ],
+  "registers": [
+    {
+      "model": "corrigo",
+      "table": "discrete_input",
+      "address": 183,
+      "use": "Sum alarm (any A or B)"
+    },
+    {
+      "model": "corrigo",
+      "table": "discrete_input",
+      "address": 184,
+      "use": "A-alarm present"
+    },
+    {
+      "model": "corrigo",
+      "table": "discrete_input",
+      "address": 185,
+      "use": "B-alarm present (B or C)"
+    },
+    {
+      "model": "corrigo",
+      "table": "discrete_input",
+      "address": 32,
+      "use": "Alarm 1 (first of the per-alarm inputs)"
+    },
+    {
+      "model": "corrigo",
+      "table": "coil",
+      "address": 2,
+      "use": "Acknowledge all alarms"
+    },
+    {
+      "model": "corrigo",
+      "table": "holding_register",
+      "address": 399,
+      "use": "Acknowledge alarm by number"
+    },
+    {
+      "model": "corrigo",
+      "table": "holding_register",
+      "address": 400,
+      "use": "Block alarm by number"
+    },
+    {
+      "model": "corrigo",
+      "table": "holding_register",
+      "address": 401,
+      "use": "Unblock alarm by number"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Equipment, guards and temperature alarms (1-30)",
+      "codes": [
+        {
+          "code": "1",
+          "name": "Malfunction supply air fan",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Supply air fan malfunction signal"
+        },
+        {
+          "code": "2",
+          "name": "Malfunction extract air fan",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Extract air fan malfunction signal"
+        },
+        {
+          "code": "3",
+          "name": "Malfunction P1 heater",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Heating circuit pump malfunction"
+        },
+        {
+          "code": "4",
+          "name": "Malfunction P1 cooler",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Cooling circuit pump malfunction"
+        },
+        {
+          "code": "5",
+          "name": "Malfunction P1 exchanger",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Pump of a liquid-coupled exchanger malfunction"
+        },
+        {
+          "code": "6",
+          "name": "Filter alarm 1",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Filter guard pressure switch or analogue filter guard tripped (analogue guard may be flow dependent)"
+        },
+        {
+          "code": "7",
+          "name": "Flow guard",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Flow switch tripped"
+        },
+        {
+          "code": "8",
+          "name": "External frost guard",
+          "action": "Factory priority: A-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "External frost protection thermostat tripped"
+        },
+        {
+          "code": "9",
+          "name": "Deicing pressure guard",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Exchanger de-icing pressure switch tripped"
+        },
+        {
+          "code": "10",
+          "name": "Fire alarm",
+          "action": "Factory priority: A-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Fire alarm input active"
+        },
+        {
+          "code": "11",
+          "name": "External switch",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "External switch input active"
+        },
+        {
+          "code": "12",
+          "name": "External alarm",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "External alarm input active"
+        },
+        {
+          "code": "13",
+          "name": "Supply air control error",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Supply air temperature too far from set point for too long"
+        },
+        {
+          "code": "14",
+          "name": "Humidity control error",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Room humidity too far from set point"
+        },
+        {
+          "code": "15",
+          "name": "High supply air temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Supply air temperature too high"
+        },
+        {
+          "code": "16",
+          "name": "Low supply air temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Supply air temperature too low"
+        },
+        {
+          "code": "17",
+          "name": "Supply air temp max limit",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Maximum supply air temperature limiting is active"
+        },
+        {
+          "code": "18",
+          "name": "Supply air temp min limit",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Minimum supply air temperature limiting is active"
+        },
+        {
+          "code": "19",
+          "name": "High room temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Room temperature too high during room control"
+        },
+        {
+          "code": "20",
+          "name": "Low room temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Room temperature too low during room control"
+        },
+        {
+          "code": "21",
+          "name": "High extract air temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Extract air temperature too high during extract air control"
+        },
+        {
+          "code": "22",
+          "name": "Low extract air temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Extract air temperature too low during extract air control"
+        },
+        {
+          "code": "23",
+          "name": "Electric heating is overheated",
+          "action": "Factory priority: A-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Electric heater high-limit switch tripped"
+        },
+        {
+          "code": "24",
+          "name": "Frost risk",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Frost protection is overriding the heating output"
+        },
+        {
+          "code": "25",
+          "name": "Low frost guard temp",
+          "action": "Factory priority: A-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Frost protection temperature below its limit"
+        },
+        {
+          "code": "26",
+          "name": "Low efficiency",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Heat exchanger efficiency below its limit"
+        },
+        {
+          "code": "27",
+          "name": "Sensor error outdoor temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "28",
+          "name": "Analogue deicing",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Exchanger de-icing started by the de-icing sensor"
+        },
+        {
+          "code": "29",
+          "name": "Rotation sentinel exchanger",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Exchanger rotation guard tripped"
+        },
+        {
+          "code": "30",
+          "name": "Malfunction fire damper",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Fire damper exercise test failed"
+        }
+      ]
+    },
+    {
+      "name": "Fan control, external operation and manual-mode alarms (31-48)",
+      "codes": [
+        {
+          "code": "31",
+          "name": "Supply air fan control error",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Supply air pressure too far from set point for too long"
+        },
+        {
+          "code": "32",
+          "name": "Extract air fan control error",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extract air pressure too far from set point for too long"
+        },
+        {
+          "code": "33",
+          "name": "Supply air fan external operation",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Supply fan run signal while the unit is stopped"
+        },
+        {
+          "code": "34",
+          "name": "Extract air fan external operation",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Extract fan run signal while the unit is stopped"
+        },
+        {
+          "code": "35",
+          "name": "Ventilation manual mode",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Unit is in manual mode"
+        },
+        {
+          "code": "36",
+          "name": "Manual supply air control",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Supply air temperature controller in manual"
+        },
+        {
+          "code": "37",
+          "name": "Manual supply air fan mode",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Supply air fan in manual"
+        },
+        {
+          "code": "38",
+          "name": "Manual supply air fan freq control",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Supply air fan output in manual"
+        },
+        {
+          "code": "39",
+          "name": "Manual extract air fan mode",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Extract air fan in manual"
+        },
+        {
+          "code": "40",
+          "name": "Manual extract air fan freq control",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Extract air fan output in manual"
+        },
+        {
+          "code": "41",
+          "name": "Manual heater control",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Heating output in manual"
+        },
+        {
+          "code": "42",
+          "name": "Manual exchanger control",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Exchanger output in manual"
+        },
+        {
+          "code": "43",
+          "name": "Manual cooler control",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Cooling output in manual"
+        },
+        {
+          "code": "44",
+          "name": "Manual P1 heater",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Heating pump in manual"
+        },
+        {
+          "code": "45",
+          "name": "Manual P1 exchanger",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Exchanger pump in manual"
+        },
+        {
+          "code": "46",
+          "name": "Manual P1 cooler",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Cooling pump in manual"
+        },
+        {
+          "code": "47",
+          "name": "Manual fire damper",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Fire dampers in manual"
+        },
+        {
+          "code": "48",
+          "name": "Internal battery error",
+          "action": "Factory priority: A-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Internal battery needs replacing"
+        }
+      ]
+    },
+    {
+      "name": "Sensor errors (49-76)",
+      "codes": [
+        {
+          "code": "49",
+          "name": "Sensor error supply air temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "50",
+          "name": "Sensor error extract air temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "51",
+          "name": "Sensor error room temp 1",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "52",
+          "name": "Sensor error room temp 2",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "53",
+          "name": "Sensor error exhaust air temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "54",
+          "name": "Sensor error extra sensor 1",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "55",
+          "name": "Sensor error SAF pressure",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "56",
+          "name": "Sensor error EAF pressure",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "57",
+          "name": "Sensor error deicing temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "58",
+          "name": "Sensor error frost protection temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "59",
+          "name": "Sensor error CO2",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "60",
+          "name": "Sensor error humidity room",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "61",
+          "name": "Sensor error humidity duct",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "62",
+          "name": "Sensor error extra unit temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "63",
+          "name": "Sensor error external control SAF",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "64",
+          "name": "Sensor error external control EAF",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "65",
+          "name": "Sensor error SAF pressure 2",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "66",
+          "name": "Sensor error outdoor humidity",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "67",
+          "name": "Sensor error intake temp",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "68",
+          "name": "Sensor error extra sensor 2",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "69",
+          "name": "Sensor error extra sensor 3",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "70",
+          "name": "Sensor error extra sensor 4",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "71",
+          "name": "Sensor error extra sensor 5",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "72",
+          "name": "Sensor error extra SAF pressure",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "73",
+          "name": "Sensor error extra EAF pressure",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "74",
+          "name": "Sensor error backup 8",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "75",
+          "name": "Sensor error backup 9",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        },
+        {
+          "code": "76",
+          "name": "Sensor error backup 10",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Sensor fault"
+        }
+      ]
+    },
+    {
+      "name": "Frequency converters, expansion units and service (77-90)",
+      "codes": [
+        {
+          "code": "77",
+          "name": "Alarm frequency converter SAF",
+          "action": "Factory priority: A-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Supply fan frequency converter reports a fault"
+        },
+        {
+          "code": "78",
+          "name": "Alarm frequency converter EAF",
+          "action": "Factory priority: A-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Extract fan frequency converter reports a fault"
+        },
+        {
+          "code": "79",
+          "name": "Communication error frequency SAF",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "No communication with the supply fan frequency converter (Vacon NXL/Lenze SMV/Omron V1000/Emerson)"
+        },
+        {
+          "code": "80",
+          "name": "Alarm frequency converter EAF (as printed; see notes)",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Communication error with the extract fan frequency converter, per the description column"
+        },
+        {
+          "code": "81",
+          "name": "Communication error expansion unit 1",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "No communication with expansion unit 1"
+        },
+        {
+          "code": "82",
+          "name": "Communication error expansion unit 2",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "No communication with expansion unit 2"
+        },
+        {
+          "code": "83",
+          "name": "Warning frequency converter SAF",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Warning from the supply fan frequency converter over Modbus"
+        },
+        {
+          "code": "84",
+          "name": "Warning frequency converter EAF",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Warning from the extract fan frequency converter over Modbus"
+        },
+        {
+          "code": "85",
+          "name": "Output in manual mode",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "An analogue or digital output is in manual"
+        },
+        {
+          "code": "86",
+          "name": "Time for service",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Service interval reached"
+        },
+        {
+          "code": "87",
+          "name": "Y4 extra sequence control manual",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Y4 extra sequence in manual"
+        },
+        {
+          "code": "88",
+          "name": "Restart blocked after power-on",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Restart blocked because of an earlier power failure"
+        },
+        {
+          "code": "89",
+          "name": "Y5 extra sequence control manual",
+          "action": "Factory priority: C-alarm",
+          "reset": "Clears itself when the cause is gone",
+          "causes": "Y5 extra sequence in manual"
+        },
+        {
+          "code": "90",
+          "name": "Filter guard 2",
+          "action": "Factory priority: B-alarm",
+          "reset": "Must be acknowledged",
+          "causes": "Second filter guard tripped"
+        }
+      ]
+    },
+    {
+      "name": "Extra sensors, extra alarms, motor controls and expansion (91-125)",
+      "codes": [
+        {
+          "code": "91",
+          "name": "High temp extra sensor 1",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "High temperature on extra sensor 1"
+        },
+        {
+          "code": "92",
+          "name": "Low temp extra sensor 1",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Low temperature on extra sensor 1"
+        },
+        {
+          "code": "93",
+          "name": "High temp extra sensor 2",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "High temperature on extra sensor 2"
+        },
+        {
+          "code": "94",
+          "name": "Low temp extra sensor 2",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Low temperature on extra sensor 2"
+        },
+        {
+          "code": "95",
+          "name": "High temp extra sensor 3",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "High temperature on extra sensor 3"
+        },
+        {
+          "code": "96",
+          "name": "Low temp extra sensor 3",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Low temperature on extra sensor 3"
+        },
+        {
+          "code": "97",
+          "name": "High temp extra sensor 4",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "High temperature on extra sensor 4"
+        },
+        {
+          "code": "98",
+          "name": "Low temp extra sensor 4",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Low temperature on extra sensor 4"
+        },
+        {
+          "code": "99",
+          "name": "High temp extra sensor 5",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "High temperature on extra sensor 5"
+        },
+        {
+          "code": "100",
+          "name": "Low temp extra sensor 5",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Low temperature on extra sensor 5"
+        },
+        {
+          "code": "101",
+          "name": "Extra alarm 1",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 1 digital input active"
+        },
+        {
+          "code": "102",
+          "name": "Extra alarm 2",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 2 digital input active"
+        },
+        {
+          "code": "103",
+          "name": "Extra alarm 3",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 3 digital input active"
+        },
+        {
+          "code": "104",
+          "name": "Extra alarm 4",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 4 digital input active"
+        },
+        {
+          "code": "105",
+          "name": "Extra alarm 5",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 5 digital input active"
+        },
+        {
+          "code": "106",
+          "name": "Extra alarm 6",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 6 digital input active"
+        },
+        {
+          "code": "107",
+          "name": "Extra alarm 7",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 7 digital input active"
+        },
+        {
+          "code": "108",
+          "name": "Extra alarm 8",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 8 digital input active"
+        },
+        {
+          "code": "109",
+          "name": "Extra alarm 9",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 9 digital input active"
+        },
+        {
+          "code": "110",
+          "name": "Extra alarm 10",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra alarm 10 digital input active"
+        },
+        {
+          "code": "111",
+          "name": "Extra unit in manual mode",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Extra controller in manual"
+        },
+        {
+          "code": "112",
+          "name": "Malfunction motor control 1",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Motor control 1 fault"
+        },
+        {
+          "code": "113",
+          "name": "Malfunction motor control 2",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Motor control 2 fault"
+        },
+        {
+          "code": "114",
+          "name": "Motor control 1 external operation",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Motor control 1 running from outside the program"
+        },
+        {
+          "code": "115",
+          "name": "Motor control 2 external operation",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Motor control 2 running from outside the program"
+        },
+        {
+          "code": "116",
+          "name": "Not used",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site"
+        },
+        {
+          "code": "117",
+          "name": "Motor control 1 in manual mode",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Motor control 1 in manual"
+        },
+        {
+          "code": "118",
+          "name": "Motor control 2 in manual mode",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Motor control 2 in manual"
+        },
+        {
+          "code": "119",
+          "name": "Communication error expansion unit 3",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "No communication with expansion unit 3"
+        },
+        {
+          "code": "120",
+          "name": "Communication error expansion unit 4",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "No communication with expansion unit 4"
+        },
+        {
+          "code": "121",
+          "name": "Low outdoor air temp",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Outdoor temperature too low"
+        },
+        {
+          "code": "122",
+          "name": "High outdoor air temp",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Outdoor temperature too high"
+        },
+        {
+          "code": "123",
+          "name": "Malfunction adiabatic cooling",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "Adiabatic cooling fault"
+        },
+        {
+          "code": "124",
+          "name": "Communication error expansion unit 5",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "No communication with expansion unit 5"
+        },
+        {
+          "code": "125",
+          "name": "Communication error expansion unit 6",
+          "action": "Factory priority: not active",
+          "reset": "Not active from the factory; follows the priority given on site",
+          "causes": "No communication with expansion unit 6"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Factory priorities are from the 3.6 manual alarm list; the site can change them under Configuration > Alarm settings, so read the configured priority on the unit.",
+    "Alarm 80 is printed as 'Alarm frequency converter EAF' (same text as alarm 78) but described as a communication error with the frequency converter; the variable list has a 'Communication error frequency EAF' point.",
+    "For electric-heater overheat and water-coil frost protection the stop function is always forced active."
+  ],
+  "source": {
+    "title": "Manual Corrigo Ventilation (application version 3.6)",
+    "doc_number": "revision V",
+    "url": "https://www.regincontrols.com/globalassets/pimmediafiles/documents/corrigo_ventilation_3.6_manu_en.pdf",
+    "pages": "p. 52 (alarm handling and priorities); pp. 99-103 (alarm setting, alarm list 1-125)"
+  },
+  "extra_sources": [
+    {
+      "title": "Corrigo ventilation - List of network variables for EXOline, Modbus and BACnet communication (from version 3.6)",
+      "doc_number": "Revision 20 (2016-07)",
+      "url": "https://www.regincontrols.com/globalassets/pimmediafiles/documents/corrigo_ventilation_variables_for_exoline_modbus_and_bacnet_3.6_manu_en.pdf",
+      "pages": "p. 12 (coil 00003); p. 19 (alarm status legend); p. 51 (acknowledge/block/unblock by number); pp. 61-69 (alarm discrete inputs, sum alarms 10184-10186)"
+    }
+  ],
+  "updated": "2026-12-14"
+}

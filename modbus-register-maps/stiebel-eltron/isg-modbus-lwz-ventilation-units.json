@@ -1861,7 +1861,41 @@
   ],
   "gotchas": [
    "Do not run the ISG on the same CAN bus as a DCo-aktiv GSM module."
-  ]
+  ],
+  "startup": [
+   "Check the unit against the ISG compatibility table before planning Modbus. The 2016 edition marks LWZ 304 Integral (old units) as not possible, while LWZ 303/403 Integral/SOL from 08/2008, LWZ 304/404 SOL, LWA 403, LWZ 304/404 Trend and LWZ 504 are supported.",
+   "Connect the ISG to the unit's CAN bus and to the LAN. Behind a router the ISG takes an address by DHCP (on from the factory). Turn off the router's Ethernet energy-saving function on the ISG port.",
+   "For a direct laptop connection, give the PC 192.168.0.100 / 255.255.255.0 and open http://servicewelt or 192.168.0.126. Set a fixed IP for the BMS on the 'Profile' tab in SERVICEWELT.",
+   "Confirm the Modbus extension is present: in SERVICEWELT go to DIAGNOSE > BUSTEILNEHMER > ISG (DIAGNOSIS > BUS SUBSCRIBER > ISG). In the 2016 edition the extension was a separate purchase (order no. 316303) on an ISG web with service pack Basic.",
+   "Point the Modbus TCP master at the ISG IP, port 502, unit ID 1 (fixed). Use FC 04 for the input registers, FC 03 to read and FC 06 or FC 16 to write the holding registers.",
+   "First test read: printed register 7 AUSSENTEMPERATUR (outside temperature), requested as input register address 6 with FC 04. The value is signed x 0.1, so 203 means 20.3 C. Compare it with the unit display; if it does not match, try address 7 because the document warns an offset of 1 may apply.",
+   "First write: set the ventilation day stage, printed 1018 STUFE-TAG (wire address 1017), to a value 0-3, then read it back and watch the fan speeds in printed 18 and 20 (wire 17 and 19).",
+   "Add printed 2001 BETRIEBSSTATUS and 2002 FEHLERSTATUS (wire 2000 and 2001) to the poll so filter-change requests and faults reach the BMS."
+  ],
+  "field_notes": [
+   "In the 2016 edition, printed 2001 BETRIEBSSTATUS (wire 2000) is a bit field, B0-B14: B0 switching program active, B1 compressor, B2 heating, B3 cooling, B4 DHW heating, B5 electric reheating, B6 service, B7 utility lock (EVU-Sperre), B8 filter change both, B9 ventilation, B10 heating-circuit pump, B11 evaporator defrost, B12 filter change extract, B13 filter change supply, B14 heat-up program active.",
+   "Printed 2002 FEHLERSTATUS (wire 2001) only says 0 (no fault) or 1 (fault). No fault number is published over Modbus, so the cause has to be read and acknowledged in SERVICEWELT.",
+   "Operating mode, printed 1001 (wire 1000), uses these codes in the 2016 edition: 0 emergency operation, 1 standby, 3 day mode, 4 setback mode, 5 DHW, 11 automatic, 14 manual. Values 2 and 6-10 are not listed.",
+   "In the 2016 edition the ventilation stage registers printed 1018-1021 (day, night, party, manual; wire 1017-1020) take 0-3 in steps of 1. DHW set points printed 1012-1013 are limited to 10-55 C and room set points to 10-30 C; send temperatures x 10 (20.3 C = 203).",
+   "In the 2016 edition, printed 1027 RESTART-ISG (wire 1026) is coded 0 off, 1 reset, 2 menu, and printed 1026 RESET (wire 1025) is listed only for LWZ 504 with 0 off / 1 on. These are reset/restart commands, so keep them out of routine write tables.",
+   "Printed 2003 BUS-STATUS reports the CAN link in the 2016 edition: 0 OK, -1 status error, -2 error passive, -3 bus off, -4 physical error. The table types it as unsigned, so check how your master shows these negative codes before alarming on it. It is not in our map.",
+   "Many objects exist only on some models (2016 edition): printed 14, 15 and 22 (heating-circuit pressure, flow rate, extract air humidity) only on LWZ 304/404/504/Trend; 23, 24, 32 and 33 only on LWZ 504; 25-26 (dew points) only on cooling-capable units; 27 (collector) only on solar-capable units. A missing object returns 32768, so filter that value out of trends.",
+   "The 2016 edition says the Modbus extension cannot be combined with any other ISG software extension. Newer editions may differ, so check which ISG firmware and document edition apply before adding EMI or other interfaces."
+  ],
+  "sources": [
+   {
+    "title": "Software-Dokumentation - Software-Erweiterung fuer Internet Service Gateway - Modbus TCP/IP (German edition, archived copy of the stiebel-eltron.de download)",
+    "url": "https://web.archive.org/web/20160422034647/https://www.stiebel-eltron.de/content/dam/ste/de/de/home/services/Downloadlisten/ISG%20Modbus_Stiebel_Bedienungsanleitung.pdf",
+    "pages": "p. 3 (register types, function codes, 30501 example, data types, IP/port/slave ID); p. 4 (compatibility table, incompatibility, troubleshooting, 1-based addressing, fault acknowledgement); p. 12 (LWZ input registers 1-33); p. 13 (holding 1001-1027 with codings); p. 14 (status 2001-2003 codings)"
+   },
+   {
+    "title": "Bedienung und Installation - Internet Service Gateway ISG plus",
+    "doc_number": "314478-40934-9373",
+    "url": "https://www.stiebel-eltron.de/toolbox/content/docs/anleitungen/installation/ISG_Plus/314478-40934-9373_ISG%20plus_de.pdf",
+    "pages": "p. 7 (router requirements: DHCP, Ethernet energy saving), p. 11 (CAN bus connection), pp. 12-13 (direct PC connection 192.168.0.100 / 255.255.255.0, http://servicewelt or 192.168.0.126, DHCP on from factory)"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/stiebel-eltron/isg-modbus-lwz-ventilation-units",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

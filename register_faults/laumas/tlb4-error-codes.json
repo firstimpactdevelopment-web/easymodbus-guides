@@ -1,0 +1,276 @@
+{
+  "slug": "tlb4-error-codes",
+  "title": "Laumas TLB4 error codes",
+  "short_title": "TLB4 error codes",
+  "controller": "Laumas TLB4 weight transmitter (Modbus RTU and Modbus/TCP)",
+  "applies_to": [
+    "tlb4"
+  ],
+  "summary": "The TLB4 reports alarms as an error code (ERC) and an auxiliary error code (AERC). ERC gives the class: load cell, instrument, diagnostics, writing, batching, overload or command. AERC says which cell, channel or condition. The instrument display shows its own message for each. SR1 (40007) also carries live error bits for load cell, AD converter, overload and the 110% and display limits.",
+  "reading": [
+    "Write 6800 with FC16 to CMDR (40006, wire 5). Then read R1, the exchange register that covers 40051-40052 (wire 50-51): ERC is in the high two bytes (40051) and AERC in the low two bytes (40052). The map leaves the exchange registers out.",
+    "For a live view without a command, poll SR1 at 40007 (wire 6): bit 0 load cell error, bit 1 AD converter fault, bit 2 weight over maximum by 9 divisions, bit 3 gross over 110% of full scale, bits 4/5 gross/net past +/-999999, bit 15 load-cell references not connected.",
+    "The manual gives no general alarm reset command. Load and zero diagnostics alarms are cancelled with the ENTER key on the instrument. Batching alarms (LOAD program) are handled over Modbus with CMDR commands: 206 for tArE? and 207 for tOL (cancel and continue), 205 for EMPtY, the weight alarm (AERC 11) and FALL (accept and stop)."
+  ],
+  "registers": [
+    {
+      "model": "tlb4",
+      "table": "holding_register",
+      "address": 6,
+      "use": "SR1 live error and sign bits"
+    },
+    {
+      "model": "tlb4",
+      "table": "holding_register",
+      "address": 5,
+      "use": "CMDR: write 6800 to load ERC/AERC into R1"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Load cell error (ERC 1)",
+      "codes": [
+        {
+          "code": "ErCELr",
+          "name": "Load cell references not connected",
+          "value": "ERC 1, AERC 1",
+          "causes": "Excitation or reference wires missing or wrong; on a 4-wire cell, EX+/REF+ and EX-/REF- jumpers missing."
+        },
+        {
+          "code": "ErCEL1",
+          "name": "Load cell channel 1 error",
+          "value": "ERC 1, AERC 2",
+          "causes": "Cell on channel 1 not connected or wired wrong."
+        },
+        {
+          "code": "ErCEL2",
+          "name": "Load cell channel 2 error",
+          "value": "ERC 1, AERC 4",
+          "causes": "Cell on channel 2 not connected or wired wrong."
+        },
+        {
+          "code": "ErCEL3",
+          "name": "Load cell channel 3 error",
+          "value": "ERC 1, AERC 8",
+          "causes": "Cell on channel 3 not connected or wired wrong."
+        },
+        {
+          "code": "ErCEL4",
+          "name": "Load cell channel 4 error",
+          "value": "ERC 1, AERC 16",
+          "causes": "Cell on channel 4 not connected or wired wrong."
+        }
+      ]
+    },
+    {
+      "name": "Instrument error (ERC 4)",
+      "codes": [
+        {
+          "code": "------",
+          "name": "Weight over maximum capacity by 9 divisions",
+          "value": "ERC 4, AERC 1"
+        },
+        {
+          "code": "Er OL",
+          "name": "Weight display over 110% of full scale",
+          "value": "ERC 4, AERC 2"
+        },
+        {
+          "code": "Er Ad",
+          "name": "AD converter error",
+          "value": "ERC 4, AERC 4",
+          "causes": "Internal converter failure; check the load cell connections."
+        },
+        {
+          "code": "ERC 4 / AERC 16",
+          "name": "Gross weight over maximum displayable value",
+          "value": "ERC 4, AERC 16"
+        },
+        {
+          "code": "ERC 4 / AERC 32",
+          "name": "Net weight over maximum displayable value",
+          "value": "ERC 4, AERC 32"
+        }
+      ]
+    },
+    {
+      "name": "Diagnostics error (ERC 8)",
+      "codes": [
+        {
+          "code": "ERC 8 / AERC 1 (load diag.)",
+          "name": "Load diagnostics, channel 1 load percentage error above ErSEt",
+          "value": "ERC 8, AERC 1",
+          "causes": "Load diagnostics enabled (AUt = YES) and the channel's load share differs from the stored one by more than ErSEt. The instrument manual shows this alarm as ErDIAG.",
+          "reset": "Press ENTER on the instrument to cancel."
+        },
+        {
+          "code": "ERC 8 / AERC 2 (load diag.)",
+          "name": "Load diagnostics, channel 2 load percentage error above ErSEt",
+          "value": "ERC 8, AERC 2"
+        },
+        {
+          "code": "ERC 8 / AERC 4 (load diag.)",
+          "name": "Load diagnostics, channel 3 load percentage error above ErSEt",
+          "value": "ERC 8, AERC 4"
+        },
+        {
+          "code": "ERC 8 / AERC 8 (load diag.)",
+          "name": "Load diagnostics, channel 4 load percentage error above ErSEt",
+          "value": "ERC 8, AERC 8"
+        },
+        {
+          "code": "ERC 8 / AERC 1 (zero diag.)",
+          "name": "Zero diagnostics, channel 1 load percentage error above ErSEt0",
+          "value": "ERC 8, AERC 1",
+          "causes": "Zero diagnostics enabled (AUt 0 = YES) and the channel's load share differs from the stored one by more than ErSEt0. The instrument manual shows this alarm as ErDIAG.",
+          "reset": "Press ENTER on the instrument to cancel."
+        },
+        {
+          "code": "ERC 8 / AERC 2 (zero diag.)",
+          "name": "Zero diagnostics, channel 2 load percentage error above ErSEt0",
+          "value": "ERC 8, AERC 2"
+        },
+        {
+          "code": "ERC 8 / AERC 4 (zero diag.)",
+          "name": "Zero diagnostics, channel 3 load percentage error above ErSEt0",
+          "value": "ERC 8, AERC 4"
+        },
+        {
+          "code": "ERC 8 / AERC 8 (zero diag.)",
+          "name": "Zero diagnostics, channel 4 load percentage error above ErSEt0",
+          "value": "ERC 8, AERC 8"
+        }
+      ]
+    },
+    {
+      "name": "Writing error (ERC 16)",
+      "codes": [
+        {
+          "code": "ERC 16 / AERC 1",
+          "name": "Data to be saved is incorrect",
+          "value": "ERC 16, AERC 1"
+        }
+      ]
+    },
+    {
+      "name": "Batching error (ERC 32, LOAD program)",
+      "codes": [
+        {
+          "code": "ERC 32 / AERC 2",
+          "name": "Batching alarm, AERC 2",
+          "value": "ERC 32, AERC 2"
+        },
+        {
+          "code": "tArE?",
+          "name": "Weight above minimum at batching start",
+          "value": "ERC 32, AERC 3",
+          "causes": "At batching start the weight on the scale is above the minimum set in constants.",
+          "reset": "CMDR command 206 cancels the alarm and continues the batching."
+        },
+        {
+          "code": "LOAd",
+          "name": "Product not loaded",
+          "value": "ERC 32, AERC 4",
+          "causes": "During batching the product is not being loaded. Clears by itself if the weight rises."
+        },
+        {
+          "code": "UnLOAd",
+          "name": "Product not unloaded",
+          "value": "ERC 32, AERC 5",
+          "causes": "During unload (Cycle End contact closed) the product is not leaving. Clears by itself if the weight falls."
+        },
+        {
+          "code": "FALL",
+          "name": "Fall value too high",
+          "value": "ERC 32, AERC 7",
+          "causes": "At batching start the fall value is higher than the quantity to batch.",
+          "reset": "CMDR command 205 accepts the alarm and stops the batching."
+        },
+        {
+          "code": "tOL",
+          "name": "Out of tolerance",
+          "value": "ERC 32, AERC 10",
+          "causes": "At batching end the weight differs from the formula value by more than the tolerance.",
+          "reset": "CMDR command 207 cancels the alarm and continues the batching."
+        },
+        {
+          "code": "ERC 32 / AERC 11",
+          "name": "Weight alarm cancelled the batching",
+          "value": "ERC 32, AERC 11",
+          "causes": "A weight alarm is active and the current batching was cancelled.",
+          "reset": "CMDR command 205 accepts the alarm and stops the batching."
+        },
+        {
+          "code": "SLAvE",
+          "name": "Batching data not read by the PC",
+          "value": "ERC 32, AERC 12",
+          "causes": "The PC has not read the batching data."
+        },
+        {
+          "code": "EMPtY",
+          "name": "Formula not programmed",
+          "value": "ERC 32, AERC 13",
+          "causes": "At batching start the recalled formula is not programmed.",
+          "reset": "CMDR command 205 accepts the alarm and stops the batching."
+        }
+      ]
+    },
+    {
+      "name": "Overload error (ERC 64)",
+      "codes": [
+        {
+          "code": "CHOL 1",
+          "name": "Channel 1 overload",
+          "value": "ERC 64, AERC 1",
+          "causes": "Weight on channel 1 above the set channel limit."
+        },
+        {
+          "code": "CHOL 2",
+          "name": "Channel 2 overload",
+          "value": "ERC 64, AERC 2"
+        },
+        {
+          "code": "CHOL 3",
+          "name": "Channel 3 overload",
+          "value": "ERC 64, AERC 4"
+        },
+        {
+          "code": "CHOL 4",
+          "name": "Channel 4 overload",
+          "value": "ERC 64, AERC 8"
+        }
+      ]
+    },
+    {
+      "name": "Command error (ERC 256)",
+      "codes": [
+        {
+          "code": "ERC 256 / AERC 0",
+          "name": "Received command does not exist",
+          "value": "ERC 256, AERC 0"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The display texts are printed in a 7-segment font in the manual. Where a text could not be read with certainty, the code is given as its ERC/AERC pair.",
+    "R1 holds ERC in its high two bytes and AERC in its low two bytes, so ERC 1 with AERC 2 reads back as 0x00010002."
+  ],
+  "source": {
+    "title": "TLB4 User Manual - Communication Protocols",
+    "doc_number": "version 1.12",
+    "url": "https://cdn.automationdirect.com/static/manuals/laumas/tlb4protocolsmanualen.pdf",
+    "pages": "SR1 p. 2; ERC/AERC and CMDR p. 4; register list (R1 = 40051-40052) p. 11; alarm management pp. 98-99; reading the alarm status and batching alarms p. 100",
+    "unofficial": true
+  },
+  "extra_sources": [
+    {
+      "title": "TLB4 Installation and User Manual",
+      "doc_number": "version 1.12",
+      "url": "https://www.massload.com/wp-content/uploads/2026/08/TLB4_UserManual.pdf",
+      "pages": "alarms p. 45; additional alarms relating to batching p. 57",
+      "unofficial": true
+    }
+  ],
+  "updated": "2026-12-14"
+}

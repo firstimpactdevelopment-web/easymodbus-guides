@@ -1562,7 +1562,44 @@
   ],
   "gotchas": [
    "Powers are in W, var and VA with two decimals, not kW."
-  ]
+  ],
+  "startup": [
+   "Pick the port. COM1 is the built-in RS-485 terminal block. COM2 and COM3 are ports on EXP communication modules, such as EXP1012 RS-485 or EXP1013 Ethernet. Only one EXP1013 can be fitted. The front IR port has fixed settings and is not configured in setup.",
+   "Put the controller in OFF mode, the mode the manual uses for parameter programming, and open the setup menu. If P03.01 password use is ON, enter the user or advanced code first.",
+   "Open M20 COMMUNICATION and pick the section for your port (P20.1.xx = COM1). Set P20.n.01 node address (default 01, range 01-255), P20.n.02 speed (default 9600), P20.n.03 data format (default 8 bit, no parity; 7-bit formats are for ASCII only) and P20.n.04 stop bits (default 1).",
+   "Set P20.n.05 protocol to Modbus RTU, Modbus ASCII or Modbus TCP, and leave P20.n.09 channel function on Slave for a normal Modbus master.",
+   "On an EXP1013 port, set P20.n.06 IP address (default 192.168.1.1) and P20.n.07 subnet mask (default 0.0.0.0), and keep P20.n.10 on Server. P20.n.08 IP port defaults to 1001. Either change it to the port your master uses or point the master at 1001. The manual groups P20.n.11 to P20.n.13 with Client mode.",
+   "Press OFF to save and leave setup. The controller resets and comes back with the new port settings. If no key is pressed for 2 minutes, setup closes without saving.",
+   "First test read: FC04 (or FC03), 2 registers at wire 3991 (0F98H in the table), read as one 32-bit value. Bits 0-3 show OFF/MAN/AUT/TEST. Then read battery voltage at wire 4007 (0FA8H, V/100).",
+   "Before any write, check that no digital input is set to 'Remote control lock', which blocks serial writes and commands. Also check whether P03.04 remote access password is set: if it is, that code must be sent over serial before commands are accepted.",
+   "First command, only with the site's agreement: FC06 to table address 2F00H (wire 12031, 0x2EFF) with 0 = OFF, 1 = MAN, 2 = AUT or 3 = TEST. Then re-read bits 0-3 at wire 3991. TEST starts the engine at once, and OFF stops a running engine at once."
+  ],
+  "field_notes": [
+   "The Ethernet port listens on TCP port 1001 by default (P20.n.08), not 502. Point the master at 1001 or change P20.n.08.",
+   "The minus-one rule also applies to writes. The parameter-write example on pp. 22-23 sends 5000H as 0x4FFF and 2F03H as 0x2F02. So mode change 2F00H goes to wire 0x2EFF and key simulation 2F0AH goes to wire 0x2F09.",
+   "Setup parameters can be written over Modbus. Write the menu, submenu and parameter numbers with FC06 to 5000H, 5001H and 5002H, write the value with FC16 to 5004H, then send the save command to 2F03H. The example shows no reply to the save-and-reboot write, so a timeout on that write is expected.",
+   "The alarm words are not in this map. They are 1-word registers 2200H-2204H (wire 8703-8707): A01-A16, A17-A32, A33-A48, A49-A60 plus UA1-UA4, then UA5-UA7. Read them with FC04 to see which alarm is active, not only the global alarm bit.",
+   "Table 3 has no 'reset alarms' command. The manual lists the panel reset key and the OFF key as the ways to reset, and an input can be given the 'Alarm Reset' function. Bit 5 of 2F0AH simulates the OFF key, but the protocol document does not say whether a simulated press resets alarms. Retained alarms stay active until they are reset.",
+   "A31 max. current and A33 overload cannot be reset until the delays in P15.05 and P15.07 have run out. Maintenance alarms A42-A44 clear with commands C01-C03, which are values 0-2 written to 2FF0H.",
+   "The controller normally powers up in OFF mode. After a power loss it does not return to AUT unless P01.03 (menu M01) is set to keep the previous mode. Read bits 0-3 at wire 3991 after power returns.",
+   "The documents give two different meanings for bits 4, 5 and 7 of the status byte: alarm/engine running/global output for 0F98H on p. 16, and error/start request/global alarm for function 07 on p. 5. On site, start the engine in MAN with no alarm and see which bits change at wire 3991.",
+   "One RGK800 with both an Ethernet port and RS-485 can act as a gateway for other RGKs that have RS-485 only. Set Gateway in P20.n.09 on both of its channels and leave the others on Slave (Gateway off)."
+  ],
+  "sources": [
+   {
+    "title": "RGK series generating set controller - Modbus communication protocol",
+    "doc_number": "I375 I GB 08 22",
+    "url": "https://datasheet.lovatoelectric.com/DOWNLOAD/Technical/TechInstructions/32.%20CONTROLLORI%20GRUPPI%20ELETTROGENI%20E%20PROTEZIONE%20MOTORE/I375IGB08_22.pdf",
+    "pages": "minus-one rule and functions pp. 3-5; function 07 bits p. 5; 0F98H status copy and battery voltage p. 14; alarm words p. 15; status words p. 16; commands table 3 (2F00H, 2F0AH, 2F03H, 2FF0H) p. 18; command menu values p. 19; parameter write procedure pp. 22-23"
+   },
+   {
+    "title": "RGK800 - RGK800SA Generating set controller - Instructions manual",
+    "doc_number": "I336 GB 03 15",
+    "url": "https://datasheet.lovatoelectric.com/DOWNLOAD/Technical/TechInstructions/32.%20CONTROLLORI%20GRUPPI%20ELETTROGENI%20E%20PROTEZIONE%20MOTORE/I336GB03_15.pdf",
+    "pages": "LEDs and operating modes p. 3; password access p. 4; expansion modules, COM ports, gateway p. 9; setup navigation p. 14; M03 password p. 15; M20 communication p. 23; M32 user alarms p. 28; alarm table p. 29; alarm reset, properties and descriptions pp. 30-31; input functions p. 32; commands menu p. 34"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/lovato-electric/rgk800sa",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

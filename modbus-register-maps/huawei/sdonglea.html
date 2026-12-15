@@ -167,7 +167,7 @@ footer a{color:var(--mut);text-decoration:underline}
    "url": "https://easymodbus.com/modbus-register-maps/huawei/sdonglea",
    "name": "Huawei SDongleA Modbus Register List & Map | Easy Modbus",
    "description": "Huawei SDongleA Modbus register map: 46 registers with addresses, data types, word order, scaling and units, plus integration notes and a free CSV.",
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-14",
    "isPartOf": {
     "@id": "https://easymodbus.com/#site"
    },
@@ -208,7 +208,7 @@ footer a{color:var(--mut);text-decoration:underline}
     "name": "Easy Modbus",
     "url": "https://easymodbus.com/"
    },
-   "dateModified": "2026-11-17",
+   "dateModified": "2026-12-14",
    "isBasedOn": {
     "@type": "CreativeWork",
     "name": "SDongleA V100R001C00 MODBUS Interface Definitions",
@@ -346,7 +346,7 @@ footer a{color:var(--mut);text-decoration:underline}
 </div></div>
 <main class="wrap">
 <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/modbus-register-maps/">Modbus register maps</a></li><li><a href="/modbus-register-maps/huawei/">Huawei</a></li><li aria-current="page">SDongleA smart dongle (Modbus TCP)</li></ol>
-<p class="eyebrow">Solar inverter gateway (smart dongle) &middot; Modbus register map</p><h1><span class="mfr">Huawei</span> SDongleA smart dongle (Modbus TCP) Modbus register map</h1><p class="updated">Updated 17 November 2026</p>
+<p class="eyebrow">Solar inverter gateway (smart dongle) &middot; Modbus register map</p><h1><span class="mfr">Huawei</span> SDongleA smart dongle (Modbus TCP) Modbus register map</h1><p class="updated">Updated 14 December 2026</p>
 
 <div class="answer"><b>Short answer</b><p>The SDongleA is Huawei&#x27;s smart dongle. It acts as a Modbus TCP server for itself (logical device ID 100) and for the inverters, power meter and other devices it manages (IDs 1-247). This map covers the dongle&#x27;s own registers: identity, network and traffic status, plant-level input, load, grid and battery power, time settings, management-server and NTP settings, and the reset and device-search commands.</p>
 <p>This page lists <strong>46 Modbus registers</strong> for the Huawei SDongleA smart dongle (Modbus TCP) &mdash; 23 writable &mdash;
@@ -366,6 +366,9 @@ Huawei&rsquo;s own free documentation (linked below) and checked against it.</p>
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>Logical device ID 100 addresses the dongle; 1-247 address devices behind it.</li><li>Powers are in kW with gain 1000.</li><li>Grid power is positive when buying, negative when selling.</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>Read with function 03, write with 06 or 16; function 2B reads device identifiers.</li></ul>
 <h3>Watch out for</h3><ul class="notes"><li>Several registers are marked as supported only on the 4G dongle.</li><li>Writing 0 to 40205 sends the reset command.</li></ul>
+<h3 id="startup">Commissioning sequence</h3><p class="count">The order to bring the unit up on Modbus, from Huawei&rsquo;s manuals in short. Use the manual for the full procedure and its safety steps.</p><ol class="notes"><li>Confirm the dongle model (SDongleA-01, -02-CN or -03-xx) and that its firmware is V100R001C00SPC100 or later. Registers marked &#x27;Supported only by SDongleA-4G&#x27; (traffic, IMEI, carrier, network mode) apply to the 4G dongle only.</li><li>Address the dongle itself with logical device ID 100. Inverters, the power meter and other devices behind it use IDs 1-247; ID 0 is the broadcast address and gets no reply.</li><li>List what sits behind the dongle with function 0x2B, MEI type 0x0E, ReadDevId code 03, object 0x87: it returns the number of devices, and objects 0x88 onward describe each one (model, software version, SN, device number).</li><li>First test read: ID 100, function 03, register 37410 (printed address = 0-based wire address), quantity 1. 2 = WLAN, 3 = 4G, 5 = WLAN-FE.</li><li>Then read 37498 with quantity 2 (U32, gain 1000 = kW, so 1 count = 1 W) for total PV input power, and 37502-37505 for grid and battery power.</li><li>Set the client response timeout to at least 5 s, the time after which Huawei&#x27;s document treats a request as timed out, and keep each frame within 256 bytes (125 registers per read).</li><li>Set the clock: write 43006 (time zone in minutes) and 42900 (DST on/off) before relying on local time. 40500 takes the time as UTC epoch seconds; 43311 = 1 enables NTP (default disabled).</li><li>To rescan for devices, write 0 to 47413, then poll 37411 until it reads 0 (search completed); 2 means the search failed.</li></ol>
+<h3 id="field-notes">Field notes</h3><ul class="notes"><li>The time zone register 43006 ships at 480 minutes (GMT+8, Beijing) and DST is disabled, so plant times read wrong in other regions until both are set.</li><li>Battery power 37504 (INT32, 2 registers) is positive while the battery charges and negative while it discharges; check the sign before summing it with PV and load power.</li><li>Besides the standard exception codes, Huawei returns 0x80 &#x27;NO PERMISSION&#x27; when an operation is refused because authentication failed or permission expired.</li><li>A write of 0 to 40205 (Reset) gets a normal reply first and the reset follows about 3 s later. If the reply is a failure message, no restart happens.</li><li>The 11-register Device operation block at 47402 (not in this map) targets one device by its SN: operation 0 deletes inverters, operation 1 resets inverter alarms.</li><li>The device-list object 0x88 onward carries a &#x27;device number&#x27; attribute where 0 is the master device that holds the Modbus card; use it with the SN to match the devices to their logical IDs.</li><li>Huawei&#x27;s read example (pp. 15-16) sends logical device ID 00, which the addressing table calls broadcast, while the register section says the dongle is 100. If 37410 does not answer on ID 100, check which ID your firmware actually accepts before assuming a wiring or network fault.</li></ul>
+<p class="updated">Notes from: <a href="https://community.symcon.de/uploads/short-url/qyJdcRAZ1Ks4UonBY9Ddh3kXA4Y.pdf" rel="nofollow noopener" target="_blank">SDongleA V100R001C00 MODBUS Interface Definitions</a> (Issue 05 (2022-07-06)), pages printed p. 2 (models, firmware), pp. 3-9 (register table: 37410/37411 p. 4, 37504 p. 5, 40205 and 43006 p. 6, 47402/47413 p. 9), p. 10 (broadcast 0, slave 1-247), p. 11 (256-byte frame), p. 12 (ID 100 = SDongleA, 5 s timeout), pp. 13-14 (exception codes incl. 0x80), pp. 15-16 (read example frame, ID 00, 0x89C0), pp. 23-26 (FC 0x2B device identifiers and device list, object 0x87) (unofficial copy). Wording is ours; check the current document before you rely on it.</p>
 </section>
 <h2 id="registers">Huawei SDongleA smart dongle (Modbus TCP) Modbus registers</h2>
 <p class="count">Address = 0-based wire address (the documented number is shown under it when it differs) &middot;

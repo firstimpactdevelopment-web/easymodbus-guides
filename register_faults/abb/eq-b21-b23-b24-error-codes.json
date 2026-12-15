@@ -1,0 +1,279 @@
+{
+  "slug": "eq-b21-b23-b24-error-codes",
+  "title": "ABB EQ B21 / B23 / B24 event and error codes",
+  "short_title": "B21/B23/B24 event codes",
+  "controller": "ABB EQ meters B21 (single-phase), B23 (direct 65 A) and B24 (CT-connected), Modbus RTU variants",
+  "applies_to": [
+    "b21",
+    "b23-b24"
+  ],
+  "summary": "These meters have no register that returns a fault code. Problems and alarms go into logs with a numeric event code: the System Log for meter errors, the Event Log for alarms and configuration warnings, and the Net Quality Log for missing voltage and unstable frequency; the display shows a warning symbol. Reading the logs over Modbus is documented only in older manual editions (B23/B24 Rev A-C up to 2022-06-16, and the 183-page B21 edition dated 2022-06-16); the 2025-11-07 manuals drop those registers.",
+  "reading": [
+    "The manual editions disagree here. Older editions map log readout over Modbus: B23/B24 Rev A (2020-08-01), Rev B (2020-12-16) and the 162-page Rev C (2022-06-16), and the 183-page B21 edition labelled Rev C (2022-06-16). The registers are System Log header 0x6500 (wire 25856) with data block 0x6510, Event Log 0x65B0/0x65C0, Audit Log 0x6660/0x6670, Net Quality Log 0x6710/0x6720 and Communication Log 0x67C0/0x67D0. The current editions (B23/B24 Rev E and B21 Rev D, both 2025-11-07), and shorter files that ABB also labels Rev C, do not list them.",
+    "To read the 15 newest entries (earlier revisions): write 1 to the header's Entry number register (System Log 0x6501, wire 25857), then read the data block. Each entry has a Category register (System Log first entry 0x6513: 1 exception, 2 error, 4 warning, 8 information) and an Event id register (0x6514). To page further back, write 0 to Entry number, then repeatedly write 1 to Get next entry (0x6500) and read. A data block of all 0xFFFF means there are no more entries.",
+    "The same earlier revisions list 64-bit flag words: Error flags 0x8A13 (wire 35347), Information flags 0x8A19 (wire 35353), Warning flags 0x8A1F (wire 35359) and Alarm flags 0x8A25 (wire 35365), 4 registers each. No bit meanings are published.",
+    "B23/B24 Rev B lists log clear commands: write 1 to 0x8F31 (System Log), 0x8F32 (Event Log), 0x8F33 (Net Quality Log) or 0x8F34 (Communication Log). Both current manuals state that the System, Event and Net Quality logs can be cleared via communication.",
+    "None of these registers is in the easymodbus maps. Read them on the actual meter firmware before relying on them: an unused register inside 0x1000-0x8EFF still answers normally, with the invalid value (FFFF for unsigned) rather than an exception, so a missing feature does not show up as an error."
+  ],
+  "groups": [
+    {
+      "name": "System Log (meter errors)",
+      "codes": [
+        {
+          "code": "41",
+          "name": "Program CRC error",
+          "causes": "The firmware consistency check failed. The meter has no repairable parts; the manual says a broken meter must be replaced."
+        },
+        {
+          "code": "42",
+          "name": "Persistent storage error",
+          "causes": "Data in long-term memory is corrupt. The meter has no repairable parts; the manual says a broken meter must be replaced."
+        },
+        {
+          "code": "53",
+          "name": "RTC circuit error",
+          "causes": "B21 only in the list: the date and time could not be read from the real-time clock."
+        }
+      ]
+    },
+    {
+      "name": "Event Log and Net Quality Log warnings",
+      "codes": [
+        {
+          "code": "1000",
+          "name": "Voltage / U1 missing warning",
+          "causes": "No voltage on L1 (B21: 'Voltage Missing'). Check the voltage connection for that phase."
+        },
+        {
+          "code": "1001",
+          "name": "U2 missing warning",
+          "causes": "B23/B24: no voltage on L2. Check the L2 voltage connection."
+        },
+        {
+          "code": "1002",
+          "name": "U3 missing warning",
+          "causes": "B23/B24: no voltage on L3. Check the L3 voltage connection."
+        },
+        {
+          "code": "1004",
+          "name": "Negative power element 1 warning",
+          "causes": "B23/B24: element 1 measures negative power. Check CT direction and that each CT is on the right terminals (B24), or real export on that phase. On a 3-phase load with neutral, a phase whose power factor is below 0.5 can also read negative while the load as a whole consumes energy."
+        },
+        {
+          "code": "1005",
+          "name": "Negative power element 2 warning",
+          "causes": "B23/B24: element 2 measures negative power. Check CT direction and that each CT is on the right terminals (B24), or real export on that phase. On a 3-phase load with neutral, a phase whose power factor is below 0.5 can also read negative while the load as a whole consumes energy."
+        },
+        {
+          "code": "1006",
+          "name": "Negative power element 3 warning",
+          "causes": "B23/B24: element 3 measures negative power. Check CT direction and that each CT is on the right terminals (B24), or real export on that phase. On a 3-phase load with neutral, a phase whose power factor is below 0.5 can also read negative while the load as a whole consumes energy."
+        },
+        {
+          "code": "1007",
+          "name": "Negative total power warning",
+          "causes": "Total power is negative. Check wiring direction, or the site is exporting."
+        },
+        {
+          "code": "1008",
+          "name": "Frequency warning",
+          "causes": "Mains frequency is not stable."
+        }
+      ]
+    },
+    {
+      "name": "User-configured alarms (Event Log / Net Quality Log)",
+      "codes": [
+        {
+          "code": "2013",
+          "name": "Alarm 1 active",
+          "causes": "User-configured alarm 1 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 1 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2014",
+          "name": "Alarm 2 active",
+          "causes": "User-configured alarm 2 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 2 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2015",
+          "name": "Alarm 3 active",
+          "causes": "User-configured alarm 3 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 3 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2016",
+          "name": "Alarm 4 active",
+          "causes": "User-configured alarm 4 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 4 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2017",
+          "name": "Alarm 5 active",
+          "causes": "User-configured alarm 5 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 5 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2018",
+          "name": "Alarm 6 active",
+          "causes": "User-configured alarm 6 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 6 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2019",
+          "name": "Alarm 7 active",
+          "causes": "User-configured alarm 7 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 7 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2020",
+          "name": "Alarm 8 active",
+          "causes": "User-configured alarm 8 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 8 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2021",
+          "name": "Alarm 9 active",
+          "causes": "User-configured alarm 9 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 9 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2022",
+          "name": "Alarm 10 active",
+          "causes": "User-configured alarm 10 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 10 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2023",
+          "name": "Alarm 11 active",
+          "causes": "User-configured alarm 11 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 11 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2024",
+          "name": "Alarm 12 active",
+          "causes": "User-configured alarm 12 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 12 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2025",
+          "name": "Alarm 13 active",
+          "causes": "User-configured alarm 13 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 13 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2026",
+          "name": "Alarm 14 active",
+          "causes": "User-configured alarm 14 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 14 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2027",
+          "name": "Alarm 15 active",
+          "causes": "User-configured alarm 15 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 15 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2028",
+          "name": "Alarm 16 active",
+          "causes": "User-configured alarm 16 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 16 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2029",
+          "name": "Alarm 17 active",
+          "causes": "User-configured alarm 17 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 17 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2030",
+          "name": "Alarm 18 active",
+          "causes": "User-configured alarm 18 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 18 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2031",
+          "name": "Alarm 19 active",
+          "causes": "User-configured alarm 19 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 19 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2032",
+          "name": "Alarm 20 active",
+          "causes": "User-configured alarm 20 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 20 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2033",
+          "name": "Alarm 21 active",
+          "causes": "User-configured alarm 21 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 21 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2034",
+          "name": "Alarm 22 active",
+          "causes": "User-configured alarm 22 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 22 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2035",
+          "name": "Alarm 23 active",
+          "causes": "User-configured alarm 23 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 23 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2036",
+          "name": "Alarm 24 active",
+          "causes": "User-configured alarm 24 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 24 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        },
+        {
+          "code": "2037",
+          "name": "Alarm 25 active",
+          "causes": "User-configured alarm 25 crossed its ON threshold for longer than its ON delay. Check which quantity it watches: write 25 to 0x8C60, then read 0x8C61-0x8C71.",
+          "reset": "Clears when the value passes the OFF threshold for the OFF delay"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The B21 list has 41, 42, 53, 1000, 1007, 1008 and 2013-2037. The B23/B24 list has 41, 42, 1000-1002, 1004-1008 and 2013-2037.",
+    "The logs also name 'Date Not Set' and 'Time Not Set' warnings, but the code tables give them no number.",
+    "The System, Event and Net Quality logs hold up to 500 entries each and overwrite the oldest. Logs can also be read on the meter display under Status.",
+    "The manuals do not state that the Modbus Event id register returns exactly these code numbers, so no Modbus values are given here."
+  ],
+  "source": {
+    "title": "B23/B24 User Manual",
+    "doc_number": "2CMC485003M0201 Revision E (2025-11-07)",
+    "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+    "pages": "PDF p. 49-51 (logs), p. 52-53 (event codes), p. 41 (negative phase power), p. 45 (alarm function), p. 73 (service), p. 80 (unused registers)"
+  },
+  "extra_sources": [
+    {
+      "title": "B21 User Manual",
+      "doc_number": "2CMC485004M0201 Revision D (2025-11-07)",
+      "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485004M0201&LanguageCode=en&DocumentPartId=&Action=Launch",
+      "pages": "PDF p. 43-44 (logs), p. 45-46 (event codes)"
+    },
+    {
+      "title": "B23/B24 User Manual (earlier revision)",
+      "doc_number": "2CMC485003M0201 Revision B (2020-12-16)",
+      "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&LanguageCode=en&DocumentPartId=&Action=Launch&DocumentRevisionId=B",
+      "pages": "PDF pages: error/information/warning/alarm flag registers 8A13-8A28 p. 86; log reset commands 8F31-8F34 p. 88; event log header/data block mapping 6500-681E p. 90-92; category values p. 92; readout steps p. 93"
+    },
+    {
+      "title": "B21 User Manual (earlier edition: cover reads Revision C 2022-06-16, 183 pages; served by the ABB library as DocumentRevisionId=B)",
+      "doc_number": "2CMC485004M0201 Revision C (2022-06-16), 183-page edition",
+      "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485004M0201&LanguageCode=en&DocumentPartId=&Action=Launch&DocumentRevisionId=B",
+      "pages": "PDF pages: error/information/warning/alarm flag registers 8A13-8A28 p. 70; event log header/data block mapping 6500-681E, category values and readout steps p. 83-85"
+    },
+    {
+      "title": "B23/B24 User Manual (earlier revision)",
+      "doc_number": "2CMC485003M0201 Revision A (2020-08-01)",
+      "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&LanguageCode=en&DocumentPartId=&Action=Launch&DocumentRevisionId=A",
+      "pages": "PDF pages: flag registers 8A13-8A28 p. 91; log reset 8F31-8F34 p. 93; event log mapping and readout p. 96-98"
+    }
+  ],
+  "updated": "2026-12-14"
+}

@@ -1073,7 +1073,38 @@
    "The factory protocol on the RS485 port is USS; nothing answers Modbus until p2030 = 2.",
    "If the address switches hold a valid address, p2021 cannot be changed and is ignored.",
    "With p2040 > 0 a master that only polls 40200+ will still trip F01910; include the process-data registers in the poll."
-  ]
+  ],
+  "startup": [
+   "Wire RS485 to X128: pin 2 RS485P, pin 3 RS485N, pin 1 0 V, pin 4 shield (G110M: M12 X03 in, X04 out). Switch on the terminating resistor at the first and last node and keep both powered. To keep the bus alive with mains off, feed the Control Unit 24 V DC (terminals 31/32 or X01).",
+   "Load the fieldbus default: p0015 = 21 'USS Fieldbus' (BOP-2 step 'MAc PAr P15' -> FB USS). On CU230P-2 HVAC/BT, macro 109 'BT Mac 9: Modbus RTU Fieldbus' is the alternative.",
+   "Set p2030 = 2 (Modbus) and the baud rate in p2020 (factory 7 = 19200 bit/s). Set the address on the address switches (1-127) or set all switches to 0 and use p2021 (1-247).",
+   "Switch the drive off, wait until every LED is dark, and switch on again so a new address takes effect. If you worked in STARTER, save the settings.",
+   "Set p2024[0] (slave telegram processing time) to the same value as the master's response timeout. Leave p2024[1] and p2024[2] at 0 so the drive derives the gaps from the baud rate.",
+   "First read: FC03 from 40110 (wire address 109), 2 registers, gives ZSW1 and the main actual value. The manual's example for slave 17 sends 11 03 00 6D 00 02 + CRC.",
+   "First control write: FC06 047E hex to 40100 (wire 99) to reach 'ready', then 047F hex to switch on (bit 0 going 0 to 1). Write the setpoint to 40101 (wire 100), where 4000 hex = p2000.",
+   "Set the setpoint-timeout p2040 to suit the number of drives and the baud rate (factory 100 ms, 0 = off). The poll must keep touching 40100/40101/40110/40111 within that time or the drive trips F01910.",
+   "Test the fault path: read 40400 (wire 399) for the latest fault number and ZSW1 bit 3 for 'fault active'. Acknowledge with a 0 to 1 edge on STW1 bit 7."
+  ],
+  "field_notes": [
+   "If ON (STW1 bit 0) is still 1 when you acknowledge a fault with bit 7, the drive goes to 'closing lockout' (ZSW1 bit 6). It will only start again after an OFF1 then ON, so write 047E then 047F after the acknowledge.",
+   "Alarms set ZSW1 bit 7 and need no acknowledge; the motor keeps running. The alarm number is 40408 (wire 407), which is r2110[0].",
+   "A frame with a parity or CRC error gets no reply at all, not an exception. Enough of those in a row starve the process data and end in setpoint timeout F01910.",
+   "The baud-rate table sets hard gaps: at 19200 bit/s the drive wants at least 1.75 ms between telegrams and allows at most 0.859 ms between bytes of one frame. A master or RS485 converter that leaves longer gaps inside a frame is outside the drive's timing.",
+   "The same timeout fault is written F01910 on p. 96 and F1910 on p. 104 of the manual; both mean the setpoint timeout set by p2040.",
+   "40101 and 40111 are normalised: 4000 hex is 100 % of p2000. The manual's PLC example sends 2500 hex as the setpoint, which is about 58 % of p2000. Measurements from 40340 up are already in engineering units with a fixed factor.",
+   "On CU230P-2 HVAC and CU230P-2 BT the RS485 port can also run BACnet MS/TP or P1; the other Control Units in this manual offer only USS and Modbus. p2030 decides which one runs, so check it first when the port is silent.",
+   "Communication keeps working if you pull one drive's connector without breaking the cable, except on high-IP inverters (G110M with M12) where that is not possible.",
+   "The fault and alarm texts behind 40400 and 40408 (Fxxxxx/Axxxxx numbers) are not in this manual; it points to the List Manual for the complete list of parameters, alarms and faults."
+  ],
+  "sources": [
+   {
+    "title": "SINAMICS G120, G120P, G120C, G120D, G110M Fieldbuses Function Manual",
+    "doc_number": "A5E34229197B AA",
+    "url": "https://cache.industry.siemens.com/dl/files/275/109981275/att_1314024/v1/A6V10556730.pdf",
+    "pages": "STW1 bits p. 20; ZSW1 bits p. 21; RS485 Control Units and protocols Table 5-1 p. 79; X128/M12 pin assignment Table 5-3 p. 80; termination, 24 V supply, slave withdrawal p. 81; Modbus basic settings pp. 94-96 (p0015, p2030, p2020, p2024, p2040, F01910, address switches/p2021); timing Table 5-10 p. 98; register table 5-11 pp. 99-100; FC03/FC06 examples and exception handling pp. 101-103; p2024[0] and setpoint timeout p. 104; 4000 hex scaling p. 173; 047E/2500 hex example p. 174; List Manual holds the fault list p. 182"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/siemens/sinamics-g120",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

@@ -5807,7 +5807,7 @@
     "enable": "In the Communications menu set COM1-RS485 Protocol = MODBUS-RTU (factory default is IEC 60870-5-103), then the station address (1-247), baud rate (default 19200) and parity (default even). Remote control needs the port mode Remote.",
     "watchdog": null,
     "quirks": [
-      "Measurands are input registers (FC 04), not holding registers.",
+      "Measurands are listed as input registers (FC 04); the manual also lists holding registers from 40010 (Chapter 4 pp. 37-39).",
       "FP_32BITS_3DP values are integers: divide by 1000.",
       "Bit strings put the first item in the least significant bit."
     ],
@@ -5819,7 +5819,56 @@
     "gotchas": [
       "The 'Mult' column is not explained in the manual; check power readings against the relay display before using them.",
       "Event records must be read as exactly 8 registers or the relay answers exception 2."
-    ]
+    ],
+    "startup": [
+      "Run 120 ohm screened twisted pair to rear terminals 14 (A) and 18 (B). At idle B should be more positive than A; measure each terminal to ground to check. Wiring the bus backwards disturbs every relay on it but does no damage, so if comms fail at commissioning, try swapping A and B.",
+      "On the last relay on the bus only, fit the wire loop from terminal 18 to 20 to switch in the internal 120 ohm terminator.",
+      "On the fascia, in COMMUNICATIONS MENU, set COM1-RS485 Protocol = MODBUS-RTU (factory default is IEC60870-5-103).",
+      "Set COM1-RS485 Station Address. The factory value is 0, and Modbus only communicates once the address is between 1 and 247. Each relay on the bus needs its own address.",
+      "Set COM1-RS485 Baud Rate (75 to 38400, default 19200) and COM1-RS485 Parity (NONE, ODD or EVEN, default EVEN) to match the master. All relays on the bus must use the same values.",
+      "Set COM1-RS485 Mode (Local, Remote, or Local Or Remote; default Remote). This setting, together with the relay's operating mode, decides whether commands from COM1 are accepted (operating mode table, Chapter 4 Appendix 1). The site decides which mode it needs.",
+      "Leave COM2-USB on IEC60870-5-103 if engineers will connect Reydisp at the front port, because Reydisp only talks IEC 60870-5-103.",
+      "First read: FC 04 input register 30001 (wire address 0, event count) and 30060 (wire address 59, frequency; divide by 1000). Then check COMMUNICATION METERS > COM1 TRAFFIC on the fascia: the Tx and Rx counters should rise, and Rx Error should stay flat.",
+      "Coil 00109 CB 1 (wire address 108) is the circuit breaker control point. Before writing it, read discrete inputs 10102-10105 (wire addresses 101-104) to see whether Remote, Out Of Service, Local or Local & Remote mode is active."
+    ],
+    "field_notes": [
+      "The event register 30002 (wire address 1, not in this map) gives the oldest stored event. Each read removes that event and loads the next one. An exception 2 from this register just means the buffer is empty, not a fault. The first byte gives the record type (1, 2 or 4). The FUN/INF bytes identify the point by its IEC 60870-5-103 numbers, listed in Chapter 4 pp. 14-21.",
+      "Event records carry only milliseconds, minutes and hours, with no date. The top bit of the minutes byte flags 'time not set', and the top bit of the hours byte flags summer time. Read the relay clock from TIME_METER at 40001 (4 registers in one request, or you get exception 2) to work out the date.",
+      "The relay stores at most 1000 events and 10 fault records, and the oldest are overwritten. The counts are at 30167 Fault Records and 30168 Event Records (wire addresses 166 and 167), matching Fault Recs and Event Recs under MISCELLANEOUS METERS.",
+      "DATA STORAGE > Clear Events (or the same command from Reydisp) erases the stored event records. The Modbus EVENT register reads from that same event buffer, so events SCADA has not polled yet are lost too. Clear Faults clears the fault records only.",
+      "The full fault record (which element tripped, which elements picked up, LED states) is only shown on the fascia and in Reydisp. Over Modbus you get the last-trip values: 30301-30317 (wire addresses 300-316) and Freq Last Trip at 30390 (wire address 389).",
+      "The Communications Editor in Reydisp can change Modbus addresses, switch values between 16 and 32 bit, and set a multiplier applied to analogue values before sending. A relay with a custom comms file may not match this map. To see how many comms files are stored, press Enter and the down arrow on the fascia and scroll down.",
+      "16-bit values are the low 16 bits of an internal 32-bit result, so they wrap on overflow. The manual's example is 85400, which reads back as 19864.",
+      "The measurands from 30010 are repeated as holding registers from 40010 in the same layout, so a master that only supports FC 03 can still read them.",
+      "Pulling the relay out of its case breaks the RS485 link to that relay only. The other relays on the bus keep communicating."
+    ],
+    "sources": [
+      {
+        "title": "7SR11 & 7SR12 Argus Overcurrent Relay Complete Technical Manual - Chapter 4 Data Communications Definitions",
+        "doc_number": "Siemens industry support entry 109747284 (att_918664), Chapter 4 (2015)",
+        "url": "https://cache.industry.siemens.com/dl/files/284/109747284/att_918664/v1/7SR12_Argus_Complete_Technical_Manual.pdf",
+        "pages": "Ch. 4 (PDF pp. 169-246): ports and Reydisp protocol pp. 7-8; RS485 wiring, polarity, termination and COM1 settings pp. 9-10; IEC 60870-5-103 FUN/INF event list pp. 14-21; Modbus intro and station address p. 23; data types, UINT16 truncation, EVENT and TIME_METER pp. 24-28; coils p. 29; inputs pp. 30-34; input registers pp. 35-37; holding registers pp. 37-39; Communications Editor and multiplier pp. 73-74; operating mode table p. 77"
+      },
+      {
+        "title": "7SR11 & 7SR12 Argus Overcurrent Relay Complete Technical Manual - Chapter 1 Description of Operation",
+        "doc_number": "Siemens industry support entry 109747284 (att_918664), Chapter 1 (2017)",
+        "url": "https://cache.industry.siemens.com/dl/files/284/109747284/att_918664/v1/7SR12_Argus_Complete_Technical_Manual.pdf",
+        "pages": "Ch. 1 (PDF pp. 86-87): event records (1000) and fault records (10), clearing, Trip Alert pp. 82-83"
+      },
+      {
+        "title": "7SR11 & 7SR12 Argus Overcurrent Relay Complete Technical Manual - Chapter 2 Settings & Instruments Guide",
+        "doc_number": "Siemens industry support entry 109747284 (att_918664), Chapter 2 (2017)",
+        "url": "https://cache.industry.siemens.com/dl/files/284/109747284/att_918664/v1/7SR12_Argus_Complete_Technical_Manual.pdf",
+        "pages": "Ch. 2 (PDF pp. 105-110): MISCELLANEOUS METERS fault/event record counts p. 13; COMMUNICATION METERS COM1 TRAFFIC p. 14; COM1-RS485 settings table p. 18"
+      },
+      {
+        "title": "7SR11 & 7SR12 Argus Overcurrent Relay Complete Technical Manual - Chapter 5 Installation Guide",
+        "doc_number": "Siemens industry support entry 109747284 (att_918664), Chapter 5 (2016)",
+        "url": "https://cache.industry.siemens.com/dl/files/284/109747284/att_918664/v1/7SR12_Argus_Complete_Technical_Manual.pdf",
+        "pages": "Ch. 5 (PDF p. 274): RS485 connection, termination loop 18-20, polarity, Figure 6.1-1 p. 28"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-17",

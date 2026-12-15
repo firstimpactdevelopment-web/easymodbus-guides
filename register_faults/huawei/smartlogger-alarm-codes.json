@@ -1,0 +1,246 @@
+{
+  "slug": "smartlogger-alarm-codes",
+  "title": "Huawei SmartLogger alarm codes",
+  "short_title": "SmartLogger alarm codes",
+  "controller": "Huawei SmartLogger plant data logger (own alarms, not inverter alarms), per ModBus Interface Definitions Issue 35",
+  "applies_to": [
+    "smartlogger"
+  ],
+  "summary": "The SmartLogger reports its own alarms as single bits in three 16-bit words: 50000, 50001 and 50002. Each bit maps to one alarm ID (1100-1131; the change history records that 1102 was deleted) with a severity of Major, Warning or, for the DI custom alarms, Adaptable. The document names no Modbus command to clear these alarms.",
+  "reading": [
+    "Read logical device ID 0, function 03, registers 50000 and 50001 (printed address = 0-based wire address), 1 register each, as 16-bit bit fields. Bit numbers are given in each code's name.",
+    "Certificate alarms 1116-1118 and 1120-1131 sit in 50002 (wire address 50002), which is in Huawei's alarm table but not in this map's register list; read it the same way.",
+    "Active and historical alarm sequence numbers are at 40568 and 40570 (U32, 2 registers each).",
+    "Inverter alarms are not in these words. Device operation (40725, 11 registers: device ESN in the first 10, operation word last; not in this map) with operation 1 resets an inverter's alarms on the SmartLogger side."
+  ],
+  "registers": [
+    {
+      "model": "smartlogger",
+      "table": "holding_register",
+      "address": 50000,
+      "use": "Alarm info 1 (bits 3 and 11)"
+    },
+    {
+      "model": "smartlogger",
+      "table": "holding_register",
+      "address": 50001,
+      "use": "Alarm info 2 (bits 1-14)"
+    },
+    {
+      "model": "smartlogger",
+      "table": "holding_register",
+      "address": 40568,
+      "use": "Active alarm sequence number"
+    },
+    {
+      "model": "smartlogger",
+      "table": "holding_register",
+      "address": 40570,
+      "use": "Historical alarm sequence number"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Power control and grid-point alarms (register 50000 / 50001)",
+      "codes": [
+        {
+          "code": "1100",
+          "name": "Abnormal Active Schedule (50000 bit 3, Major)",
+          "action": "SmartLogger turns active power control off.",
+          "causes": "With DI (dry contact) active power control, the four DI inputs show a combination that is not configured; or a target device has failed."
+        },
+        {
+          "code": "1101",
+          "name": "Abnormal Reactive Schedule (50000 bit 11, Major)",
+          "action": "SmartLogger turns reactive power control off.",
+          "causes": "With DI (dry contact) reactive power control, the four DI inputs show a combination that is not configured; or a target device has failed."
+        },
+        {
+          "code": "1103",
+          "name": "MCB Disconnect (50001 bit 1, Major)",
+          "action": "Plant stops feeding the grid, all inverters shut down and power control is disabled.",
+          "causes": "Main AC breaker at the grid connection point is open."
+        },
+        {
+          "code": "1104",
+          "name": "Abnormal Cubicle (50001 bit 2, Major)",
+          "action": "Reported only; other functions not affected.",
+          "causes": "Cubicle device at the grid-tied point reported an exception (relay joint test, Japanese market)."
+        },
+        {
+          "code": "1105",
+          "name": "Device Address Conflict (50001 bit 3, Major)",
+          "action": "That device's data is not forwarded over Modbus TCP.",
+          "causes": "The SmartLogger's Modbus TCP forwarding address equals a connected device's address."
+        },
+        {
+          "code": "1106",
+          "name": "AC SPD fault (50001 bit 4, Major)",
+          "action": "SmartLogger is unprotected against lightning surges.",
+          "causes": "Surge protection device in the communication box has failed (DI signal abnormal)."
+        }
+      ]
+    },
+    {
+      "name": "DI custom alarms (register 50001)",
+      "codes": [
+        {
+          "code": "1107",
+          "name": "DI1 custom alarm (50001 bit 5, Adaptable)",
+          "causes": "Dry contact signal from the peripheral wired to DI1 is abnormal."
+        },
+        {
+          "code": "1108",
+          "name": "DI2 custom alarm (50001 bit 6)",
+          "causes": "Dry contact signal from the peripheral wired to DI2 is abnormal."
+        },
+        {
+          "code": "1109",
+          "name": "DI3 custom alarm (50001 bit 7)",
+          "causes": "Dry contact signal from the peripheral wired to DI3 is abnormal."
+        },
+        {
+          "code": "1110",
+          "name": "DI4 custom alarm (50001 bit 8)",
+          "causes": "Dry contact signal from the peripheral wired to DI4 is abnormal."
+        },
+        {
+          "code": "1111",
+          "name": "DI5 custom alarm (50001 bit 9)",
+          "causes": "Dry contact signal from the peripheral wired to DI5 is abnormal."
+        },
+        {
+          "code": "1112",
+          "name": "DI6 custom alarm (50001 bit 10)",
+          "causes": "Dry contact signal from the peripheral wired to DI6 is abnormal."
+        },
+        {
+          "code": "1113",
+          "name": "DI7 custom alarm (50001 bit 11)",
+          "causes": "Dry contact signal from the peripheral wired to DI7 is abnormal."
+        },
+        {
+          "code": "1114",
+          "name": "DI8 custom alarm (50001 bit 12)",
+          "causes": "Dry contact signal from the peripheral wired to DI8 is abnormal."
+        },
+        {
+          "code": "1115",
+          "name": "24V power failure (50001 bit 13, Major)",
+          "action": "Weather sensor in the box loses power.",
+          "causes": "24 V supply inside the communication box has failed."
+        }
+      ]
+    },
+    {
+      "name": "Licence and certificate alarms (registers 50001 / 50002)",
+      "codes": [
+        {
+          "code": "1119",
+          "name": "License Expired (50001 bit 14, Warning)",
+          "action": "Licensed feature will stop working soon.",
+          "causes": "Privilege certificate is in its grace period."
+        },
+        {
+          "code": "1116",
+          "name": "WebUI server certificate invalid (50002 bit 0, Warning)",
+          "causes": "WebUI certificate validity date is in the future."
+        },
+        {
+          "code": "1117",
+          "name": "WebUI server certificate to expire (50002 bit 1, Warning)",
+          "causes": "WebUI certificate is about to expire."
+        },
+        {
+          "code": "1118",
+          "name": "WebUI server certificate expired (50002 bit 2, Major)",
+          "causes": "WebUI certificate has expired."
+        },
+        {
+          "code": "1120",
+          "name": "Management system certificate invalid (50002 bit 3, Warning)",
+          "action": "No connection to the management system.",
+          "causes": "Management system certificate validity starts in the future."
+        },
+        {
+          "code": "1121",
+          "name": "Management system certificate to expire (50002 bit 4, Warning)",
+          "action": "Link to the management system drops after 60 days.",
+          "causes": "Management system certificate expires within 60 days."
+        },
+        {
+          "code": "1122",
+          "name": "Management system certificate expired (50002 bit 5, Major)",
+          "action": "No connection to the management system.",
+          "causes": "Management system certificate has expired."
+        },
+        {
+          "code": "1123",
+          "name": "Remote Control Certificate invalid (50002 bit 6, Warning)",
+          "action": "No connection to the remote output control server.",
+          "causes": "Remote output control certificate validity starts in the future."
+        },
+        {
+          "code": "1124",
+          "name": "Remote Control Certificate to expire (50002 bit 7, Warning)",
+          "action": "Link to the remote output control server drops after 60 days.",
+          "causes": "Remote output control certificate expires within 60 days."
+        },
+        {
+          "code": "1125",
+          "name": "Remote Control Certificate expired (50002 bit 8, Major)",
+          "action": "No connection to the remote output control server.",
+          "causes": "Remote output control certificate has expired."
+        },
+        {
+          "code": "1126",
+          "name": "ESGCC Certificate invalid (50002 bit 9, Warning)",
+          "action": "No connection to that monitoring centre.",
+          "causes": "Monitoring-centre certificate validity starts in the future."
+        },
+        {
+          "code": "1127",
+          "name": "ESGCC Certificate to expire (50002 bit 10, Warning)",
+          "action": "Link to that monitoring centre drops after 60 days.",
+          "causes": "Monitoring-centre certificate expires within 60 days."
+        },
+        {
+          "code": "1128",
+          "name": "ESGCC Certificate expired (50002 bit 11, Major)",
+          "action": "No connection to that monitoring centre.",
+          "causes": "Monitoring-centre certificate has expired."
+        },
+        {
+          "code": "1129",
+          "name": "SmartLogger Certificate Invalid (50002 bit 12, Warning)",
+          "causes": "SmartLogger certificate validity starts in the future."
+        },
+        {
+          "code": "1130",
+          "name": "SmartLogger Certificate About to Expire (50002 bit 13, Warning)",
+          "action": "Links carry a security risk once it expires.",
+          "causes": "SmartLogger certificate expires within 60 days."
+        },
+        {
+          "code": "1131",
+          "name": "SmartLogger Certificate Expired (50002 bit 14, Major)",
+          "action": "Links carry a security risk.",
+          "causes": "SmartLogger certificate has expired."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Alarms 1106-1115 need SmartLogger V200R001 or later; 1119 needs V200R002C20SPC118 or later.",
+    "Table 2-2 prints the severity 'Adaptable' on the DI1 row only; the DI2-DI8 rows show no severity of their own.",
+    "Source is a forum copy of the Huawei PDF; no copy on huawei.com could be reached without a support login."
+  ],
+  "source": {
+    "title": "SmartLogger ModBus Interface Definitions",
+    "doc_number": "Issue 35 (2020-02-20)",
+    "url": "https://community.symcon.de/uploads/short-url/rIF4NzZBqBfB7S5WtTWW5jRamGn.pdf",
+    "pages": "printed pp. 12-14 (table 2-2 alarm IDs, severity, register and bit), pp. 15-17 (table 2-3 descriptions and impacts), p. 15 (1106-1115 firmware), p. 7 (40568/40570), p. 9 (40725 device operation), p. ii (change history: 1102 removed, 1119 firmware)",
+    "unofficial": true
+  },
+  "updated": "2026-12-14"
+}

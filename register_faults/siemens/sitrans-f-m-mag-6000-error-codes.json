@@ -1,0 +1,274 @@
+{
+  "slug": "sitrans-f-m-mag-6000-error-codes",
+  "title": "Siemens SITRANS F M MAG 6000 error codes",
+  "short_title": "MAG 6000 error codes",
+  "controller": "SITRANS F M MAG 6000 (IP67 / 19\") and MAG 6000 I transmitters with the USM II Modbus RTU module",
+  "applies_to": [
+    "sitrans-f-m-mag-6000-modbus"
+  ],
+  "summary": "Errors show on the display as a letter plus number: I = information, W = warning, P = permanent error, F = fatal error, with a remedy text and time since the error. The Error level setting (Warning, Permanent or Fatal) decides which of them count as errors. An error leaves the pending list once it is corrected; P41, P43 and P49 need a power cycle and W20 needs a manual totalizer reset.",
+  "reading": [
+    "Error pending 1-9: manual registers 4:03202-4:03210 = wire addresses 3201-3209 (FC 03); 0xFFFF means empty. The register table gives no further coding for these words.",
+    "System status: register 4:03201 = wire 3200; bit 1 = an error is pending, bit 2 = the pending list changed, bit 0 = run indicator (drops on a fatal error).",
+    "Detailed lists: error pending list at register 4:02703 (wire 2702) and error log list at 4:02730 (wire 2729), each 54 bytes = 9 records of 6 bytes (error number, category 0 info / 1 warning / 2 permanent / 3 fatal, minutes since the error); 0x7F means no error. The USM II manual says the error number is the one listed in the transmitter operating instructions, which is the 'value' below.",
+    "The coil list has no error-acknowledge coil. Clear the cause; for W20 reset the totalizer with coil 9 (totalizer 1) or coil 11 (totalizer 2); for P41, P43 and P49 switch the transmitter off and on."
+  ],
+  "registers": [
+    {
+      "model": "sitrans-f-m-mag-6000-modbus",
+      "table": "holding_register",
+      "address": 3200,
+      "use": "System status bits (error pending, run indicator)"
+    },
+    {
+      "model": "sitrans-f-m-mag-6000-modbus",
+      "table": "holding_register",
+      "address": 3201,
+      "use": "Error pending 1 (error number, 0xFFFF = none)"
+    },
+    {
+      "model": "sitrans-f-m-mag-6000-modbus",
+      "table": "holding_register",
+      "address": 3209,
+      "use": "Error pending 9"
+    },
+    {
+      "model": "sitrans-f-m-mag-6000-modbus",
+      "table": "holding_register",
+      "address": 2031,
+      "use": "Error level (1 Warning, 2 Permanent, 3 Fatal)"
+    },
+    {
+      "model": "sitrans-f-m-mag-6000-modbus",
+      "table": "coil",
+      "address": 9,
+      "use": "Reset totalizer 1 (for W20)"
+    },
+    {
+      "model": "sitrans-f-m-mag-6000-modbus",
+      "table": "coil",
+      "address": 11,
+      "use": "Reset totalizer 2 (for W20)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Information (I)",
+      "codes": [
+        {
+          "code": "I1",
+          "name": "Power on",
+          "value": "1",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "The transmitter has been switched on."
+        },
+        {
+          "code": "I2",
+          "name": "Add-on module applied",
+          "value": "2",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "A new add-on module was detected."
+        },
+        {
+          "code": "I3",
+          "name": "Add-on module install",
+          "value": "3",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "An add-on module (or internal module) is faulty or was removed."
+        },
+        {
+          "code": "I4",
+          "name": "Parameter corrected",
+          "value": "4",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "A minor parameter was replaced by its default value."
+        }
+      ]
+    },
+    {
+      "name": "Warnings (W)",
+      "codes": [
+        {
+          "code": "W20",
+          "name": "Totalizer 1 reset manually",
+          "value": "20",
+          "action": "Outputs keep working (output and input status: active).",
+          "reset": "Reset totalizer 1 manually (coil 9 or keypad).",
+          "causes": "Saved totalizer value failed its check at start-up; the count cannot be trusted until reset."
+        },
+        {
+          "code": "W20",
+          "name": "Totalizer 2 reset manually",
+          "value": "20",
+          "action": "Outputs keep working (output and input status: active).",
+          "reset": "Reset totalizer 2 manually (coil 11 or keypad).",
+          "causes": "Saved totalizer value failed its check at start-up."
+        },
+        {
+          "code": "W21",
+          "name": "Pulse overflow",
+          "value": "21",
+          "action": "Pulse width is reduced.",
+          "causes": "Flow too high for the pulse width and volume per pulse; adjust pulse settings."
+        },
+        {
+          "code": "W22",
+          "name": "Batch timeout",
+          "value": "22",
+          "action": "Batch output goes to zero.",
+          "causes": "Batch ran longer than the set maximum time; check the installation."
+        },
+        {
+          "code": "W23",
+          "name": "Batch overrun",
+          "value": "23",
+          "action": "Batch output goes to zero.",
+          "causes": "Batch volume went past the set overrun limit; check the installation."
+        },
+        {
+          "code": "W24",
+          "name": "Batch negative flow",
+          "value": "24",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "Flow ran in the negative direction during a batch; check flow direction."
+        },
+        {
+          "code": "W30",
+          "name": "Overflow",
+          "value": "30",
+          "action": "Outputs limited to max. 120 %.",
+          "causes": "Flow is above Qmax; check the Qmax setting."
+        },
+        {
+          "code": "W31",
+          "name": "Empty pipe",
+          "value": "31",
+          "action": "Outputs go to zero.",
+          "causes": "Measuring pipe is empty."
+        }
+      ]
+    },
+    {
+      "name": "Permanent errors (P)",
+      "codes": [
+        {
+          "code": "P40",
+          "name": "SENSORPROM",
+          "value": "40",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "SENSORPROM memory unit not installed; insert or change it."
+        },
+        {
+          "code": "P41",
+          "name": "Parameter range",
+          "value": "41",
+          "action": "Outputs keep working (output and input status: active).",
+          "reset": "Clears at the next power-on.",
+          "causes": "A parameter is out of range and could not be set to default."
+        },
+        {
+          "code": "P42",
+          "name": "Current output",
+          "value": "42",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "Current loop open or loop resistance too high; check cables."
+        },
+        {
+          "code": "P43",
+          "name": "Internal error",
+          "value": "43",
+          "action": "Outputs keep working (output and input status: active).",
+          "reset": "Switch off and on.",
+          "causes": "Too many errors at once; some may not be detected correctly."
+        },
+        {
+          "code": "P44",
+          "name": "CT SENSORPROM",
+          "value": "44",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "SENSORPROM unit has been used as a CT version; replace it."
+        },
+        {
+          "code": "P49",
+          "name": "Protection violation",
+          "value": "49",
+          "reset": "Switch off and on.",
+          "causes": "Internal protection of the device was violated (listed in the MAG 6000 I manual)."
+        }
+      ]
+    },
+    {
+      "name": "Fatal errors (F)",
+      "codes": [
+        {
+          "code": "F60",
+          "name": "CAN communication error",
+          "value": "60",
+          "action": "Output zero, input inactive.",
+          "causes": "CAN bus fault between transmitter and add-on/display module; one of them is defective."
+        },
+        {
+          "code": "F61",
+          "name": "SENSORPROM error",
+          "value": "61",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "SENSORPROM data can no longer be trusted; replace the unit."
+        },
+        {
+          "code": "F62",
+          "name": "SENSORPROM ID",
+          "value": "62",
+          "action": "Output zero, input inactive.",
+          "causes": "SENSORPROM is from another product type (e.g. SITRANS F C or F US); replace it."
+        },
+        {
+          "code": "F63",
+          "name": "SENSORPROM",
+          "value": "63",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "SENSORPROM can no longer be read; replace it."
+        },
+        {
+          "code": "F70",
+          "name": "Coil current",
+          "value": "70",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "Coil excitation failed; check cables. Too high an excitation frequency for the sensor also gives this."
+        },
+        {
+          "code": "F71",
+          "name": "Internal error",
+          "value": "71",
+          "action": "Outputs keep working (output and input status: active).",
+          "causes": "Internal ASIC conversion error; replace the transmitter."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 'value' is the number in the manual's Error No. column; the USM II manual says the error number in its Modbus error lists comes from the transmitter operating instructions.",
+    "W20 is listed twice (one per totalizer) with the same number 20.",
+    "P49 is in the MAG 6000 I error list; the MAG 5000/6000 IP67 manual names it only in its troubleshooting table."
+  ],
+  "source": {
+    "title": "SITRANS FM MAG 5000/6000 IP67, Operating Instructions",
+    "doc_number": "A5E02338368-AF (06/2023)",
+    "url": "https://cache.industry.siemens.com/dl/files/380/109821380/att_1144535/v1/A5E02338368en_MAG_5000-6000_OI_en-US.pdf",
+    "pages": "diagnostics and acceptance levels pp. 61-62; list of error numbers pp. 63-64; troubleshooting pp. 64-66"
+  },
+  "extra_sources": [
+    {
+      "title": "SITRANS F Communication Modules, Modbus RTU RS 485 (USM II), Operating Instructions",
+      "doc_number": "A5E00753974-AB (03/2021)",
+      "url": "https://cache.industry.siemens.com/dl/files/906/44880906/att_70364/v1/A5E00753974-ABen_USMII_MODBUS_AOM_OI_en-US.pdf",
+      "pages": "status / error pending registers p. 57; error lists 2702/2729 p. 52 and pp. 66-67; coils p. 65"
+    },
+    {
+      "title": "SITRANS F M MAG 6000 I / MAG 6000 I Ex, Operating Instructions",
+      "doc_number": "A5E02083319-AJ (12/2021)",
+      "url": "https://cache.industry.siemens.com/dl/files/712/109805712/att_1091107/v1/A5E02083319en_MAG_6000_I_OI_en-US.pdf",
+      "pages": "list of error numbers (section 8.2) pp. 57-58, incl. P49"
+    }
+  ],
+  "updated": "2026-12-14"
+}

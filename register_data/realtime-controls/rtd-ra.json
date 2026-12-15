@@ -404,7 +404,38 @@
     ],
     "gotchas": [
       "Supported setpoint range and number of fan speeds vary by indoor unit model."
-    ]
+    ],
+    "startup": [
+      "Mount the RTD-RA outside the air conditioner in a metal enclosure or a V-1 rated plastic one. Feed the pre-fitted S21 lead (950 mm max) through Port D and plug it into port S21 on the indoor unit control PCB. The document describes that lead as carrying both power and communication.",
+      "Wire RS485 to J5 through Port B: one twisted pair to DB(+) and DA(-), DB to DB and DA to DA, and a third core linking GND on every device. A cable shield can serve as GND. Earth GND at one point only. Daisy-chain only, no star or ring. 500 m total; beyond that use repeaters.",
+      "Set the Modbus address 1..63 on SW1.3 to SW1.8 using the address chart (p. 3). All six OFF is address 0 = stand-alone, not a Modbus slave. Leave input S2 open: a closed S2 puts the unit in Clone Mode, which turns Modbus slave mode off.",
+      "Pick the master-timeout option on SW1 from the table on p. 10: no timeout; timeout with all units ON and remotes UNLOCKED; or timeout with all units ON and remote lock state unchanged. The switch positions are only shown in that figure, so set them from the printed page.",
+      "Power up and watch the LEDs: the unit-search pattern (Figure 5c) should give way to the No Fault pattern (Figure 6a). Figure 7a means a configuration error, 7b means the AC unit was not found (U5), 7c means an RS485 timeout.",
+      "Set the master to 9600 baud, no parity, 1 stop bit (the factory settings; the document says baud and parity can be configured differently if required). Keep each request to 10 registers or fewer (FC03, FC04 and FC16 all cap at 10; FC06 writes one).",
+      "First read: FC04, start address 121, count 3 (I0121 Is Fault, I0122 Fault Code, I0123 Return Air). I0122 = 0 means the interface is still waiting for unit data; 255 means no fault. Expect a plausible room temperature x100 in I0123.",
+      "Before any control write, write H0010 Global Update (wire address 10) with the update mode the site has chosen. At power-up it is Last Touch (0). Then write H0005 OnOff (wire address 5) = 1 and check at the indoor unit that it starts. I0130 Thermo On (wire address 130) then shows 0 idle/fan, 1 heating or 2 cooling.",
+      "If the site wants local limits, write H0020/H0021 setpoint min/max (16..32, 0 = no limit) and the inhibit sums in H0022-H0024. Read them back to confirm."
+    ],
+    "field_notes": [
+      "Register numbers in the document are the wire addresses (register base 0). In a tool that shows 1-based 4xxxx/3xxxx numbers, H0005 is 40006 and I0122 is 30123. Do not subtract one from the H/I number when using raw FC03/FC04/FC06.",
+      "The master timeout is reset only by holding-register WRITES. A master that only polls input registers will trip it after 120 s, every unit will be switched ON with its current settings, and the LEDs show the RS485-timeout pattern (Figure 7c). With the timeout enabled, the master needs a periodic write.",
+      "H0010 comes up in Last Touch after power-up. After the RTD-RA loses power (it is powered from the indoor unit's S21 port), rewrite H0010 if the site runs Central, Local or On Change.",
+      "If writes seem ignored, read H0010 first. With 2 (Local) the RTD-RA does not pass holding-register changes to the unit. With 1 (Central) the matching remote-control buttons are locked and the register value is written to the unit repeatedly.",
+      "Decode I0122 as two ASCII characters, high byte first. 16689 = 0x4131 = 'A' '1' = Daikin code A1. 14384 = 0x3830 = '80', the RTD's own group-fault/no-units code. The full Daikin table is not in this document; it refers readers to realtime-controls.co.uk/rtd.",
+      "The setpoint limit registers H0020/H0021 accept only 16..32 (or 0 for no limit), while H0001 heat setpoints can go down to 10. A minimum heat limit below 16 cannot be set.",
+      "Inhibit registers take the sum of the values to block, not the values to allow. Mode values: Auto 1, Heat 2, Fan 4, Cool 8, Dry 16. The document's example says 21 (Auto + Fan + Dry) limits the mode to Heat, Cool and Fan, but by its own table 21 also blocks Fan; Heat, Cool and Fan alone would be 17 (Auto + Dry). Write the value and try each mode from the remote to confirm what is blocked.",
+      "The readback section on p. 12 describes P1/P2 networks with indoor units 1 to 16 (unit number x 100 + offset), wording shared with the multi-unit RTD interfaces. The RTD-RA serves one indoor unit through S21, and only the unit-1 block I0121-I0131 is listed. To check on site, poll those addresses; don't expect blocks at 221, 321 and so on.",
+      "S1 and S2 are the stand-alone inputs (unit unlock, unoccupied temperature protection). With an address of 1 or more, the document says all stand-alone functions are disabled and control comes from Modbus. The inputs still select other modes: a closed S2 selects Clone Mode (p. 13), and a 10k resistor in S1 starts stand-alone RTD-20 User Control Zone operation (p. 14). Keep both open for plain Modbus slave use."
+    ],
+    "sources": [
+      {
+        "title": "RTD-RA Installation Instructions",
+        "doc_number": "21070-1.07.04",
+        "url": "https://www.daikin.es/content/dam/MDM/TechnicalDrawings/Split/EN/RTD-RA%20Installation%20Instructions%2021070-1.07_EN.pdf",
+        "pages": "Address chart p. 3; LED figures p. 4; enclosure, RS485 cable spec p. 5; modes, S21 lead, RS485 wiring p. 6; network length, LED meanings, addressing p. 7; Modbus configuration, function codes, register base p. 8; stand-alone inputs p. 9; slave mode, master timeout p. 10; control registers, update modes, setpoint limits p. 11; inhibit values, readback, fault encoding p. 12; fault special values, ASCII encoding, clone mode p. 13; RTD-20 User Control Zone p. 14"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-17",

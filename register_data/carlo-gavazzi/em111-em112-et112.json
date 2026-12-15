@@ -100,7 +100,55 @@
     ],
     "gotchas": [
       "Total energy reset (4001h) is documented for non-MID X versions only."
-    ]
+    ],
+    "startup": [
+      "Run the bus on an AWG24 balanced pair plus a GND wire; tie a shield to GND and ground GND only at the master end.",
+      "Open the parameter menu and confirm the password at PASS. Settings pages need the password; the information menu only shows them.",
+      "On X (non-MID) versions set MEASurE: A sums energy regardless of direction, b separates imported and exported energy. PFA and PFB (MID) models do not offer this page.",
+      "On the EM111 AV5 (CT-connected) version set Ct rAtIo, 1 to 60 (default 20). The direct-connected versions have no CT setting.",
+      "On S1 versions set AddrESS (1-247), bAUd (9.6-115.2 kbps), PArITY (No/Even) and, with no parity only, StoP bit (1/2). A value is stored when it is confirmed, without leaving the menu.",
+      "On an EM112, send a read and check the display: the Rx segment shows when a valid command for this meter arrives, and Tx when it answers.",
+      "First read: input register 000Bh (manual 300012, wire address 11). EM111 returns 101, 103 or 114, EM112 102 or 104, ET112 120 or 121 (EM110 100 or 110).",
+      "Read version 0302h and revision 0303h (wire 770 and 771; 0 = version A) to know if the high-resolution totals at 0400h are present (EM111/EM112 from firmware b.10, made from 1 January 2020).",
+      "Allow up to 500 ms per reply (typical 40 ms) and leave at least 3.5 character times before the next query."
+    ],
+    "field_notes": [
+      "Measurement mode 1103h (wire 4355) works as a toggle: writing 1 two or more times forces a mode change. It is writable only on non-MID X versions. Read it back after every write.",
+      "The models report signs differently. In easy mode an EM111 returns negative var in quadrants II and IV, while EM112 and ET112 return positive var. In bidirectional mode the EM111 PF is signed and the EM112/ET112 PF is not.",
+      "Hour counter 002Ch (wire 44) is documented for ET112 only. Revision 2.9 of the protocol removed it for EM112, and hour counter reset 4002h is ET112 only.",
+      "Tariff selection over serial (1200h/1201h, wire 4608/4609) is not available on EM111 or EM112. On those, tariff follows the digital input: open contact = tariff 1, closed = tariff 2.",
+      "The front RESET page only clears tariff meters and W dmd peak. Partial kWh/kvarh are cleared only over serial, by writing 1 to 4000h (wire 16384).",
+      "An out-of-range or invalid value written to a parameter is not refused: the meter silently applies the default. Reading an address that is not in the tables returns an illegal data address exception.",
+      "EEE blinking means a value is over its limit (overflow word 7FFFFFFFh); EEE steady means it is built on such a value. While EEE shows, the energy totals stop changing.",
+      "On the EM111 AV5 version the CT ratio register 1003h is UINT32 in tenths (10 = 1.0, 600 = 60.0), so the most it can hold is 60.0."
+    ],
+    "sources": [
+      {
+        "title": "EM100 Series and ET100 Series Communication Protocol",
+        "doc_number": "Version 2 Revision 14",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/OTHERSTUFF/COMPRO/EM111_EM112_ET112_CP.pdf",
+        "pages": "functions p. 3; RS485 notes and timing p. 6; sign convention by model p. 7; limits, EEE and hour counter p. 8; totalizer firmware note p. 10; version and ID codes p. 11; CT ratio and measurement mode toggle p. 12; tariff, serial settings, resets p. 13; default-on-invalid note and revisions p. 14"
+      },
+      {
+        "title": "EM111 Installation and use instructions",
+        "doc_number": "Code 8022032",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/MANUALS/ENG/EM111_IM.pdf",
+        "pages": "English text on sheet page 1: menus, parameter table, measurement faults, RS485 note, digital input"
+      },
+      {
+        "title": "EM111 datasheet",
+        "doc_number": "EM111 DS 310826",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/DATASHEET/ENG/EM111_DS_ENG.pdf",
+        "pages": "RS485 port specs p. 4; list of menus and defaults p. 9"
+      },
+      {
+        "title": "EM112 datasheet",
+        "doc_number": "EM112 DS 20/10/2025",
+        "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/DATASHEET/ENG/EM112_DS_ENG.pdf",
+        "pages": "RS485 port specs, Rx/Tx segments p. 4; list of menus and defaults p. 8"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "registers": [
     {
@@ -687,7 +735,7 @@
       "address": 4608,
       "documented": "304609 / 1200h",
       "name": "Tariff mode",
-      "description": "",
+      "description": "Not available on EM111 or EM112 (protocol p. 13).",
       "data_type": "UINT16",
       "length": 1,
       "word_order": null,
@@ -705,7 +753,7 @@
       "address": 4609,
       "documented": "304610 / 1201h",
       "name": "Tariff selection via serial",
-      "description": "Read-only when 1200h = 0.",
+      "description": "Read-only when 1200h = 0. Not available on EM111 or EM112 (protocol p. 13).",
       "data_type": "UINT16",
       "length": 1,
       "word_order": null,

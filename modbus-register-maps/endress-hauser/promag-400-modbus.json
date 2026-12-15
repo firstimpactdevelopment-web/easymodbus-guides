@@ -1321,6 +1321,23 @@
     "25": "Restore S-DAT backup"
    },
    "bits": null
+  },
+  {
+   "table": "holding_register",
+   "address": 6858,
+   "documented": "6859",
+   "name": "Diagnostic number",
+   "description": "Active diagnosis as an integer (e.g. 270 for F270), per the operating instructions BA01231D p. 139.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": null
   }
  ],
  "integration": {
@@ -1370,7 +1387,44 @@
   "gotchas": [
    "Writing parameters cyclically wears out the EEPROM.",
    "Flow and totalizer values are sent in the units set in the unit registers, so changing a unit on the device changes what the numbers mean."
-  ]
+  ],
+  "startup": [
+   "Wire the bus to terminal 26 (B) and 27 (A) on order option M (on options O and P Modbus sits on 20 = B and 21 = A). Use EIA/TIA-485 cable type A and ground the bus shield following the plant's grounding concept.",
+   "At the first and last node of the segment, switch the bus terminating resistor on with the DIP switch on the electronics module.",
+   "On the display go to Setup > Communication and set Bus address (factory 247), Baudrate (factory 19200), Data transfer mode (RTU or ASCII), Parity and Byte order to match the master, then choose Failure mode (NaN or last valid value).",
+   "Match float word order: either set the master to CDAB or change Byte order (register 4915, wire 4914): 0 = 0-1-2-3, 1 = 3-2-1-0, 2 = 2-3-0-1, 3 = 1-0-3-2 (factory). Byte order also changes 16-bit integers: with 0-1-2-3 or 2-3-0-1 the low byte comes first.",
+   "If the BMS has to write (totalizer control, units), check Expert > Communication > Modbus configuration > Fieldbus writing access is 'Read + write'. 'Read only' blocks parameter writes but cyclic value reads still work.",
+   "Set the units the BMS expects: Volume flow unit is register 2103 (wire 2102), e.g. 18 = l/h, 45 = gal/min (us); Unit totalizer 1 is register 4604 (wire 4603). Read both back before scaling.",
+   "First test read: FC 03 or FC 04 (they return the same data), 2 registers at register 3874 (wire 3873) for volume flow. Device ID at register 2547 (wire 2546) is a quick single-register check.",
+   "Optional: to poll scattered values in one telegram, enter up to 16 register numbers in the scan list (registers 5001-5016) and read the values back from the data area at 5051-5081.",
+   "First control write: write 3 (Reset + hold) to Control Totalizer 1, register 2608 (wire 2607), check totalizer 1 at register 2610 (wire 2609) reads 0, then write 0 (Totalize). Register 2609 (wire 2608) = 1 resets all totalizers and keeps counting."
+  ],
+  "field_notes": [
+   "The plain diagnostic number is at register 6859 (integer, e.g. 270) and the code with status letter at 6821 (string, e.g. F270); wire addresses 6858 (in this map) and 6820 (left out: its length is not printed). Registers 2732-2744 (Actual, Previous, Diagnostics 1-5) are described as behavior symbol plus code plus short text, with no integer coding published.",
+   "A Promag 400 can replace a Promag 53 without PLC changes for mass flow 2007, volume flow 2009, totalizers 2610/2810/3010 and diagnostic registers 6821/6859, but the diagnostic numbers themselves changed. Re-map any old fault-number tables.",
+   "Status letters follow NAMUR NE 107: F = failure (value not valid), C = function check (e.g. simulation), S = out of specification, M = maintenance required (value still valid). 'Alarm' behavior stops measuring and drives outputs and totalizers to their alarm state; 'Warning' keeps measuring.",
+   "During an alarm the Modbus values follow Failure mode, register 4920 (wire 4919): 255 = NaN (factory), 1 = last valid value. Each totalizer has its own failure mode (registers 2606/2806/3006: 0 = stop, 1 = actual value, 2 = last valid value). Handle NaN in the BMS.",
+   "Diagnostics marked as adjustable (e.g. 842 low flow cut off, 962 pipe empty) can be reassigned under Expert > System > Diagnostic handling to Alarm, Warning, Logbook entry only or Off. 'Logbook entry only' shows the event only in the event logbook; 'Off' ignores it and creates no diagnostic message at all.",
+   "The diagnostic list holds at most 5 pending events; with more, the highest priority wins. The event logbook (20 entries, 100 with Extended HistoROM) is only on the display, web server and FieldCare/DeviceCare, not in this map.",
+   "Bus limits: up to 125 registers per read, 120 per write, 118 for FC 23. FC 08 sub-functions 00 and 02 work as a loopback/comm check. Broadcasts are accepted only with FC 06, 16 and 23.",
+   "The parity codes disagree inside GP01045D: the parameter description (p. 115) and the BA say 2 = None/1 stop bit and 3 = None/2 stop bits, the register table (p. 191) says the reverse. Set no-parity framing on the display rather than by writing Parity, register 4914 (wire 4913).",
+   "The diagnostic list used here comes from the Promag W 400 manual (BA01231D, firmware 02.01.zz). Promag D 400 and L 400 have their own operating instructions (BA01229D, BA01230D); check those for sensor-specific numbers."
+  ],
+  "sources": [
+   {
+    "title": "Description of Device Parameters Proline Promag 400 Modbus RS485",
+    "doc_number": "GP01045D/06/EN/02.21",
+    "url": "https://bdih-download.endress.com/files/DLA/005056A500261EEC9FD771039688391B/GP01045DEN_0221-00.pdf",
+    "pages": "documentation list p. 7; parity/byte order p. 115; fieldbus writing access p. 117; totalizer control p. 132; address model p. 174; device reset p. 184; process variables p. 185; volume flow unit codes p. 186; Modbus configuration register table p. 191; totalizer registers p. 193; failure mode + diagnostics registers p. 194"
+   },
+   {
+    "title": "Operating Instructions Proline Promag W 400 Modbus RS485",
+    "doc_number": "BA01231D/06/EN/06.21",
+    "url": "https://bdih-download.endress.com/files/DLA/005056A500261EEC9FD6C60729593587/BA01231DEN_0621-00.pdf",
+    "pages": "cable p. 42; terminals p. 44; shield grounding p. 45; termination DIP switch p. 57; Promag 53 compatibility p. 86; function codes pp. 87-88; byte order p. 89; data map pp. 89-90; Setup > Communication pp. 95-96; status signals and behavior pp. 134-135; diagnostics via Modbus + behavior p. 139; diagnostic list pp. 140-143; diagnostic list submenu + event logbook pp. 144-145"
+   }
+  ],
+  "notes_updated": "2026-12-14"
  },
  "page": "https://easymodbus.com/modbus-register-maps/endress-hauser/promag-400-modbus",
  "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",

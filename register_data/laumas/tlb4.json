@@ -96,7 +96,49 @@
     "gotchas": [
       "Broadcast (address 0) writes are executed with no reply; broadcast reads are ignored.",
       "Setpoints and hysteresis values are set to zero if the calibration is changed significantly."
-    ]
+    ],
+    "startup": [
+      "Wire the RS-485 port, then open the SERIAL COMMUNICATION SETTING menu. The protocol default is 'none', which turns off all serial communication, so select MODBUS-RTU.",
+      "In the same menu set the address (1-99, default 1), the baud rate (1200-115200, default 9600), parity (default none) and stop bits (default 1). Leave the reply delay (0-200 ms, default 0) at 0 unless the master needs a gap before the answer.",
+      "On the Modbus/TCP version, run Lantronix DeviceInstaller on a PC on the same LAN, click Search, pick the device and use Assign IP with a fixed address. The instrument does not need a restart. Then poll it on port 502.",
+      "Set the master to FC03 for reads and FC16 for all writes, with at most 32 registers per request. Check whether the master counts from 40001 or from 0. If it counts from 0, subtract 40001 (40008 becomes 7).",
+      "First test read: FC03 at 40007-40013 (wire 6-12): SR1, gross, net and peak weight. Check SR1 bits 0-3 and bit 15 are clear before trusting the weight.",
+      "First command: FC16 one register to CMDR 40006 (wire 5) with 7 (semi-automatic tare on) and then 9 (tare off). Watch SR1 bit 10 (net display mode) follow. Tare and semi-automatic zero (command 8) are both lost at power-off.",
+      "If you change setpoints, write them and then send command 99 to CMDR to store them in EEPROM. Until then they live in RAM and are lost at power-off."
+    ],
+    "field_notes": [
+      "On a new or reset unit the serial protocol is off by default. A TLB4 that never answers on RS-485 often just has no protocol selected.",
+      "On laumas.com the TLB4 protocols manual is a login-only download. The copy used here is AutomationDirect's (version 1.12). If the unit behaves differently, compare against the manual version that came with the instrument.",
+      "A CRC error gets no reply at all, so the master sees a timeout. A frame that passes the CRC but cannot be executed returns exception 1 (function), 2 (address) or 3 (value).",
+      "The instrument error code is not in a fixed register. Write 6800 to CMDR, then read R1, which covers 40051-40052 (wire 50-51). ERC is in the high two bytes (40051) and AERC in the low two bytes (40052). The fault page lists every code.",
+      "After a command, the Modbus EXC and AEXC registers report the result: the command code when done, 1 while running, and -2 to -5 with an auxiliary code on error. For example -3/2 means all calibration points are already used.",
+      "SR1 bit 15 means the load-cell reference wires are not connected. On a 4-wire cell this happens when the EX+/REF+ and EX-/REF- jumpers are missing. The instrument manual shows that as its own alarm, separate from a missing cell.",
+      "The divisions-and-units register DU (40014, wire 13) holds the unit of measure in the high byte and the division in the low byte. Decode both bytes before scaling the weights.",
+      "There are two different zero commands. Command 100 is 'tare weight zero setting'. Command 8 is the semi-automatic zero for small variations, and it is lost at power-off. Check which one the control logic actually needs before you map a 'zero' button.",
+      "SR1 separates the two overload limits. Bit 2 sets when the weight is over maximum capacity by 9 divisions. Bit 3 sets when gross weight is over 110% of full scale. Bits 4 and 5 flag gross or net weight past +/-999999."
+    ],
+    "sources": [
+      {
+        "title": "TLB4 User Manual - Communication Protocols",
+        "doc_number": "version 1.12",
+        "url": "https://cdn.automationdirect.com/static/manuals/laumas/tlb4protocolsmanualen.pdf",
+        "pages": "SR1 bits p. 2; ERC/AERC, CMDR p. 4; DU p. 5; command execution status pp. 6-7; Modbus-RTU addressing and EEPROM p. 7; functions, broadcast, error management pp. 8-9; register list pp. 10-11; examples pp. 12-14; Modbus/TCP pp. 38-39; tare-weight zero p. 49; semi-automatic tare p. 65; semi-automatic zero p. 66; setpoints and command 99 pp. 79-80; alarm management pp. 98-100",
+        "unofficial": true
+      },
+      {
+        "title": "TLB4 Installation and User Manual",
+        "doc_number": "version 1.12",
+        "url": "https://www.massload.com/wp-content/uploads/2026/08/TLB4_UserManual.pdf",
+        "pages": "serial communication setting pp. 35-36; alarms p. 45",
+        "unofficial": true
+      },
+      {
+        "title": "TLB4 product page (download list)",
+        "url": "https://www.laumas.com/en/product/tlb4-digital-analog-weight-transmitter-rs485/?atLng=EN",
+        "pages": "download section: protocols manual listed as locked (login) item"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "registers": [
     {

@@ -1,0 +1,249 @@
+{
+  "slug": "smart-digital-dda-alarm-codes",
+  "title": "Grundfos SMART Digital DDA alarm and warning (event) codes",
+  "short_title": "DDA alarm codes",
+  "controller": "SMART Digital DDA dosing pumps (DDA S, DDA XL, DDA model C) via SoftCIM, CIM 200 or CIM 500",
+  "applies_to": [
+    "smart-digital-dda"
+  ],
+  "summary": "The DDA reports pump problems as event codes. FaultCode holds the one active alarm and WarningCode the first active warning. Alarms stop dosing; some acknowledge themselves when the cause clears, others need a reset from the pump keys, GO or the ResetFault command.",
+  "reading": [
+    "Active alarm: FaultCode, manual register 00217 = wire address 216. First active warning: WarningCode, 00218 = wire 217. The value read is the event code in the list.",
+    "Summary bits: Miscellaneous status 00204 (wire 203) bit 0 = dosing, bit 1 = warning, bit 2 = fault.",
+    "All active warnings: WarningBits 00219 (not in this map). Byte 1 bits 0-7 = codes 211, 35, 208, 36, 37, -, 12, 33; byte 2 bits 0-7 = 206, -, 169, 157, -, 17, -, -. The profile does not say which byte is the low byte.",
+    "Reset over Modbus: Action commands 00103 (wire 102) bit 0 ResetFault, rising edge; ResetFaultAck appears in 00203 (wire 202) bit 0. It also restarts a pump stopped by an alarm."
+  ],
+  "registers": [
+    {
+      "model": "smart-digital-dda",
+      "table": "holding_register",
+      "address": 216,
+      "use": "Active alarm event code (FaultCode 00217)"
+    },
+    {
+      "model": "smart-digital-dda",
+      "table": "holding_register",
+      "address": 217,
+      "use": "First active warning code (WarningCode 00218)"
+    },
+    {
+      "model": "smart-digital-dda",
+      "table": "holding_register",
+      "address": 203,
+      "use": "Dosing / warning / fault bits (00204)"
+    },
+    {
+      "model": "smart-digital-dda",
+      "table": "holding_register",
+      "address": 102,
+      "use": "ResetFault bit 0 (00103)"
+    },
+    {
+      "model": "smart-digital-dda",
+      "table": "holding_register",
+      "address": 202,
+      "use": "ResetFaultAck bit 0 (00203)"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Pump head",
+      "codes": [
+        {
+          "code": "210",
+          "name": "Maximum pressure limit exceeded (ActualPressureMax 00215)",
+          "value": "210",
+          "action": "Alarm",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        },
+        {
+          "code": "211",
+          "name": "Backpressure too low (fixed 1.5 bar limit)",
+          "value": "211",
+          "action": "Alarm or warning (set in the pump menu)",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        },
+        {
+          "code": "35",
+          "name": "Air bubbles / gas in pump head, de-aerating problem",
+          "value": "35",
+          "action": "Warning",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        },
+        {
+          "code": "208",
+          "name": "Cavitation",
+          "value": "208",
+          "action": "Warning",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        },
+        {
+          "code": "36",
+          "name": "Discharge (pressure) valve leakage",
+          "value": "36",
+          "action": "Warning",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        },
+        {
+          "code": "37",
+          "name": "Suction valve leakage",
+          "value": "37",
+          "action": "Warning",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        },
+        {
+          "code": "12",
+          "name": "Service now (service time exceeded)",
+          "value": "12",
+          "action": "Warning",
+          "reset": "Needs acknowledgement (pump keys, GO or ResetFault 00103 bit 0)"
+        },
+        {
+          "code": "33",
+          "name": "Service soon (general service information)",
+          "value": "33",
+          "action": "Warning",
+          "reset": "Needs acknowledgement (pump keys, GO or ResetFault 00103 bit 0)"
+        },
+        {
+          "code": "17",
+          "name": "Flow deviation (performance requirement not met)",
+          "value": "17",
+          "action": "Warning",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        },
+        {
+          "code": "51",
+          "name": "Blocked motor or pump",
+          "value": "51",
+          "action": "Alarm",
+          "reset": "Auto-acknowledged"
+        }
+      ]
+    },
+    {
+      "name": "Tank",
+      "codes": [
+        {
+          "code": "206",
+          "name": "Low level in tank",
+          "value": "206",
+          "action": "Warning",
+          "reset": "Auto-acknowledged"
+        },
+        {
+          "code": "57",
+          "name": "Empty tank (dry running)",
+          "value": "57",
+          "action": "Alarm",
+          "reset": "Auto-acknowledged"
+        }
+      ]
+    },
+    {
+      "name": "Input signals",
+      "codes": [
+        {
+          "code": "169",
+          "name": "Cable break on the FlowControl",
+          "value": "169",
+          "action": "Warning",
+          "reset": "Auto-acknowledged",
+          "causes": "Only detected with FlowControl enabled (00102 bit 1)."
+        }
+      ]
+    },
+    {
+      "name": "Communication",
+      "codes": [
+        {
+          "code": "15",
+          "name": "Modbus communication fault (main network)",
+          "value": "15",
+          "action": "Alarm, only with the watchdog on and Bus/Cloud control enabled",
+          "reset": "Needs acknowledgement (pump keys, GO or ResetFault 00103 bit 0)"
+        },
+        {
+          "code": "159",
+          "name": "CIU communication fault (GENIbus), cable between CIU 900 and pump",
+          "value": "159",
+          "action": "Alarm, only with bus control enabled",
+          "reset": "Needs acknowledgement (pump keys, GO or ResetFault 00103 bit 0)"
+        }
+      ]
+    },
+    {
+      "name": "Motor head",
+      "codes": [
+        {
+          "code": "64",
+          "name": "Motor head overheated",
+          "value": "64",
+          "action": "Alarm",
+          "reset": "Auto-acknowledged"
+        }
+      ]
+    },
+    {
+      "name": "RTC battery",
+      "codes": [
+        {
+          "code": "157",
+          "name": "Real-time clock out of order / low battery",
+          "value": "157",
+          "action": "Warning",
+          "reset": "Auto-acknowledged"
+        }
+      ]
+    },
+    {
+      "name": "Input signal",
+      "codes": [
+        {
+          "code": "165",
+          "name": "Setpoint signal fault, analog input above 21 mA",
+          "value": "165",
+          "action": "Alarm",
+          "reset": "Auto-acknowledged"
+        },
+        {
+          "code": "97",
+          "name": "Setpoint signal fault, analog input below 2 mA",
+          "value": "97",
+          "action": "Alarm",
+          "reset": "Auto-acknowledged"
+        }
+      ]
+    },
+    {
+      "name": "Supply",
+      "codes": [
+        {
+          "code": "247",
+          "name": "Pump powered on",
+          "value": "247",
+          "action": "Alarm, only if the pump is set to stay stopped after power-on",
+          "reset": "Needs acknowledgement (pump keys, GO or ResetFault 00103 bit 0)"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only one alarm can be shown at a time, even when several warnings are active.",
+    "Watchdog alarms 15 and 159 stop dosing; the pump resumes on its own when communication returns."
+  ],
+  "source": {
+    "title": "Modbus for Smart Digital Dosing - SoftCIM Modbus RTU, SoftCIM Modbus TCP, CIM 200 Modbus RTU, CIM 500 Ethernet for Modbus TCP - Functional profile",
+    "doc_number": "98473491",
+    "url": "https://api.grundfos.com/literature/Grundfosliterature-6012959.pdf",
+    "pages": "alarm and warning event codes pp. 26-27; WarningBits p. 26; ResetFault pp. 16-17; status bits p. 21; watchdog behaviour pp. 28-30"
+  },
+  "updated": "2026-12-14"
+}

@@ -835,7 +835,36 @@
     "gotchas": [
       "Frequent parameter writes wear the EEPROM; use the RAM alias (address + 8000H) for values that change often.",
       "Some parameters cannot be changed while the drive runs; the drive answers with exception 08H."
-    ]
+    ],
+    "startup": [
+      "Wire the bus to terminals 485+ and 485- on the control terminal strip using shielded twisted pair.",
+      "Set P14.00 address (1-247; 0 is the broadcast address and cannot be used as the drive's own), P14.01 baud (0 = 1200, 1 = 2400, 2 = 4800, 3 = 9600, 4 = 19200, 5 = 38400 bps) and P14.02 frame (0 N,8,1; 1 E,8,1; 2 O,8,1; 3 N,8,2; 4 E,8,2; 5 O,8,2) to match the master.",
+      "Set P00.01 = 2 so run commands come from communication; the LOCAL/REMOT LED then stays lit (it flickers for terminal control and is off for keypad).",
+      "Set P00.06 (A frequency command) = 8 Modbus communication setting so 2001H becomes the speed reference.",
+      "Choose the loss-of-comms behaviour: P14.04 timeout (0.0 = off, 0.1-60.0 s) and P14.05 = 0 alarm and coast to stop, 1 no alarm and keep running, 2 no alarm and stop by stop mode (communication control only), 3 no alarm and stop by stop mode in all control modes.",
+      "Decide if the keypad STOP/RST key may stop a bus-controlled drive: P07.04 = 0 keypad control only (default), 1 keypad and terminal, 2 keypad and communication, 3 all modes. STOP/RST always works as a fault reset.",
+      "First test read: function 03 at 2100H, quantity 1. 0003H means stopped, 0004H fault. Then read 2101H: bits 5-6 = 10 confirm communication control and bit 0 = 1 means the DC bus is up.",
+      "First control write: function 06, 2001H = frequency in 0.01 Hz (5000 = 50.00 Hz, up to P00.03), then 2000H = 0001H forward run; 0005H stops by the stop mode and 0006H coasts."
+    ],
+    "field_notes": [
+      "Fault reset over Modbus is 0007H written to 2000H. The fault chapter only lists STOP/RST, a digital input or a power cycle, but the keypad chapter and the 2000H table both include communication reset.",
+      "P07.27 to P07.32 (071BH-0720H) hold the present fault and the five before it; one function 03 read of 6 registers from 071BH gets all of them. P07.33-P07.56 keep frequency, voltage, current, bus voltage, temperature and terminal states for the latest three faults.",
+      "The manual's own fault-history read example answers 0023H (35, STo maladjustment), but 35 is not in the GD10 fault list (P07.27 and the fault table). Decode fault numbers with the GD10 list only.",
+      "Exception codes: 01H invalid command, 02H invalid address, 03H invalid value, 04H operation failed (also returned for an out-of-range parameter value, as in the manual's P00.01 = 3 example), 05H password error, 06H frame or CRC error, 07H read-only, 08H not changeable while running, 09H password protection (user password in P07.00 not supplied).",
+      "If writes time out but reads work, check P14.06: ones digit 1 makes the drive answer read commands only and stay silent on writes. Factory value is 0x00 (answer everything).",
+      "2100H = 0005H is the POFF state (supply off or bus voltage too low), which the keypad shows as PoFF. It has no fault number in 2102H.",
+      "P08.28 sets 0-10 automatic fault resets (default 0 = none) and P08.29 the wait before each one (default 1.0 s). When the continuous resets exceed P08.28 the drive reports the fault and stops.",
+      "2101H bit 4 = 1 flags an overload pre-alarm. The OL3 (25) and LL (36) faults are raised from the overload and underload pre-alarm settings in group P11, so a master can watch bit 4 as a warning bit."
+    ],
+    "sources": [
+      {
+        "title": "Goodrive10 Series Mini VFD Operation Manual",
+        "doc_number": "V2.9",
+        "url": "https://www.invt.com/uploads/file1/20250902/GD10%20VFD%20Manual_V2.9.pdf",
+        "pages": "terminals p. 17; fault display p. 22; P00.01 p. 26; P00.06 p. 28; P07.04 p. 51; P07.27-P07.32 p. 53; P08.28-P08.29 p. 58; P14 group pp. 71-73; fault handling 6.2 and fault table pp. 81-83; data addresses 7.3.4 pp. 93-96; error responses 7.3.6 pp. 97-99; read/write examples pp. 99-101 (printed page numbers; PDF = printed + 5)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "verified": {
     "date": "2026-11-19",

@@ -123,7 +123,48 @@
       "Exception 0A means the unit ID is known but no device answers on that port; 0B means the unit ID is not in the mapping list.",
       "Battery history registers (284, 303 and similar) are not available from CAN-bus BMS batteries.",
       "For ESS mode 2 grid setpoints on Venus 3.50 and later, Victron recommends the 32-bit register 2716 to avoid flash wear; it is not listed here because the word order is not documented, so 2700/2703 remain the documented 16-bit option."
-    ]
+    ],
+    "startup": [
+      "On the GX, switch on the Modbus TCP service: Settings > Services > Modbus TCP on older Venus OS, Settings > Integrations > Modbus TCP server on newer releases. It is off from the factory.",
+      "Open 'Available services' in that same menu and note the unit ID shown for each inverter/charger, battery monitor and solar charger. On Venus 2.60 and later the IDs are assigned dynamically (usually the device instance), so the 246/242/227 numbers in older examples may not apply.",
+      "First test read: unit ID 100, function 3, register 843 (0-based wire address 843, sent as printed), quantity 1. The raw value is the system battery state of charge in %.",
+      "Second test read on the VE.Bus unit ID: register 3 (wire address 3). Victron's worked example returns 2302, which is 230.2 V AC after dividing by 10.",
+      "If a request fails, open Settings > Services > Modbus TCP on the GX: it shows the last error and why. Exception 02 means the unit ID exists but a register in the request does not; 0A or 0B point at the unit ID.",
+      "Build block reads only over registers that exist for that device. Victron's own example: reading 1-100 on the VE.Bus unit fails because 1 and 2 do not exist.",
+      "For ESS mode 2 control, write the grid setpoint in W on unit ID 100: 2716-2717 (32-bit, not in this map) on Venus 3.50 and later, or 2700 on older releases (positive = import, negative = export). Setting it back to 0 W returns the system to normal mode 1 behaviour.",
+      "For ESS mode 3, set 2902 = 3 (external control) on unit ID 100 first. The Multi then sits in passthru until it gets commands; write 38 and 39 on the VE.Bus unit ID, then the setpoint 37 (and 40/41 on three-phase). Rewrite 37/40/41 at least every 60 s or the Multi falls back to passthru.",
+      "Close the loop by reading the real AC-input power back from the VE.Bus unit ID, register 12 (raw x 10 = W), rather than trusting the setpoint."
+    ],
+    "field_notes": [
+      "Victron's ESS guide uses unit ID 246 (CCGX VE.Bus port) and 242 (Venus GX) in all mode 3 examples. A Cerbo GX VE.Bus port was preferred ID 227, and since Venus 2.60 IDs are dynamic, so copy the ID from 'Available services', not from the guide.",
+      "Registers 38 (disable charge) and 39 (disable feed-in) override the power setpoint. Setting 38 = 1 also stops feedback, and with both at 1 the Multi drops to passthru whatever is in 37.",
+      "The Multi may not follow the setpoint: it stays inside battery limits and its own inverter rating, and ESS firmware (version 162 on) ramps power at 400 W per second. Grid codes can add slower ramps.",
+      "Mode 3 with a managed (BMS) battery: the battery's discharge current limit is ignored, so the external loop must respect it (308 on the battery unit ID). The battery's charge current limit (307) is always honoured and cannot be overridden.",
+      "If an ESS-capable AC sensor is configured as grid meter, the GX goes into mode 1 by itself and keeps overwriting the setpoint. Setting ESS mode to external control (2902 = 3) stops that, and it also turns off BatteryLife.",
+      "2700/2703 are stored settings. From Venus 3.50 Victron points mode 2 users to 2716-2717 (int32, not in this map), a volatile in-memory setpoint that avoids wearing the GX flash and logging every change to VRM; the register list adds that 2716 cannot be used together with Dynamic ESS.",
+      "826 (active AC input source) reads 0 when an input is live but its type was never set under Settings > System setup; 240 means nothing connected.",
+      "Some writes are device-limited: 22 (input current limit) has restrictions with a VE.Bus BMS or DMC, 774 (solar charger on/off) works on VE.Can MPPTs only, and 280 (battery relay) is not supported on CAN-bus BMS batteries.",
+      "For stubborn errors, the GX keeps a Modbus log at /var/log/dbus-modbustcp/current (root SSH). Each failed request is logged with its function code, unit ID, start address and quantity."
+    ],
+    "sources": [
+      {
+        "title": "GX Modbus-TCP Manual (victronenergy.com live docs, page ccgx:modbustcp_faq)",
+        "url": "https://www.victronenergy.com/live/ccgx:modbustcp_faq",
+        "pages": "HTML page, sections 1 (enable), 2.2 (unit IDs, Available services), 3 (function codes), 5 (mapping example, register 3 = 2302), 6.2-6.3 (last error, exception codes), 8 Q3/Q5/Q7 (block reads, parallel units, dbus-modbustcp log)"
+      },
+      {
+        "title": "ESS mode 2 and 3 (victronenergy.com live docs, page ess:ess_mode_2_and_3)",
+        "url": "https://www.victronenergy.com/live/ess:ess_mode_2_and_3",
+        "pages": "HTML page, sections 1.3 (mode 3 with managed battery), 2.1 (2700/2716, 2704-2709), 2.3, 3.2 (registers 37-41, 60 s rewrite), 3.4-3.5 (setpoint behaviour, read back register 12, AC sensor forces mode 1), 5 (400 W/s ramp), 6 (external control examples, unit IDs 246/242)"
+      },
+      {
+        "title": "Modbus-TCP register list (CCGX-Modbus-TCP-register-list-3.81.xlsx)",
+        "doc_number": "Register list 3.81, Rev 54",
+        "url": "https://www.victronenergy.com/upload/documents/CCGX-Modbus-TCP-register-list-3.81.xlsx",
+        "pages": "Sheet 'Field list' rows for addresses 22, 32, 33, 37-39, 280, 774, 788, 826, 2700-2716, 2902 (Remarks column); sheet 'Unit ID mapping' (dynamic IDs since Venus 2.60, preferred IDs 227/242/246)"
+      }
+    ],
+    "notes_updated": "2026-12-14"
   },
   "registers": [
     {
