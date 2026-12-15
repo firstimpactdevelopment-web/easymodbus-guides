@@ -119,6 +119,40 @@ def load_all():
     return models
 
 
+CROSSLINKS_FILE = os.path.join(DATA_DIR, "crosslinks.json")
+
+
+def load_crosslinks(models):
+    """Attach the approved same-device links to sister reference sites (easybacnet.com,
+    mbuslibrary.com, ocpplibrary.com, n2kdeckhand.com) from register_data/crosslinks.json.
+    Each entry: from_path (<mfr>/<model>), to_url, to_label, sentence_en with {a} where the
+    link goes. Stored as m["_xlinks"] so the JSON download is unchanged. A link whose URL the
+    page already carries in related_link is skipped, so no page links the same URL twice."""
+    if not os.path.exists(CROSSLINKS_FILE):
+        return
+    with io.open(CROSSLINKS_FILE, encoding="utf-8") as f:
+        entries = json.load(f)
+    by_path = {m["manufacturer_slug"] + "/" + m["model_slug"]: m for m in models}
+    for e in entries:
+        m = by_path.get(e["from_path"])
+        if m is None:
+            print("crosslink skipped, no such map: %s" % e["from_path"])
+            continue
+        if (m.get("related_link") or {}).get("url") == e["to_url"]:
+            continue
+        xl = m.setdefault("_xlinks", [])
+        if all(x["to_url"] != e["to_url"] for x in xl):
+            xl.append(e)
+
+
+def crosslinks_html(m):
+    out = []
+    for e in m.get("_xlinks") or []:
+        before, _, after = e["sentence_en"].partition("{a}")
+        out.append('%s<a href="%s">%s</a>%s' % (esc(before), esc(e["to_url"]), esc(e["to_label"]), esc(after)))
+    return "<p>%s</p>" % " ".join(out) if out else ""
+
+
 def validate(d, path):
     p = []
     for k in ("manufacturer", "manufacturer_slug", "model", "model_slug", "source", "registers"):
@@ -991,6 +1025,7 @@ def model_page(m, siblings):
                   % (esc(s["url"]), source_line(m))))
     facts_html = '<dl class="facts">%s</dl>' % "".join(
         "<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in facts)
+    facts_html += crosslinks_html(m)
 
     notes = m.get("notes") or []
     notes_html = ""
@@ -1364,6 +1399,7 @@ def build(write):
     if not models:
         print("register library: no data yet, skipped")
         return [], []
+    load_crosslinks(models)
     groups = by_manufacturer(models)
     seen = {}
     for m in models:
