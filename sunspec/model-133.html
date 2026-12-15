@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -152,6 +155,145 @@
   ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 
@@ -176,7 +318,7 @@
   table.pts td:last-child{min-width:15rem}
   table.pts td:nth-child(3){white-space:nowrap}
 </style>
-  <table>
+  <table class="mt-kv">
     <tr><th>Model ID</th><td>133</td></tr>
     <tr><th>Family</th><td>Inverter ratings, settings and grid functions</td></tr>
     <tr><th>Length L (registers after ID and L)</th><td>6 + n &times; 60</td></tr>
@@ -210,69 +352,69 @@
 
   <h2>Not-implemented values</h2>
   <p>A device that doesn't support an optional point fills it with a fixed value. In this model:</p>
-  <table>
-    <tr><th>Type</th><th>Means</th><th>Not implemented</th></tr>
-    <tr><td><code>uint16</code></td><td>unsigned 16-bit</td><td>0xFFFF</td></tr>
-    <tr><td><code>bitfield32</code></td><td>32-bit bit field</td><td>0xFFFFFFFF</td></tr>
-    <tr><td><code>bitfield16</code></td><td>16-bit bit field</td><td>0xFFFF</td></tr>
-    <tr><td><code>uint32</code></td><td>unsigned 32-bit</td><td>0xFFFFFFFF</td></tr>
-    <tr><td><code>enum16</code></td><td>16-bit enum</td><td>0xFFFF</td></tr>
-    <tr><td><code>sunssf</code></td><td>scale factor (signed 16-bit)</td><td>0x8000 (-32768)</td></tr>
-    <tr><td><code>int32</code></td><td>signed 32-bit</td><td>0x80000000</td></tr>
-    <tr><td><code>string</code></td><td>text</td><td>all zeros (empty)</td></tr>
-  </table>
+  <table class="mt-cards">
+    <thead><tr><th>Type</th><th>Means</th><th>Not implemented</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>uint16</code></span></td><td data-label="Means"><span class="mt-v">unsigned 16-bit</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>bitfield32</code></span></td><td data-label="Means"><span class="mt-v">32-bit bit field</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFFFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>bitfield16</code></span></td><td data-label="Means"><span class="mt-v">16-bit bit field</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>uint32</code></span></td><td data-label="Means"><span class="mt-v">unsigned 32-bit</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFFFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>enum16</code></span></td><td data-label="Means"><span class="mt-v">16-bit enum</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>sunssf</code></span></td><td data-label="Means"><span class="mt-v">scale factor (signed 16-bit)</span></td><td data-label="Not implemented"><span class="mt-v">0x8000 (-32768)</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>int32</code></span></td><td data-label="Means"><span class="mt-v">signed 32-bit</span></td><td data-label="Not implemented"><span class="mt-v">0x80000000</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>string</code></span></td><td data-label="Means"><span class="mt-v">text</span></td><td data-label="Not implemented"><span class="mt-v">all zeros (empty)</span></td></tr>
+  </tbody></table>
 
   <h2>Points</h2>
 
-  <div class="scroll-x"><table class="pts">
-    <tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr>
-    <tr><td>0</td><td><code>ID</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model ID<br><span class="muted">Model identifier</span></td></tr>
-    <tr><td>1</td><td><code>L</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model Length<br><span class="muted">Model length</span></td></tr>
-    <tr><td>2</td><td><code>ActSchd</code></td><td>bitfield32 (2)</td><td></td><td>RW<br><span class="muted">required</span></td><td>ActSchd<br><span class="muted">Bitfield of active schedules</span><br><span class="muted">Bits: Bit 0 = SCHED1; Bit 1 = SCHED2; Bit 2 = SCHED3; Bit 3 = SCHED4; Bit 4 = SCHED5; Bit 5 = SCHED6; Bit 6 = SCHED7; Bit 7 = SCHED8; Bit 8 = SCHED9; Bit 9 = SCHED10; Bit 10 = SCHED12; Bit 11 = SCHED13; Bit 12 = SCHED14; Bit 13 = SCHED15; Bit 14 = SCHED16; Bit 15 = SCHED17; Bit 16 = SCHED18; Bit 17 = SCHED19; Bit 18 = SCHED20; Bit 19 = SCHED21; Bit 21 = SCHED22; Bit 22 = SCHED23; Bit 23 = SCHED24; Bit 24 = SCHED25; Bit 25 = SCHED26; Bit 26 = SCHED27; Bit 27 = SCHED28; Bit 28 = SCHED29; Bit 29 = SCHED30; Bit 30 = SCHED31; Bit 31 = SCHED32</span></td></tr>
-    <tr><td>4</td><td><code>ModEna</code></td><td>bitfield16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>ModEna<br><span class="muted">Is basic scheduling active.</span><br><span class="muted">Bits: Bit 0 = ENABLED</span></td></tr>
-    <tr><td>5</td><td><code>NSchd</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>NSchd<br><span class="muted">Number of schedules supported (recommend min. 4, max 32)</span></td></tr>
-    <tr><td>6</td><td><code>NPts</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>NPts<br><span class="muted">Number of schedule entries supported (maximum of 10).</span></td></tr>
-    <tr><td>7</td><td><code>Pad</code></td><td>pad (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Pad<br><span class="muted">Pad register.</span></td></tr>
-  </table></div>
+  <div class="scroll-x mt-wrap"><table class="pts mt-cards">
+    <thead><tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">0</span></td><td data-label="Name"><span class="mt-v"><code>ID</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model ID<br><span class="muted">Model identifier</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">1</span></td><td data-label="Name"><span class="mt-v"><code>L</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model Length<br><span class="muted">Model length</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">2</span></td><td data-label="Name"><span class="mt-v"><code>ActSchd</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">ActSchd<br><span class="muted">Bitfield of active schedules</span><br><span class="muted">Bits: Bit 0 = SCHED1; Bit 1 = SCHED2; Bit 2 = SCHED3; Bit 3 = SCHED4; Bit 4 = SCHED5; Bit 5 = SCHED6; Bit 6 = SCHED7; Bit 7 = SCHED8; Bit 8 = SCHED9; Bit 9 = SCHED10; Bit 10 = SCHED12; Bit 11 = SCHED13; Bit 12 = SCHED14; Bit 13 = SCHED15; Bit 14 = SCHED16; Bit 15 = SCHED17; Bit 16 = SCHED18; Bit 17 = SCHED19; Bit 18 = SCHED20; Bit 19 = SCHED21; Bit 21 = SCHED22; Bit 22 = SCHED23; Bit 23 = SCHED24; Bit 24 = SCHED25; Bit 25 = SCHED26; Bit 26 = SCHED27; Bit 27 = SCHED28; Bit 28 = SCHED29; Bit 29 = SCHED30; Bit 30 = SCHED31; Bit 31 = SCHED32</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">4</span></td><td data-label="Name"><span class="mt-v"><code>ModEna</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">ModEna<br><span class="muted">Is basic scheduling active.</span><br><span class="muted">Bits: Bit 0 = ENABLED</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">5</span></td><td data-label="Name"><span class="mt-v"><code>NSchd</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">NSchd<br><span class="muted">Number of schedules supported (recommend min. 4, max 32)</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">6</span></td><td data-label="Name"><span class="mt-v"><code>NPts</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">NPts<br><span class="muted">Number of schedule entries supported (maximum of 10).</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">7</span></td><td data-label="Name"><span class="mt-v"><code>Pad</code></span></td><td data-label="Type (size)"><span class="mt-v">pad (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Pad<br><span class="muted">Pad register.</span></span></td></tr>
+  </tbody></table></div>
 
   <h3>Group <code>repeating</code></h3>
   <p>This group repeats until L is used up: the number of repeats is (L - 6) / 60. Each instance is 60 registers. Offsets below count from the start of each instance; the first instance starts at offset 8 from the model's ID register (with every count set to 1).</p>
 
-  <div class="scroll-x"><table class="pts">
-    <tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr>
-    <tr><td>0</td><td><code>ActPts</code></td><td>uint16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>ActPts<br><span class="muted">Number of active entries in schedule.</span></td></tr>
-    <tr><td>1</td><td><code>StrTms</code></td><td>uint32 (2)</td><td>Secs</td><td>RW<br><span class="muted">required</span></td><td>StrTms<br><span class="muted">Schedule start in seconds since 2000 JAN 01 00:00:00 UTC.</span></td></tr>
-    <tr><td>3</td><td><code>RepPer</code></td><td>uint16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>RepPer<br><span class="muted">The repetition count for time-based schedules (0=repeat forever)</span></td></tr>
-    <tr><td>4</td><td><code>IntvTyp</code></td><td>enum16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>SchdTyp<br><span class="muted">The repetition frequency for time-based schedules: no repeat=0</span><br><span class="muted">Values: 0 = ONETIME; 1 = DAILY; 2 = WEEKLY; 3 = MONTHLY; 4 = WEEKDAY; 5 = HOLIDAY; 6 = WEEKEND; 7 = YEARLY</span></td></tr>
-    <tr><td>5</td><td><code>XTyp</code></td><td>enum16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>XTyp<br><span class="muted">The meaning of the X-values in the array.</span><br><span class="muted">Values: 0 = UNSET; 1 = TIME; 2 = TEMP; 3 = PRICE; 99 = OTHER</span></td></tr>
-    <tr><td>6</td><td><code>X_SF</code></td><td>sunssf (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>X_SF<br><span class="muted">Scale factor for schedule range values.</span></td></tr>
-    <tr><td>7</td><td><code>YTyp</code></td><td>enum16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>YTyp<br><span class="muted">The meaning of the Y-values in the array.</span><br><span class="muted">Values: 0 = UNSET; 1 = WMax; 2 = RSRVD2; 3 = PF; 4 = RSRVD4; 5 = WATT_PRICE; 6 = VAR_PRICE; 7 = RSRVD7; 8 = VOLT_VAR_ARRAY; 9 = WChaGra; 10 = WDisChaGra; 11 = VArAval; 12 = Schedule; 99 = OTHER</span></td></tr>
-    <tr><td>8</td><td><code>Y_SF</code></td><td>sunssf (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>Y_SF<br><span class="muted">Scale factor for schedule target values.</span></td></tr>
-    <tr><td>9</td><td><code>X1</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">required</span></td><td>X1<br><span class="muted">Entry 1 range.</span></td></tr>
-    <tr><td>11</td><td><code>Y1</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">required</span></td><td>Y1<br><span class="muted">Entry 1 target.</span></td></tr>
-    <tr><td>13</td><td><code>X2</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X2<br><span class="muted">Entry 2 range.</span></td></tr>
-    <tr><td>15</td><td><code>Y2</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y2<br><span class="muted">Entry 2 target.</span></td></tr>
-    <tr><td>17</td><td><code>X3</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X3<br><span class="muted">Entry 3 range.</span></td></tr>
-    <tr><td>19</td><td><code>Y3</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y3<br><span class="muted">Entry 3 target.</span></td></tr>
-    <tr><td>21</td><td><code>X4</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X4<br><span class="muted">Entry 4 range.</span></td></tr>
-    <tr><td>23</td><td><code>Y4</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y4<br><span class="muted">Entry 4 target.</span></td></tr>
-    <tr><td>25</td><td><code>X5</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X5<br><span class="muted">Entry 15range.</span></td></tr>
-    <tr><td>27</td><td><code>Y5</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y5<br><span class="muted">Entry 5 target.</span></td></tr>
-    <tr><td>29</td><td><code>X6</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X6<br><span class="muted">Entry 6 range.</span></td></tr>
-    <tr><td>31</td><td><code>Y6</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y6<br><span class="muted">Entry 6 target.</span></td></tr>
-    <tr><td>33</td><td><code>X7</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X7<br><span class="muted">Entry 7 range.</span></td></tr>
-    <tr><td>35</td><td><code>Y7</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y7<br><span class="muted">Entry 7 target.</span></td></tr>
-    <tr><td>37</td><td><code>X8</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X8<br><span class="muted">Entry 8 range.</span></td></tr>
-    <tr><td>39</td><td><code>Y8</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y8<br><span class="muted">Entry 8 target.</span></td></tr>
-    <tr><td>41</td><td><code>X9</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X9<br><span class="muted">Entry 9 range.</span></td></tr>
-    <tr><td>43</td><td><code>Y9</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y9<br><span class="muted">Entry 9 target.</span></td></tr>
-    <tr><td>45</td><td><code>X10</code></td><td>int32 (2)</td><td>X_SF</td><td>RW<br><span class="muted">optional</span></td><td>X10<br><span class="muted">Entry 10 range.</span></td></tr>
-    <tr><td>47</td><td><code>Y10</code></td><td>int32 (2)</td><td>Y_SF</td><td>RW<br><span class="muted">optional</span></td><td>Y10<br><span class="muted">Entry 10 target.</span></td></tr>
-    <tr><td>49</td><td><code>Nam</code></td><td>string (8)</td><td></td><td>RW<br><span class="muted">optional</span></td><td>Nam<br><span class="muted">Optional description for schedule.</span></td></tr>
-    <tr><td>57</td><td><code>WinTms</code></td><td>uint16 (1)</td><td>Secs</td><td>RW<br><span class="muted">optional</span></td><td>WinTms<br><span class="muted">Time window for schedule entry change.</span></td></tr>
-    <tr><td>58</td><td><code>RmpTms</code></td><td>uint16 (1)</td><td>Secs</td><td>RW<br><span class="muted">optional</span></td><td>RmpTms<br><span class="muted">Ramp time for moving from current target to new target.</span></td></tr>
-    <tr><td>59</td><td><code>ActIndx</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>ActIndx<br><span class="muted">Index of active entry in the active schedule.</span></td></tr>
-  </table></div>
+  <div class="scroll-x mt-wrap"><table class="pts mt-cards mt-long" data-mt-rows="32">
+    <thead><tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">0</span></td><td data-label="Name"><span class="mt-v"><code>ActPts</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">ActPts<br><span class="muted">Number of active entries in schedule.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">1</span></td><td data-label="Name"><span class="mt-v"><code>StrTms</code></span></td><td data-label="Type (size)"><span class="mt-v">uint32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Secs</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">StrTms<br><span class="muted">Schedule start in seconds since 2000 JAN 01 00:00:00 UTC.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">3</span></td><td data-label="Name"><span class="mt-v"><code>RepPer</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">RepPer<br><span class="muted">The repetition count for time-based schedules (0=repeat forever)</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">4</span></td><td data-label="Name"><span class="mt-v"><code>IntvTyp</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">SchdTyp<br><span class="muted">The repetition frequency for time-based schedules: no repeat=0</span><br><span class="muted">Values: 0 = ONETIME; 1 = DAILY; 2 = WEEKLY; 3 = MONTHLY; 4 = WEEKDAY; 5 = HOLIDAY; 6 = WEEKEND; 7 = YEARLY</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">5</span></td><td data-label="Name"><span class="mt-v"><code>XTyp</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">XTyp<br><span class="muted">The meaning of the X-values in the array.</span><br><span class="muted">Values: 0 = UNSET; 1 = TIME; 2 = TEMP; 3 = PRICE; 99 = OTHER</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">6</span></td><td data-label="Name"><span class="mt-v"><code>X_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">X_SF<br><span class="muted">Scale factor for schedule range values.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">7</span></td><td data-label="Name"><span class="mt-v"><code>YTyp</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">YTyp<br><span class="muted">The meaning of the Y-values in the array.</span><br><span class="muted">Values: 0 = UNSET; 1 = WMax; 2 = RSRVD2; 3 = PF; 4 = RSRVD4; 5 = WATT_PRICE; 6 = VAR_PRICE; 7 = RSRVD7; 8 = VOLT_VAR_ARRAY; 9 = WChaGra; 10 = WDisChaGra; 11 = VArAval; 12 = Schedule; 99 = OTHER</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">8</span></td><td data-label="Name"><span class="mt-v"><code>Y_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Y_SF<br><span class="muted">Scale factor for schedule target values.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">9</span></td><td data-label="Name"><span class="mt-v"><code>X1</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">X1<br><span class="muted">Entry 1 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">11</span></td><td data-label="Name"><span class="mt-v"><code>Y1</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Y1<br><span class="muted">Entry 1 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">13</span></td><td data-label="Name"><span class="mt-v"><code>X2</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X2<br><span class="muted">Entry 2 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">15</span></td><td data-label="Name"><span class="mt-v"><code>Y2</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y2<br><span class="muted">Entry 2 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">17</span></td><td data-label="Name"><span class="mt-v"><code>X3</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X3<br><span class="muted">Entry 3 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">19</span></td><td data-label="Name"><span class="mt-v"><code>Y3</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y3<br><span class="muted">Entry 3 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">21</span></td><td data-label="Name"><span class="mt-v"><code>X4</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X4<br><span class="muted">Entry 4 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">23</span></td><td data-label="Name"><span class="mt-v"><code>Y4</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y4<br><span class="muted">Entry 4 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">25</span></td><td data-label="Name"><span class="mt-v"><code>X5</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X5<br><span class="muted">Entry 15range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">27</span></td><td data-label="Name"><span class="mt-v"><code>Y5</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y5<br><span class="muted">Entry 5 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">29</span></td><td data-label="Name"><span class="mt-v"><code>X6</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X6<br><span class="muted">Entry 6 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">31</span></td><td data-label="Name"><span class="mt-v"><code>Y6</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y6<br><span class="muted">Entry 6 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">33</span></td><td data-label="Name"><span class="mt-v"><code>X7</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X7<br><span class="muted">Entry 7 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">35</span></td><td data-label="Name"><span class="mt-v"><code>Y7</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y7<br><span class="muted">Entry 7 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">37</span></td><td data-label="Name"><span class="mt-v"><code>X8</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X8<br><span class="muted">Entry 8 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">39</span></td><td data-label="Name"><span class="mt-v"><code>Y8</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y8<br><span class="muted">Entry 8 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">41</span></td><td data-label="Name"><span class="mt-v"><code>X9</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X9<br><span class="muted">Entry 9 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">43</span></td><td data-label="Name"><span class="mt-v"><code>Y9</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y9<br><span class="muted">Entry 9 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">45</span></td><td data-label="Name"><span class="mt-v"><code>X10</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">X_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">X10<br><span class="muted">Entry 10 range.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">47</span></td><td data-label="Name"><span class="mt-v"><code>Y10</code></span></td><td data-label="Type (size)"><span class="mt-v">int32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Y_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Y10<br><span class="muted">Entry 10 target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">49</span></td><td data-label="Name"><span class="mt-v"><code>Nam</code></span></td><td data-label="Type (size)"><span class="mt-v">string (8)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Nam<br><span class="muted">Optional description for schedule.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">57</span></td><td data-label="Name"><span class="mt-v"><code>WinTms</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Secs</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">WinTms<br><span class="muted">Time window for schedule entry change.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">58</span></td><td data-label="Name"><span class="mt-v"><code>RmpTms</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Secs</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">RmpTms<br><span class="muted">Ramp time for moving from current target to new target.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">59</span></td><td data-label="Name"><span class="mt-v"><code>ActIndx</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">ActIndx<br><span class="muted">Index of active entry in the active schedule.</span></span></td></tr>
+  </tbody></table></div>
 
   <p class="muted"><a href="model-132">&larr; Model 132</a> &middot; <a href="/">All SunSpec models</a> &middot; <a href="model-134">Model 134 &rarr;</a></p>
 
@@ -295,8 +437,56 @@
   <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
   short guides and browser calculators. Corrections and questions:
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
+  <p class="flinks"><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
 </footer>
 
+<script>(function(){var T={en:['Show all %n rows','Show fewer rows'],de:['Alle %n Zeilen zeigen','Weniger Zeilen zeigen'],fr:['Afficher les %n lignes','Afficher moins de lignes'],es:['Mostrar las %n filas','Mostrar menos filas'],it:['Mostra tutte le %n righe','Mostra meno righe'],pl:['Pokaż wszystkie wiersze (%n)','Pokaż mniej wierszy'],nl:['Alle %n rijen tonen','Minder rijen tonen']},t=T[(document.documentElement.lang||'en').slice(0,2)]||T.en;[].forEach.call(document.querySelectorAll('table.mt-long'),function(tb){var n=tb.getAttribute('data-mt-rows'),b=document.createElement('button'),w=tb.parentNode&&/(^| )(table-?wrap|tablewrap|scroll-x)( |$)/.test(tb.parentNode.className)?tb.parentNode:tb;b.type='button';b.className='mt-more';function s(c){tb.classList.toggle('mt-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?t[0].replace('%n',n):t[1];}s(true);b.addEventListener('click',function(){var c=!tb.classList.contains('mt-clip');s(c);if(c&&w.getBoundingClientRect().top<0)w.scrollIntoView();});w.parentNode.insertBefore(b,w.nextSibling);var fs=tb.id?document.querySelectorAll('input[data-filter="'+tb.id+'"],select[data-for="'+tb.id+'"]'):[];function u(){var on=[].some.call(fs,function(f){return !!f.value.trim();});w.parentNode.classList.toggle('mt-searching',on);b.hidden=on;}[].forEach.call(fs,function(f){f.addEventListener('input',u);f.addEventListener('change',u);});});})();</script>
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>

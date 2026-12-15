@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -152,6 +155,145 @@
   ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 
@@ -180,18 +322,18 @@
   Every model below has a page with all its points, the offset of each one from the model's ID register, and CSV and JSON downloads.
   L is the number of registers after the ID and L registers; "varies" means the model has groups that repeat.</p>
 
-  <h2>Common and aggregator</h2>
+  <details class="grp" open><summary><h2>Common and aggregator</h2></summary>
   <p>Model 1 (Common) comes first on every SunSpec device: maker, model, serial number, firmware and the device address. Model 2 groups several devices behind one address.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-1">1</a></td><td><a href="model-1">Common</a></td><td>66</td><td>9</td></tr>
     <tr><td><a href="model-2">2</a></td><td><a href="model-2">Basic Aggregator</a></td><td>14</td><td>12</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Security</h2>
+  <details class="grp" open><summary><h2>Security</h2></summary>
   <p>Models for signed and encrypted reads and writes and for certificates. Few field devices implement them.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-3">3</a></td><td><a href="model-3">Secure Dataset Read Request</a></td><td>varies</td><td>60</td></tr>
     <tr><td><a href="model-4">4</a></td><td><a href="model-4">Secure Dataset Read Response</a></td><td>varies</td><td>62</td></tr>
     <tr><td><a href="model-5">5</a></td><td><a href="model-5">Secure Write Request</a></td><td>varies</td><td>90</td></tr>
@@ -199,12 +341,12 @@
     <tr><td><a href="model-7">7</a></td><td><a href="model-7">Secure Write Response Model (DRAFT 1)</a></td><td>varies</td><td>12</td></tr>
     <tr><td><a href="model-8">8</a></td><td><a href="model-8">Get Device Security Certificate</a></td><td>varies</td><td>5</td></tr>
     <tr><td><a href="model-9">9</a></td><td><a href="model-9">Set Operator Security Certificate</a></td><td>varies</td><td>94</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Communication interfaces</h2>
+  <details class="grp" open><summary><h2>Communication interfaces</h2></summary>
   <p>Network and serial settings of the device itself: Ethernet, IPv4, IPv6, proxy, serial, cellular and PPP.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-10">10</a></td><td><a href="model-10">Communication Interface Header</a></td><td>4</td><td>6</td></tr>
     <tr><td><a href="model-11">11</a></td><td><a href="model-11">Ethernet Link Layer</a></td><td>13</td><td>9</td></tr>
     <tr><td><a href="model-12">12</a></td><td><a href="model-12">IPv4</a></td><td>98</td><td>18</td></tr>
@@ -215,24 +357,24 @@
     <tr><td><a href="model-17">17</a></td><td><a href="model-17">Serial Interface</a></td><td>12</td><td>10</td></tr>
     <tr><td><a href="model-18">18</a></td><td><a href="model-18">Cellular Link</a></td><td>22</td><td>7</td></tr>
     <tr><td><a href="model-19">19</a></td><td><a href="model-19">PPP Link</a></td><td>30</td><td>12</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Inverters</h2>
+  <details class="grp" open><summary><h2>Inverters</h2></summary>
   <p>The measurement models of an inverter. 101, 102 and 103 send whole numbers plus scale-factor registers (single phase, split phase, three phase); 111, 112 and 113 carry the same values as 32-bit floats.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-101">101</a></td><td><a href="model-101">Inverter (Single Phase)</a></td><td>50</td><td>45</td></tr>
     <tr><td><a href="model-102">102</a></td><td><a href="model-102">Inverter (Split-Phase)</a></td><td>50</td><td>45</td></tr>
     <tr><td><a href="model-103">103</a></td><td><a href="model-103">Inverter (Three Phase)</a></td><td>50</td><td>45</td></tr>
     <tr><td><a href="model-111">111</a></td><td><a href="model-111">Inverter (Single Phase) FLOAT</a></td><td>60</td><td>33</td></tr>
     <tr><td><a href="model-112">112</a></td><td><a href="model-112">Inverter (Split Phase) FLOAT</a></td><td>60</td><td>33</td></tr>
     <tr><td><a href="model-113">113</a></td><td><a href="model-113">Inverter (Three Phase) FLOAT</a></td><td>60</td><td>33</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Inverter ratings, settings and grid functions</h2>
+  <details class="grp" open><summary><h2>Inverter ratings, settings and grid functions</h2></summary>
   <p>Nameplate ratings (120), basic settings (121), status (122), immediate controls such as a power limit (123), storage control (124) and the older grid-support curves (126-145). Many of these points are writable.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-120">120</a></td><td><a href="model-120">Nameplate</a></td><td>26</td><td>28</td></tr>
     <tr><td><a href="model-121">121</a></td><td><a href="model-121">Basic Settings</a></td><td>30</td><td>32</td></tr>
     <tr><td><a href="model-122">122</a></td><td><a href="model-122">Measurements_Status</a></td><td>44</td><td>22</td></tr>
@@ -259,19 +401,19 @@
     <tr><td><a href="model-143">143</a></td><td><a href="model-143">LFRTX</a></td><td>varies</td><td>55</td></tr>
     <tr><td><a href="model-144">144</a></td><td><a href="model-144">HFRTX</a></td><td>varies</td><td>55</td></tr>
     <tr><td><a href="model-145">145</a></td><td><a href="model-145">Extended Settings</a></td><td>8</td><td>10</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Multiple MPPT</h2>
+  <details class="grp" open><summary><h2>Multiple MPPT</h2></summary>
   <p>One block per MPPT input (PV string): DC current, voltage, power and energy for each.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-160">160</a></td><td><a href="model-160">Multiple MPPT Inverter Extension Model</a></td><td>varies</td><td>19</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Meters</h2>
+  <details class="grp" open><summary><h2>Meters</h2></summary>
   <p>AC energy meters. 201-204 send whole numbers plus scale factors (single phase, split phase, wye, delta); 211-214 carry the same values as floats; 220 is a signed meter reading.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-201">201</a></td><td><a href="model-201">Meter (Single Phase) single phase (AN or AB) meter</a></td><td>105</td><td>74</td></tr>
     <tr><td><a href="model-202">202</a></td><td><a href="model-202">split single phase (ABN) meter</a></td><td>105</td><td>74</td></tr>
     <tr><td><a href="model-203">203</a></td><td><a href="model-203">wye-connect three phase (abcn) meter</a></td><td>105</td><td>74</td></tr>
@@ -281,12 +423,12 @@
     <tr><td><a href="model-213">213</a></td><td><a href="model-213">wye-connect three phase (abcn) meter</a></td><td>124</td><td>64</td></tr>
     <tr><td><a href="model-214">214</a></td><td><a href="model-214">delta-connect three phase (abc) meter</a></td><td>124</td><td>64</td></tr>
     <tr><td><a href="model-220">220</a></td><td><a href="model-220">Secure AC Meter Selected Readings</a></td><td>varies</td><td>35</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Weather and irradiance</h2>
+  <details class="grp" open><summary><h2>Weather and irradiance</h2></summary>
   <p>Irradiance, module temperature, inclination, GPS position and weather-station readings.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-302">302</a></td><td><a href="model-302">Irradiance Model</a></td><td>varies</td><td>7</td></tr>
     <tr><td><a href="model-303">303</a></td><td><a href="model-303">Back of Module Temperature Model</a></td><td>varies</td><td>3</td></tr>
     <tr><td><a href="model-304">304</a></td><td><a href="model-304">Inclinometer Model</a></td><td>varies</td><td>5</td></tr>
@@ -294,37 +436,37 @@
     <tr><td><a href="model-306">306</a></td><td><a href="model-306">Reference Point Model</a></td><td>4</td><td>6</td></tr>
     <tr><td><a href="model-307">307</a></td><td><a href="model-307">Base Met</a></td><td>11</td><td>13</td></tr>
     <tr><td><a href="model-308">308</a></td><td><a href="model-308">Mini Met Model</a></td><td>4</td><td>6</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>String combiners</h2>
+  <details class="grp" open><summary><h2>String combiners</h2></summary>
   <p>DC string combiner boxes: current per input string, plus voltage and power for the advanced models.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-401">401</a></td><td><a href="model-401">String Combiner (Current)</a></td><td>varies</td><td>18</td></tr>
     <tr><td><a href="model-402">402</a></td><td><a href="model-402">String Combiner (Advanced)</a></td><td>varies</td><td>28</td></tr>
     <tr><td><a href="model-403">403</a></td><td><a href="model-403">String Combiner (Current)</a></td><td>varies</td><td>20</td></tr>
     <tr><td><a href="model-404">404</a></td><td><a href="model-404">String Combiner (Advanced)</a></td><td>varies</td><td>33</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Solar modules</h2>
+  <details class="grp" open><summary><h2>Solar modules</h2></summary>
   <p>Measurements from a single PV module, such as module-level power electronics.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-501">501</a></td><td><a href="model-501">Solar Module</a></td><td>31</td><td>19</td></tr>
     <tr><td><a href="model-502">502</a></td><td><a href="model-502">Solar Module</a></td><td>28</td><td>23</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Trackers</h2>
+  <details class="grp" open><summary><h2>Trackers</h2></summary>
   <p>Solar tracker controller: tracker type, angles and per-tracker status.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-601">601</a></td><td><a href="model-601">Tracker Controller DRAFT 2</a></td><td>varies</td><td>22</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>DER models (700 series)</h2>
+  <details class="grp" open><summary><h2>DER models (700 series)</h2></summary>
   <p>The newer distributed energy resource (DER) models. Their points carry IEEE 1547-2018 references: AC and DC measurements (701, 714), ratings and settings (702), enter service (703), AC controls (704), grid-support curves (705-712), storage capacity (713) and control (715). Newer inverters and batteries expose these, sometimes alongside or instead of 101-124.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-701">701</a></td><td><a href="model-701">DER AC Measurement</a></td><td>153</td><td>72</td></tr>
     <tr><td><a href="model-702">702</a></td><td><a href="model-702">DER Capacity</a></td><td>50</td><td>51</td></tr>
     <tr><td><a href="model-703">703</a></td><td><a href="model-703">Enter Service</a></td><td>17</td><td>13</td></tr>
@@ -340,12 +482,12 @@
     <tr><td><a href="model-713">713</a></td><td><a href="model-713">DER Storage Capacity</a></td><td>7</td><td>9</td></tr>
     <tr><td><a href="model-714">714</a></td><td><a href="model-714">DER DC Measurement</a></td><td>varies</td><td>24</td></tr>
     <tr><td><a href="model-715">715</a></td><td><a href="model-715">DERCtl</a></td><td>7</td><td>7</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Batteries</h2>
+  <details class="grp" open><summary><h2>Batteries</h2></summary>
   <p>Battery models: base model (802), lithium-ion bank, string and module (803-805) and flow batteries (806-809). Model 801 is deprecated.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-801">801</a></td><td><a href="model-801">Energy Storage Base Model (DEPRECATED)</a></td><td>1</td><td>3</td></tr>
     <tr><td><a href="model-802">802</a></td><td><a href="model-802">Battery Base Model</a></td><td>62</td><td>58</td></tr>
     <tr><td><a href="model-803">803</a></td><td><a href="model-803">Lithium-Ion Battery Bank Model</a></td><td>varies</td><td>54</td></tr>
@@ -355,20 +497,20 @@
     <tr><td><a href="model-807">807</a></td><td><a href="model-807">Flow Battery String Model</a></td><td>varies</td><td>52</td></tr>
     <tr><td><a href="model-808">808</a></td><td><a href="model-808">Flow Battery Module Model</a></td><td>varies</td><td>4</td></tr>
     <tr><td><a href="model-809">809</a></td><td><a href="model-809">Flow Battery Stack Model</a></td><td>varies</td><td>4</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Test models</h2>
+  <details class="grp" open><summary><h2>Test models</h2></summary>
   <p>SunSpec&#x27;s own test models, used to test software. Real devices don&#x27;t use them.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-63001">63001</a></td><td><a href="model-63001">SunSpec Test Model 1</a></td><td>varies</td><td>72</td></tr>
     <tr><td><a href="model-63002">63002</a></td><td><a href="model-63002">SunSpec Test Model 2</a></td><td>varies</td><td>6</td></tr>
-  </table>
+  </tbody></table></details>
 
-  <h2>Vendor and lab models</h2>
+  <details class="grp" open><summary><h2>Vendor and lab models</h2></summary>
   <p>Models 64000 and up are vendor-specific. The ones here are published in the official SunSpec repository.</p>
-  <table>
-    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>
+  <table class="mt-keep idx">
+    <thead><tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr></thead><tbody>
     <tr><td><a href="model-64001">64001</a></td><td><a href="model-64001">Veris Status and Configuration</a></td><td>71</td><td>37</td></tr>
     <tr><td><a href="model-64020">64020</a></td><td><a href="model-64020">Mersen GreenString</a></td><td>varies</td><td>35</td></tr>
     <tr><td><a href="model-64101">64101</a></td><td><a href="model-64101">Eltek Inverter Extension</a></td><td>7</td><td>9</td></tr>
@@ -380,7 +522,7 @@
     <tr><td><a href="model-64413">64413</a></td><td><a href="model-64413">PV Curves</a></td><td>varies</td><td>8</td></tr>
     <tr><td><a href="model-64414">64414</a></td><td><a href="model-64414">DER Simulation Controls</a></td><td>86</td><td>11</td></tr>
     <tr><td><a href="model-64415">64415</a></td><td><a href="model-64415">CSIP Client Control</a></td><td>68</td><td>7</td></tr>
-  </table>
+  </tbody></table></details>
 
   <p class="muted">112 models. Source: SunSpec Alliance model definitions, <a href="https://github.com/sunspec/models">github.com/sunspec/models</a>
   (Apache License 2.0), commit 90b4a33 (20 August 2026).</p>
@@ -401,8 +543,55 @@
   <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
   short guides and browser calculators. Corrections and questions:
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
+  <p class="flinks"><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
 </footer>
 
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>

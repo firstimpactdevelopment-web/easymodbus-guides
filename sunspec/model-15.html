@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -152,6 +155,145 @@
   ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 
@@ -176,7 +318,7 @@
   table.pts td:last-child{min-width:15rem}
   table.pts td:nth-child(3){white-space:nowrap}
 </style>
-  <table>
+  <table class="mt-kv">
     <tr><th>Model ID</th><td>15</td></tr>
     <tr><th>Family</th><td>Communication interfaces</td></tr>
     <tr><th>Length L (registers after ID and L)</th><td>24</td></tr>
@@ -206,31 +348,31 @@
   <h2>Not-implemented values</h2>
   <p>A device that doesn't support an optional point fills it with a fixed value. In this model:</p>
   <table>
-    <tr><th>Type</th><th>Means</th><th>Not implemented</th></tr>
+    <thead><tr><th>Type</th><th>Means</th><th>Not implemented</th></tr></thead><tbody>
     <tr><td><code>uint16</code></td><td>unsigned 16-bit</td><td>0xFFFF</td></tr>
     <tr><td><code>acc32</code></td><td>32-bit accumulator</td><td>0</td></tr>
-  </table>
+  </tbody></table>
 
   <h2>Points</h2>
 
-  <div class="scroll-x"><table class="pts">
-    <tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr>
-    <tr><td>0</td><td><code>ID</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model ID<br><span class="muted">Model identifier</span></td></tr>
-    <tr><td>1</td><td><code>L</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model Length<br><span class="muted">Model length</span></td></tr>
-    <tr><td>2</td><td><code>Clr</code></td><td>uint16 (1)</td><td></td><td>RW<br><span class="muted">optional</span></td><td>Clear<br><span class="muted">Write a &quot;1&quot; to clear all counters</span></td></tr>
-    <tr><td>3</td><td><code>InCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Input Count<br><span class="muted">Number of bytes received</span></td></tr>
-    <tr><td>5</td><td><code>InUcCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Input Unicast Count<br><span class="muted">Number of Unicast packets received</span></td></tr>
-    <tr><td>7</td><td><code>InNUcCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Input Non-Unicast Count<br><span class="muted">Number of non-Unicast packets received</span></td></tr>
-    <tr><td>9</td><td><code>InDscCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Input Discarded Count<br><span class="muted">Number of inbound packets received on the interface but discarded</span></td></tr>
-    <tr><td>11</td><td><code>InErrCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Input Error Count<br><span class="muted">Number of inbound packets that contain errors (excluding discards)</span></td></tr>
-    <tr><td>13</td><td><code>InUnkCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Input Unknown Count<br><span class="muted">Number of inbound packets with unknown protocol</span></td></tr>
-    <tr><td>15</td><td><code>OutCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Output Count<br><span class="muted">Total number of bytes transmitted on this interface</span></td></tr>
-    <tr><td>17</td><td><code>OutUcCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Output Unicast Count<br><span class="muted">Number of Unicast packets transmitted</span></td></tr>
-    <tr><td>19</td><td><code>OutNUcCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Output Non-Unicast Count<br><span class="muted">Number of Non-Unicast packets transmitted</span></td></tr>
-    <tr><td>21</td><td><code>OutDscCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Output Discarded Count<br><span class="muted">Number of Discarded output packets</span></td></tr>
-    <tr><td>23</td><td><code>OutErrCnt</code></td><td>acc32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Output Error Count<br><span class="muted">Number of outbound error packets</span></td></tr>
-    <tr><td>25</td><td><code>Pad</code></td><td>pad (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td></td></tr>
-  </table></div>
+  <div class="scroll-x mt-wrap"><table class="pts mt-cards mt-long" data-mt-rows="15">
+    <thead><tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">0</span></td><td data-label="Name"><span class="mt-v"><code>ID</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model ID<br><span class="muted">Model identifier</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">1</span></td><td data-label="Name"><span class="mt-v"><code>L</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model Length<br><span class="muted">Model length</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">2</span></td><td data-label="Name"><span class="mt-v"><code>Clr</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Clear<br><span class="muted">Write a &quot;1&quot; to clear all counters</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">3</span></td><td data-label="Name"><span class="mt-v"><code>InCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Input Count<br><span class="muted">Number of bytes received</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">5</span></td><td data-label="Name"><span class="mt-v"><code>InUcCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Input Unicast Count<br><span class="muted">Number of Unicast packets received</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">7</span></td><td data-label="Name"><span class="mt-v"><code>InNUcCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Input Non-Unicast Count<br><span class="muted">Number of non-Unicast packets received</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">9</span></td><td data-label="Name"><span class="mt-v"><code>InDscCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Input Discarded Count<br><span class="muted">Number of inbound packets received on the interface but discarded</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">11</span></td><td data-label="Name"><span class="mt-v"><code>InErrCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Input Error Count<br><span class="muted">Number of inbound packets that contain errors (excluding discards)</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">13</span></td><td data-label="Name"><span class="mt-v"><code>InUnkCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Input Unknown Count<br><span class="muted">Number of inbound packets with unknown protocol</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">15</span></td><td data-label="Name"><span class="mt-v"><code>OutCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Output Count<br><span class="muted">Total number of bytes transmitted on this interface</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">17</span></td><td data-label="Name"><span class="mt-v"><code>OutUcCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Output Unicast Count<br><span class="muted">Number of Unicast packets transmitted</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">19</span></td><td data-label="Name"><span class="mt-v"><code>OutNUcCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Output Non-Unicast Count<br><span class="muted">Number of Non-Unicast packets transmitted</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">21</span></td><td data-label="Name"><span class="mt-v"><code>OutDscCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Output Discarded Count<br><span class="muted">Number of Discarded output packets</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">23</span></td><td data-label="Name"><span class="mt-v"><code>OutErrCnt</code></span></td><td data-label="Type (size)"><span class="mt-v">acc32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Output Error Count<br><span class="muted">Number of outbound error packets</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">25</span></td><td data-label="Name"><span class="mt-v"><code>Pad</code></span></td><td data-label="Type (size)"><span class="mt-v">pad (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td class="mt-e" data-label="Description"><span class="mt-v"></span></td></tr>
+  </tbody></table></div>
 
   <p class="muted"><a href="model-14">&larr; Model 14</a> &middot; <a href="/">All SunSpec models</a> &middot; <a href="model-16">Model 16 &rarr;</a></p>
 
@@ -253,8 +395,56 @@
   <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
   short guides and browser calculators. Corrections and questions:
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
+  <p class="flinks"><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
 </footer>
 
+<script>(function(){var T={en:['Show all %n rows','Show fewer rows'],de:['Alle %n Zeilen zeigen','Weniger Zeilen zeigen'],fr:['Afficher les %n lignes','Afficher moins de lignes'],es:['Mostrar las %n filas','Mostrar menos filas'],it:['Mostra tutte le %n righe','Mostra meno righe'],pl:['Pokaż wszystkie wiersze (%n)','Pokaż mniej wierszy'],nl:['Alle %n rijen tonen','Minder rijen tonen']},t=T[(document.documentElement.lang||'en').slice(0,2)]||T.en;[].forEach.call(document.querySelectorAll('table.mt-long'),function(tb){var n=tb.getAttribute('data-mt-rows'),b=document.createElement('button'),w=tb.parentNode&&/(^| )(table-?wrap|tablewrap|scroll-x)( |$)/.test(tb.parentNode.className)?tb.parentNode:tb;b.type='button';b.className='mt-more';function s(c){tb.classList.toggle('mt-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?t[0].replace('%n',n):t[1];}s(true);b.addEventListener('click',function(){var c=!tb.classList.contains('mt-clip');s(c);if(c&&w.getBoundingClientRect().top<0)w.scrollIntoView();});w.parentNode.insertBefore(b,w.nextSibling);var fs=tb.id?document.querySelectorAll('input[data-filter="'+tb.id+'"],select[data-for="'+tb.id+'"]'):[];function u(){var on=[].some.call(fs,function(f){return !!f.value.trim();});w.parentNode.classList.toggle('mt-searching',on);b.hidden=on;}[].forEach.call(fs,function(f){f.addEventListener('input',u);f.addEventListener('change',u);});});})();</script>
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>

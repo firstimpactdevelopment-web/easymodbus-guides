@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -152,6 +155,145 @@
   ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 
@@ -176,7 +318,7 @@
   table.pts td:last-child{min-width:15rem}
   table.pts td:nth-child(3){white-space:nowrap}
 </style>
-  <table>
+  <table class="mt-kv">
     <tr><th>Model ID</th><td>701</td></tr>
     <tr><th>Family</th><td>DER models (700 series)</td></tr>
     <tr><th>Length L (registers after ID and L)</th><td>153</td></tr>
@@ -209,95 +351,95 @@
 
   <h2>Not-implemented values</h2>
   <p>A device that doesn't support an optional point fills it with a fixed value. In this model:</p>
-  <table>
-    <tr><th>Type</th><th>Means</th><th>Not implemented</th></tr>
-    <tr><td><code>uint16</code></td><td>unsigned 16-bit</td><td>0xFFFF</td></tr>
-    <tr><td><code>enum16</code></td><td>16-bit enum</td><td>0xFFFF</td></tr>
-    <tr><td><code>bitfield32</code></td><td>32-bit bit field</td><td>0xFFFFFFFF</td></tr>
-    <tr><td><code>int16</code></td><td>signed 16-bit</td><td>0x8000 (-32768)</td></tr>
-    <tr><td><code>uint32</code></td><td>unsigned 32-bit</td><td>0xFFFFFFFF</td></tr>
-    <tr><td><code>uint64</code></td><td>unsigned 64-bit</td><td>0xFFFFFFFFFFFFFFFF</td></tr>
-    <tr><td><code>sunssf</code></td><td>scale factor (signed 16-bit)</td><td>0x8000 (-32768)</td></tr>
-    <tr><td><code>string</code></td><td>text</td><td>all zeros (empty)</td></tr>
-  </table>
+  <table class="mt-cards">
+    <thead><tr><th>Type</th><th>Means</th><th>Not implemented</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>uint16</code></span></td><td data-label="Means"><span class="mt-v">unsigned 16-bit</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>enum16</code></span></td><td data-label="Means"><span class="mt-v">16-bit enum</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>bitfield32</code></span></td><td data-label="Means"><span class="mt-v">32-bit bit field</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFFFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>int16</code></span></td><td data-label="Means"><span class="mt-v">signed 16-bit</span></td><td data-label="Not implemented"><span class="mt-v">0x8000 (-32768)</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>uint32</code></span></td><td data-label="Means"><span class="mt-v">unsigned 32-bit</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFFFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>uint64</code></span></td><td data-label="Means"><span class="mt-v">unsigned 64-bit</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFFFFFFFFFFFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>sunssf</code></span></td><td data-label="Means"><span class="mt-v">scale factor (signed 16-bit)</span></td><td data-label="Not implemented"><span class="mt-v">0x8000 (-32768)</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>string</code></span></td><td data-label="Means"><span class="mt-v">text</span></td><td data-label="Not implemented"><span class="mt-v">all zeros (empty)</span></td></tr>
+  </tbody></table>
 
   <h2>Points</h2>
 
-  <div class="scroll-x"><table class="pts">
-    <tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr>
-    <tr><td>0</td><td><code>ID</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model ID<br><span class="muted">DER AC measurement model ID.</span></td></tr>
-    <tr><td>1</td><td><code>L</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model Length<br><span class="muted">DER AC measurement model length.</span></td></tr>
-    <tr><td>2</td><td><code>ACType</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>AC Wiring Type<br><span class="muted">AC wiring type.</span><br><span class="muted">Values: 0 = SINGLE_PHASE; 1 = SPLIT_PHASE; 2 = THREE_PHASE</span></td></tr>
-    <tr><td>3</td><td><code>St</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Operating State<br><span class="muted">Operating state of the DER.</span><br><span class="muted">Values: 0 = OFF; 1 = ON</span></td></tr>
-    <tr><td>4</td><td><code>InvSt</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Inverter State<br><span class="muted">Inverter state.</span><br><span class="muted">Values: 0 = OFF; 1 = SLEEPING; 2 = STARTING; 3 = RUNNING; 4 = THROTTLED; 5 = SHUTTING_DOWN; 6 = FAULT; 7 = STANDBY</span></td></tr>
-    <tr><td>5</td><td><code>ConnSt</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Grid Connection State<br><span class="muted">Grid connection state of the DER.</span><br><span class="muted">Values: 0 = DISCONNECTED; 1 = CONNECTED</span></td></tr>
-    <tr><td>6</td><td><code>Alrm</code></td><td>bitfield32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Alarm Bitfield<br><span class="muted">Active alarms for the DER.</span><br><span class="muted">Bits: Bit 0 = GROUND_FAULT; Bit 1 = DC_OVER_VOLT (DC Over Voltage); Bit 2 = AC_DISCONNECT (AC Disconnect Open); Bit 3 = DC_DISCONNECT (DC Disconnect Open); Bit 4 = GRID_DISCONNECT; Bit 5 = CABINET_OPEN; Bit 6 = MANUAL_SHUTDOWN; Bit 7 = OVER_TEMP (Over Temperature); Bit 8 = OVER_FREQUENCY (Frequency Above Limit); Bit 9 = UNDER_FREQUENCY (Frequency Under Limit); Bit 10 = AC_OVER_VOLT (AC Voltage Above Limit); Bit 11 = AC_UNDER_VOLT (AC Voltage Under Limit); Bit 12 = BLOWN_STRING_FUSE (Blown String Fuse On Input); Bit 13 = UNDER_TEMP (Under Temperature); Bit 14 = MEMORY_LOSS (Generic Memory Or Communication Error (Internal)); Bit 15 = HW_TEST_FAILURE (Hardware Test Failure); Bit 16 = MANUFACTURER_ALRM (Manufacturer Alarm)</span></td></tr>
-    <tr><td>8</td><td><code>DERMode</code></td><td>bitfield32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>DER Operational Characteristics<br><span class="muted">Current operational characteristics of the DER.</span><br><span class="muted">Bits: Bit 0 = GRID_FOLLOWING; Bit 1 = GRID_FORMING; Bit 2 = PV_CLIPPED (PV Output Clipped)</span></td></tr>
-    <tr><td>10</td><td><code>W</code></td><td>int16 (1)</td><td>W<br>W_SF</td><td>R<br><span class="muted">optional</span></td><td>Active Power<br><span class="muted">Total active power. Active power is positive for DER generation and negative for absorption.</span></td></tr>
-    <tr><td>11</td><td><code>VA</code></td><td>int16 (1)</td><td>VA<br>VA_SF</td><td>R<br><span class="muted">optional</span></td><td>Apparent Power<br><span class="muted">Total apparent power.</span></td></tr>
-    <tr><td>12</td><td><code>Var</code></td><td>int16 (1)</td><td>Var<br>Var_SF</td><td>R<br><span class="muted">optional</span></td><td>Reactive Power<br><span class="muted">Total reactive power.</span></td></tr>
-    <tr><td>13</td><td><code>PF</code></td><td>int16 (1)</td><td>PF_SF</td><td>R<br><span class="muted">optional</span></td><td>Power Factor<br><span class="muted">Power factor. The sign of power factor should be the sign of active power.</span></td></tr>
-    <tr><td>14</td><td><code>A</code></td><td>int16 (1)</td><td>A<br>A_SF</td><td>R<br><span class="muted">optional</span></td><td>Total AC Current<br><span class="muted">Total AC current.</span></td></tr>
-    <tr><td>15</td><td><code>LLV</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Voltage LL<br><span class="muted">Line to line AC voltage as an average of active phases.</span></td></tr>
-    <tr><td>16</td><td><code>LNV</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Voltage LN<br><span class="muted">Line to neutral AC voltage as an average of active phases.</span></td></tr>
-    <tr><td>17</td><td><code>Hz</code></td><td>uint32 (2)</td><td>Hz<br>Hz_SF</td><td>R<br><span class="muted">optional</span></td><td>Frequency<br><span class="muted">AC frequency.</span></td></tr>
-    <tr><td>19</td><td><code>TotWhInj</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Energy Injected<br><span class="muted">Total active energy injected (Quadrants 1 &amp; 4).</span></td></tr>
-    <tr><td>23</td><td><code>TotWhAbs</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Energy Absorbed<br><span class="muted">Total active energy absorbed (Quadrants 2 &amp; 3).</span></td></tr>
-    <tr><td>27</td><td><code>TotVarhInj</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Reactive Energy Inj<br><span class="muted">Total reactive energy injected (Quadrants 1 &amp; 2).</span></td></tr>
-    <tr><td>31</td><td><code>TotVarhAbs</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Reactive Energy Abs<br><span class="muted">Total reactive energy absorbed (Quadrants 3 &amp; 4).</span></td></tr>
-    <tr><td>35</td><td><code>TmpAmb</code></td><td>int16 (1)</td><td>C<br>Tmp_SF</td><td>R<br><span class="muted">optional</span></td><td>Ambient Temperature<br><span class="muted">Ambient temperature.</span></td></tr>
-    <tr><td>36</td><td><code>TmpCab</code></td><td>int16 (1)</td><td>C<br>Tmp_SF</td><td>R<br><span class="muted">optional</span></td><td>Cabinet Temperature<br><span class="muted">Cabinet temperature.</span></td></tr>
-    <tr><td>37</td><td><code>TmpSnk</code></td><td>int16 (1)</td><td>C<br>Tmp_SF</td><td>R<br><span class="muted">optional</span></td><td>Heat Sink Temperature<br><span class="muted">Heat sink temperature.</span></td></tr>
-    <tr><td>38</td><td><code>TmpTrns</code></td><td>int16 (1)</td><td>C<br>Tmp_SF</td><td>R<br><span class="muted">optional</span></td><td>Transformer Temperature<br><span class="muted">Transformer temperature.</span></td></tr>
-    <tr><td>39</td><td><code>TmpSw</code></td><td>int16 (1)</td><td>C<br>Tmp_SF</td><td>R<br><span class="muted">optional</span></td><td>IGBT/MOSFET Temperature<br><span class="muted">IGBT/MOSFET temperature.</span></td></tr>
-    <tr><td>40</td><td><code>TmpOt</code></td><td>int16 (1)</td><td>C<br>Tmp_SF</td><td>R<br><span class="muted">optional</span></td><td>Other Temperature<br><span class="muted">Other temperature.</span></td></tr>
-    <tr><td>41</td><td><code>WL1</code></td><td>int16 (1)</td><td>W<br>W_SF</td><td>R<br><span class="muted">optional</span></td><td>Watts L1<br><span class="muted">Active power L1.</span></td></tr>
-    <tr><td>42</td><td><code>VAL1</code></td><td>int16 (1)</td><td>VA<br>VA_SF</td><td>R<br><span class="muted">optional</span></td><td>VA L1<br><span class="muted">Apparent power L1.</span></td></tr>
-    <tr><td>43</td><td><code>VarL1</code></td><td>int16 (1)</td><td>Var<br>Var_SF</td><td>R<br><span class="muted">optional</span></td><td>Var L1<br><span class="muted">Reactive power L1.</span></td></tr>
-    <tr><td>44</td><td><code>PFL1</code></td><td>int16 (1)</td><td>PF_SF</td><td>R<br><span class="muted">optional</span></td><td>PF L1<br><span class="muted">Power factor phase L1.</span></td></tr>
-    <tr><td>45</td><td><code>AL1</code></td><td>int16 (1)</td><td>A<br>A_SF</td><td>R<br><span class="muted">optional</span></td><td>Amps L1<br><span class="muted">Current phase L1.</span></td></tr>
-    <tr><td>46</td><td><code>VL1L2</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Phase Voltage L1-L2<br><span class="muted">Phase voltage L1-L2.</span></td></tr>
-    <tr><td>47</td><td><code>VL1</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Phase Voltage L1-N<br><span class="muted">Phase voltage L1-N.</span></td></tr>
-    <tr><td>48</td><td><code>TotWhInjL1</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Watt-Hours Inj L1<br><span class="muted">Total active energy injected L1.</span></td></tr>
-    <tr><td>52</td><td><code>TotWhAbsL1</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Watt-Hours Abs L1<br><span class="muted">Total active energy absorbed L1.</span></td></tr>
-    <tr><td>56</td><td><code>TotVarhInjL1</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Var-Hours Inj L1<br><span class="muted">Total reactive energy injected L1.</span></td></tr>
-    <tr><td>60</td><td><code>TotVarhAbsL1</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Var-Hours Abs L1<br><span class="muted">Total reactive energy absorbed L1.</span></td></tr>
-    <tr><td>64</td><td><code>WL2</code></td><td>int16 (1)</td><td>W<br>W_SF</td><td>R<br><span class="muted">optional</span></td><td>Watts L2<br><span class="muted">Active power L2.</span></td></tr>
-    <tr><td>65</td><td><code>VAL2</code></td><td>int16 (1)</td><td>VA<br>VA_SF</td><td>R<br><span class="muted">optional</span></td><td>VA L2<br><span class="muted">Apparent power L2.</span></td></tr>
-    <tr><td>66</td><td><code>VarL2</code></td><td>int16 (1)</td><td>Var<br>Var_SF</td><td>R<br><span class="muted">optional</span></td><td>Var L2<br><span class="muted">Reactive power L2.</span></td></tr>
-    <tr><td>67</td><td><code>PFL2</code></td><td>int16 (1)</td><td>PF_SF</td><td>R<br><span class="muted">optional</span></td><td>PF L2<br><span class="muted">Power factor L2.</span></td></tr>
-    <tr><td>68</td><td><code>AL2</code></td><td>int16 (1)</td><td>A<br>A_SF</td><td>R<br><span class="muted">optional</span></td><td>Amps L2<br><span class="muted">Current L2.</span></td></tr>
-    <tr><td>69</td><td><code>VL2L3</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Phase Voltage L2-L3<br><span class="muted">Phase voltage L2-L3.</span></td></tr>
-    <tr><td>70</td><td><code>VL2</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Phase Voltage L2-N<br><span class="muted">Phase voltage L2-N.</span></td></tr>
-    <tr><td>71</td><td><code>TotWhInjL2</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Watt-Hours Inj L2<br><span class="muted">Total active energy injected L2.</span></td></tr>
-    <tr><td>75</td><td><code>TotWhAbsL2</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Watt-Hours Abs L2<br><span class="muted">Total active energy absorbed L2.</span></td></tr>
-    <tr><td>79</td><td><code>TotVarhInjL2</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Var-Hours Inj L2<br><span class="muted">Total reactive energy injected L2.</span></td></tr>
-    <tr><td>83</td><td><code>TotVarhAbsL2</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Var-Hours Abs L2<br><span class="muted">Total reactive energy absorbed L2.</span></td></tr>
-    <tr><td>87</td><td><code>WL3</code></td><td>int16 (1)</td><td>W<br>W_SF</td><td>R<br><span class="muted">optional</span></td><td>Watts L3<br><span class="muted">Active power L3.</span></td></tr>
-    <tr><td>88</td><td><code>VAL3</code></td><td>int16 (1)</td><td>VA<br>VA_SF</td><td>R<br><span class="muted">optional</span></td><td>VA L3<br><span class="muted">Apparent power L3.</span></td></tr>
-    <tr><td>89</td><td><code>VarL3</code></td><td>int16 (1)</td><td>Var<br>Var_SF</td><td>R<br><span class="muted">optional</span></td><td>Var L3<br><span class="muted">Reactive power L3.</span></td></tr>
-    <tr><td>90</td><td><code>PFL3</code></td><td>int16 (1)</td><td>PF_SF</td><td>R<br><span class="muted">optional</span></td><td>PF L3<br><span class="muted">Power factor L3.</span></td></tr>
-    <tr><td>91</td><td><code>AL3</code></td><td>int16 (1)</td><td>A<br>A_SF</td><td>R<br><span class="muted">optional</span></td><td>Amps L3<br><span class="muted">Current L3.</span></td></tr>
-    <tr><td>92</td><td><code>VL3L1</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Phase Voltage L3-L1<br><span class="muted">Phase voltage L3-L1.</span></td></tr>
-    <tr><td>93</td><td><code>VL3</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Phase Voltage L3-N<br><span class="muted">Phase voltage L3-N.</span></td></tr>
-    <tr><td>94</td><td><code>TotWhInjL3</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Watt-Hours Inj L3<br><span class="muted">Total active energy injected L3.</span></td></tr>
-    <tr><td>98</td><td><code>TotWhAbsL3</code></td><td>uint64 (4)</td><td>Wh<br>TotWh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Watt-Hours Abs L3<br><span class="muted">Total active energy absorbed L3.</span></td></tr>
-    <tr><td>102</td><td><code>TotVarhInjL3</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Var-Hours Inj L3<br><span class="muted">Total reactive energy injected L3.</span></td></tr>
-    <tr><td>106</td><td><code>TotVarhAbsL3</code></td><td>uint64 (4)</td><td>Varh<br>TotVarh_SF</td><td>R<br><span class="muted">optional</span></td><td>Total Var-Hours Abs L3<br><span class="muted">Total reactive energy absorbed L3.</span></td></tr>
-    <tr><td>110</td><td><code>ThrotPct</code></td><td>uint16 (1)</td><td>Pct</td><td>R<br><span class="muted">optional</span></td><td>Throttling In Pct<br><span class="muted">Throttling in pct of maximum active power.</span></td></tr>
-    <tr><td>111</td><td><code>ThrotSrc</code></td><td>bitfield32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Throttle Source Information<br><span class="muted">Active throttling source.</span><br><span class="muted">Bits: Bit 0 = MAX_W; Bit 1 = FIXED_W; Bit 2 = FIXED_VAR; Bit 3 = FIXED_PF; Bit 4 = VOLT_VAR; Bit 5 = FREQ_WATT; Bit 6 = DYN_REACT_CURR; Bit 7 = LVRT; Bit 8 = HVRT; Bit 9 = WATT_VAR; Bit 10 = VOLT_WATT; Bit 11 = SCHEDULED; Bit 12 = LFRT; Bit 13 = HFRT; Bit 14 = DERATED</span></td></tr>
-    <tr><td>113</td><td><code>A_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Current Scale Factor<br><span class="muted">Current scale factor.</span></td></tr>
-    <tr><td>114</td><td><code>V_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Voltage Scale Factor<br><span class="muted">Voltage scale factor.</span></td></tr>
-    <tr><td>115</td><td><code>Hz_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Frequency Scale Factor<br><span class="muted">Frequency scale factor.</span></td></tr>
-    <tr><td>116</td><td><code>W_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Active Power Scale Factor<br><span class="muted">Active power scale factor.</span></td></tr>
-    <tr><td>117</td><td><code>PF_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Power Factor Scale Factor<br><span class="muted">Power factor scale factor.</span></td></tr>
-    <tr><td>118</td><td><code>VA_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Apparent Power Scale Factor<br><span class="muted">Apparent power scale factor.</span></td></tr>
-    <tr><td>119</td><td><code>Var_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Reactive Power Scale Factor<br><span class="muted">Reactive power scale factor.</span></td></tr>
-    <tr><td>120</td><td><code>TotWh_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Active Energy Scale Factor<br><span class="muted">Active energy scale factor.</span></td></tr>
-    <tr><td>121</td><td><code>TotVarh_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Reactive Energy Scale Factor<br><span class="muted">Reactive energy scale factor.</span></td></tr>
-    <tr><td>122</td><td><code>Tmp_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Temperature Scale Factor<br><span class="muted">Temperature scale factor.</span></td></tr>
-    <tr><td>123</td><td><code>MnAlrmInfo</code></td><td>string (32)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Manufacturer Alarm Info<br><span class="muted">Manufacturer alarm information. Valid if MANUFACTURER_ALRM indication is active.</span></td></tr>
-  </table></div>
+  <div class="scroll-x mt-wrap"><table class="pts mt-cards mt-long" data-mt-rows="72">
+    <thead><tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">0</span></td><td data-label="Name"><span class="mt-v"><code>ID</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model ID<br><span class="muted">DER AC measurement model ID.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">1</span></td><td data-label="Name"><span class="mt-v"><code>L</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model Length<br><span class="muted">DER AC measurement model length.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">2</span></td><td data-label="Name"><span class="mt-v"><code>ACType</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">AC Wiring Type<br><span class="muted">AC wiring type.</span><br><span class="muted">Values: 0 = SINGLE_PHASE; 1 = SPLIT_PHASE; 2 = THREE_PHASE</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">3</span></td><td data-label="Name"><span class="mt-v"><code>St</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Operating State<br><span class="muted">Operating state of the DER.</span><br><span class="muted">Values: 0 = OFF; 1 = ON</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">4</span></td><td data-label="Name"><span class="mt-v"><code>InvSt</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Inverter State<br><span class="muted">Inverter state.</span><br><span class="muted">Values: 0 = OFF; 1 = SLEEPING; 2 = STARTING; 3 = RUNNING; 4 = THROTTLED; 5 = SHUTTING_DOWN; 6 = FAULT; 7 = STANDBY</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">5</span></td><td data-label="Name"><span class="mt-v"><code>ConnSt</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Grid Connection State<br><span class="muted">Grid connection state of the DER.</span><br><span class="muted">Values: 0 = DISCONNECTED; 1 = CONNECTED</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">6</span></td><td data-label="Name"><span class="mt-v"><code>Alrm</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Alarm Bitfield<br><span class="muted">Active alarms for the DER.</span><br><span class="muted">Bits: Bit 0 = GROUND_FAULT; Bit 1 = DC_OVER_VOLT (DC Over Voltage); Bit 2 = AC_DISCONNECT (AC Disconnect Open); Bit 3 = DC_DISCONNECT (DC Disconnect Open); Bit 4 = GRID_DISCONNECT; Bit 5 = CABINET_OPEN; Bit 6 = MANUAL_SHUTDOWN; Bit 7 = OVER_TEMP (Over Temperature); Bit 8 = OVER_FREQUENCY (Frequency Above Limit); Bit 9 = UNDER_FREQUENCY (Frequency Under Limit); Bit 10 = AC_OVER_VOLT (AC Voltage Above Limit); Bit 11 = AC_UNDER_VOLT (AC Voltage Under Limit); Bit 12 = BLOWN_STRING_FUSE (Blown String Fuse On Input); Bit 13 = UNDER_TEMP (Under Temperature); Bit 14 = MEMORY_LOSS (Generic Memory Or Communication Error (Internal)); Bit 15 = HW_TEST_FAILURE (Hardware Test Failure); Bit 16 = MANUFACTURER_ALRM (Manufacturer Alarm)</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">8</span></td><td data-label="Name"><span class="mt-v"><code>DERMode</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">DER Operational Characteristics<br><span class="muted">Current operational characteristics of the DER.</span><br><span class="muted">Bits: Bit 0 = GRID_FOLLOWING; Bit 1 = GRID_FORMING; Bit 2 = PV_CLIPPED (PV Output Clipped)</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">10</span></td><td data-label="Name"><span class="mt-v"><code>W</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>W_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Active Power<br><span class="muted">Total active power. Active power is positive for DER generation and negative for absorption.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">11</span></td><td data-label="Name"><span class="mt-v"><code>VA</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">VA<br>VA_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Apparent Power<br><span class="muted">Total apparent power.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">12</span></td><td data-label="Name"><span class="mt-v"><code>Var</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Var<br>Var_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Reactive Power<br><span class="muted">Total reactive power.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">13</span></td><td data-label="Name"><span class="mt-v"><code>PF</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">PF_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Power Factor<br><span class="muted">Power factor. The sign of power factor should be the sign of active power.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">14</span></td><td data-label="Name"><span class="mt-v"><code>A</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">A<br>A_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total AC Current<br><span class="muted">Total AC current.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">15</span></td><td data-label="Name"><span class="mt-v"><code>LLV</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Voltage LL<br><span class="muted">Line to line AC voltage as an average of active phases.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">16</span></td><td data-label="Name"><span class="mt-v"><code>LNV</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Voltage LN<br><span class="muted">Line to neutral AC voltage as an average of active phases.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">17</span></td><td data-label="Name"><span class="mt-v"><code>Hz</code></span></td><td data-label="Type (size)"><span class="mt-v">uint32 (2)</span></td><td data-label="Units, scale factor"><span class="mt-v">Hz<br>Hz_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Frequency<br><span class="muted">AC frequency.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">19</span></td><td data-label="Name"><span class="mt-v"><code>TotWhInj</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Energy Injected<br><span class="muted">Total active energy injected (Quadrants 1 &amp; 4).</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">23</span></td><td data-label="Name"><span class="mt-v"><code>TotWhAbs</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Energy Absorbed<br><span class="muted">Total active energy absorbed (Quadrants 2 &amp; 3).</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">27</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhInj</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Reactive Energy Inj<br><span class="muted">Total reactive energy injected (Quadrants 1 &amp; 2).</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">31</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhAbs</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Reactive Energy Abs<br><span class="muted">Total reactive energy absorbed (Quadrants 3 &amp; 4).</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">35</span></td><td data-label="Name"><span class="mt-v"><code>TmpAmb</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">C<br>Tmp_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Ambient Temperature<br><span class="muted">Ambient temperature.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">36</span></td><td data-label="Name"><span class="mt-v"><code>TmpCab</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">C<br>Tmp_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Cabinet Temperature<br><span class="muted">Cabinet temperature.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">37</span></td><td data-label="Name"><span class="mt-v"><code>TmpSnk</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">C<br>Tmp_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Heat Sink Temperature<br><span class="muted">Heat sink temperature.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">38</span></td><td data-label="Name"><span class="mt-v"><code>TmpTrns</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">C<br>Tmp_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Transformer Temperature<br><span class="muted">Transformer temperature.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">39</span></td><td data-label="Name"><span class="mt-v"><code>TmpSw</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">C<br>Tmp_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">IGBT/MOSFET Temperature<br><span class="muted">IGBT/MOSFET temperature.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">40</span></td><td data-label="Name"><span class="mt-v"><code>TmpOt</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">C<br>Tmp_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Other Temperature<br><span class="muted">Other temperature.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">41</span></td><td data-label="Name"><span class="mt-v"><code>WL1</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>W_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Watts L1<br><span class="muted">Active power L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">42</span></td><td data-label="Name"><span class="mt-v"><code>VAL1</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">VA<br>VA_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">VA L1<br><span class="muted">Apparent power L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">43</span></td><td data-label="Name"><span class="mt-v"><code>VarL1</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Var<br>Var_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Var L1<br><span class="muted">Reactive power L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">44</span></td><td data-label="Name"><span class="mt-v"><code>PFL1</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">PF_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">PF L1<br><span class="muted">Power factor phase L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">45</span></td><td data-label="Name"><span class="mt-v"><code>AL1</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">A<br>A_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Amps L1<br><span class="muted">Current phase L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">46</span></td><td data-label="Name"><span class="mt-v"><code>VL1L2</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Phase Voltage L1-L2<br><span class="muted">Phase voltage L1-L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">47</span></td><td data-label="Name"><span class="mt-v"><code>VL1</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Phase Voltage L1-N<br><span class="muted">Phase voltage L1-N.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">48</span></td><td data-label="Name"><span class="mt-v"><code>TotWhInjL1</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Watt-Hours Inj L1<br><span class="muted">Total active energy injected L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">52</span></td><td data-label="Name"><span class="mt-v"><code>TotWhAbsL1</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Watt-Hours Abs L1<br><span class="muted">Total active energy absorbed L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">56</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhInjL1</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Var-Hours Inj L1<br><span class="muted">Total reactive energy injected L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">60</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhAbsL1</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Var-Hours Abs L1<br><span class="muted">Total reactive energy absorbed L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">64</span></td><td data-label="Name"><span class="mt-v"><code>WL2</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>W_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Watts L2<br><span class="muted">Active power L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">65</span></td><td data-label="Name"><span class="mt-v"><code>VAL2</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">VA<br>VA_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">VA L2<br><span class="muted">Apparent power L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">66</span></td><td data-label="Name"><span class="mt-v"><code>VarL2</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Var<br>Var_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Var L2<br><span class="muted">Reactive power L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">67</span></td><td data-label="Name"><span class="mt-v"><code>PFL2</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">PF_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">PF L2<br><span class="muted">Power factor L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">68</span></td><td data-label="Name"><span class="mt-v"><code>AL2</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">A<br>A_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Amps L2<br><span class="muted">Current L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">69</span></td><td data-label="Name"><span class="mt-v"><code>VL2L3</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Phase Voltage L2-L3<br><span class="muted">Phase voltage L2-L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">70</span></td><td data-label="Name"><span class="mt-v"><code>VL2</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Phase Voltage L2-N<br><span class="muted">Phase voltage L2-N.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">71</span></td><td data-label="Name"><span class="mt-v"><code>TotWhInjL2</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Watt-Hours Inj L2<br><span class="muted">Total active energy injected L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">75</span></td><td data-label="Name"><span class="mt-v"><code>TotWhAbsL2</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Watt-Hours Abs L2<br><span class="muted">Total active energy absorbed L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">79</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhInjL2</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Var-Hours Inj L2<br><span class="muted">Total reactive energy injected L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">83</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhAbsL2</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Var-Hours Abs L2<br><span class="muted">Total reactive energy absorbed L2.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">87</span></td><td data-label="Name"><span class="mt-v"><code>WL3</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>W_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Watts L3<br><span class="muted">Active power L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">88</span></td><td data-label="Name"><span class="mt-v"><code>VAL3</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">VA<br>VA_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">VA L3<br><span class="muted">Apparent power L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">89</span></td><td data-label="Name"><span class="mt-v"><code>VarL3</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Var<br>Var_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Var L3<br><span class="muted">Reactive power L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">90</span></td><td data-label="Name"><span class="mt-v"><code>PFL3</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">PF_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">PF L3<br><span class="muted">Power factor L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">91</span></td><td data-label="Name"><span class="mt-v"><code>AL3</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">A<br>A_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Amps L3<br><span class="muted">Current L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">92</span></td><td data-label="Name"><span class="mt-v"><code>VL3L1</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Phase Voltage L3-L1<br><span class="muted">Phase voltage L3-L1.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">93</span></td><td data-label="Name"><span class="mt-v"><code>VL3</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Phase Voltage L3-N<br><span class="muted">Phase voltage L3-N.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">94</span></td><td data-label="Name"><span class="mt-v"><code>TotWhInjL3</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Watt-Hours Inj L3<br><span class="muted">Total active energy injected L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">98</span></td><td data-label="Name"><span class="mt-v"><code>TotWhAbsL3</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>TotWh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Watt-Hours Abs L3<br><span class="muted">Total active energy absorbed L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">102</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhInjL3</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Var-Hours Inj L3<br><span class="muted">Total reactive energy injected L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">106</span></td><td data-label="Name"><span class="mt-v"><code>TotVarhAbsL3</code></span></td><td data-label="Type (size)"><span class="mt-v">uint64 (4)</span></td><td data-label="Units, scale factor"><span class="mt-v">Varh<br>TotVarh_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Total Var-Hours Abs L3<br><span class="muted">Total reactive energy absorbed L3.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">110</span></td><td data-label="Name"><span class="mt-v"><code>ThrotPct</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Pct</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Throttling In Pct<br><span class="muted">Throttling in pct of maximum active power.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">111</span></td><td data-label="Name"><span class="mt-v"><code>ThrotSrc</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Throttle Source Information<br><span class="muted">Active throttling source.</span><br><span class="muted">Bits: Bit 0 = MAX_W; Bit 1 = FIXED_W; Bit 2 = FIXED_VAR; Bit 3 = FIXED_PF; Bit 4 = VOLT_VAR; Bit 5 = FREQ_WATT; Bit 6 = DYN_REACT_CURR; Bit 7 = LVRT; Bit 8 = HVRT; Bit 9 = WATT_VAR; Bit 10 = VOLT_WATT; Bit 11 = SCHEDULED; Bit 12 = LFRT; Bit 13 = HFRT; Bit 14 = DERATED</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">113</span></td><td data-label="Name"><span class="mt-v"><code>A_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Current Scale Factor<br><span class="muted">Current scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">114</span></td><td data-label="Name"><span class="mt-v"><code>V_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Voltage Scale Factor<br><span class="muted">Voltage scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">115</span></td><td data-label="Name"><span class="mt-v"><code>Hz_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Frequency Scale Factor<br><span class="muted">Frequency scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">116</span></td><td data-label="Name"><span class="mt-v"><code>W_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Active Power Scale Factor<br><span class="muted">Active power scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">117</span></td><td data-label="Name"><span class="mt-v"><code>PF_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Power Factor Scale Factor<br><span class="muted">Power factor scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">118</span></td><td data-label="Name"><span class="mt-v"><code>VA_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Apparent Power Scale Factor<br><span class="muted">Apparent power scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">119</span></td><td data-label="Name"><span class="mt-v"><code>Var_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Reactive Power Scale Factor<br><span class="muted">Reactive power scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">120</span></td><td data-label="Name"><span class="mt-v"><code>TotWh_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Active Energy Scale Factor<br><span class="muted">Active energy scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">121</span></td><td data-label="Name"><span class="mt-v"><code>TotVarh_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Reactive Energy Scale Factor<br><span class="muted">Reactive energy scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">122</span></td><td data-label="Name"><span class="mt-v"><code>Tmp_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Temperature Scale Factor<br><span class="muted">Temperature scale factor.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">123</span></td><td data-label="Name"><span class="mt-v"><code>MnAlrmInfo</code></span></td><td data-label="Type (size)"><span class="mt-v">string (32)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Manufacturer Alarm Info<br><span class="muted">Manufacturer alarm information. Valid if MANUFACTURER_ALRM indication is active.</span></span></td></tr>
+  </tbody></table></div>
 
   <p class="muted"><a href="model-601">&larr; Model 601</a> &middot; <a href="/">All SunSpec models</a> &middot; <a href="model-702">Model 702 &rarr;</a></p>
 
@@ -320,8 +462,56 @@
   <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
   short guides and browser calculators. Corrections and questions:
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
+  <p class="flinks"><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
 </footer>
 
+<script>(function(){var T={en:['Show all %n rows','Show fewer rows'],de:['Alle %n Zeilen zeigen','Weniger Zeilen zeigen'],fr:['Afficher les %n lignes','Afficher moins de lignes'],es:['Mostrar las %n filas','Mostrar menos filas'],it:['Mostra tutte le %n righe','Mostra meno righe'],pl:['Pokaż wszystkie wiersze (%n)','Pokaż mniej wierszy'],nl:['Alle %n rijen tonen','Minder rijen tonen']},t=T[(document.documentElement.lang||'en').slice(0,2)]||T.en;[].forEach.call(document.querySelectorAll('table.mt-long'),function(tb){var n=tb.getAttribute('data-mt-rows'),b=document.createElement('button'),w=tb.parentNode&&/(^| )(table-?wrap|tablewrap|scroll-x)( |$)/.test(tb.parentNode.className)?tb.parentNode:tb;b.type='button';b.className='mt-more';function s(c){tb.classList.toggle('mt-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?t[0].replace('%n',n):t[1];}s(true);b.addEventListener('click',function(){var c=!tb.classList.contains('mt-clip');s(c);if(c&&w.getBoundingClientRect().top<0)w.scrollIntoView();});w.parentNode.insertBefore(b,w.nextSibling);var fs=tb.id?document.querySelectorAll('input[data-filter="'+tb.id+'"],select[data-for="'+tb.id+'"]'):[];function u(){var on=[].some.call(fs,function(f){return !!f.value.trim();});w.parentNode.classList.toggle('mt-searching',on);b.hidden=on;}[].forEach.call(fs,function(f){f.addEventListener('input',u);f.addEventListener('change',u);});});})();</script>
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>

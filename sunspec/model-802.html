@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -152,6 +155,145 @@
   ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 
@@ -176,7 +318,7 @@
   table.pts td:last-child{min-width:15rem}
   table.pts td:nth-child(3){white-space:nowrap}
 </style>
-  <table>
+  <table class="mt-kv">
     <tr><th>Model ID</th><td>802</td></tr>
     <tr><th>Family</th><td>Batteries</td></tr>
     <tr><th>Length L (registers after ID and L)</th><td>62</td></tr>
@@ -210,79 +352,79 @@
 
   <h2>Not-implemented values</h2>
   <p>A device that doesn't support an optional point fills it with a fixed value. In this model:</p>
-  <table>
-    <tr><th>Type</th><th>Means</th><th>Not implemented</th></tr>
-    <tr><td><code>uint16</code></td><td>unsigned 16-bit</td><td>0xFFFF</td></tr>
-    <tr><td><code>uint32</code></td><td>unsigned 32-bit</td><td>0xFFFFFFFF</td></tr>
-    <tr><td><code>enum16</code></td><td>16-bit enum</td><td>0xFFFF</td></tr>
-    <tr><td><code>bitfield32</code></td><td>32-bit bit field</td><td>0xFFFFFFFF</td></tr>
-    <tr><td><code>int16</code></td><td>signed 16-bit</td><td>0x8000 (-32768)</td></tr>
-    <tr><td><code>sunssf</code></td><td>scale factor (signed 16-bit)</td><td>0x8000 (-32768)</td></tr>
-  </table>
+  <table class="mt-cards">
+    <thead><tr><th>Type</th><th>Means</th><th>Not implemented</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>uint16</code></span></td><td data-label="Means"><span class="mt-v">unsigned 16-bit</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>uint32</code></span></td><td data-label="Means"><span class="mt-v">unsigned 32-bit</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFFFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>enum16</code></span></td><td data-label="Means"><span class="mt-v">16-bit enum</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>bitfield32</code></span></td><td data-label="Means"><span class="mt-v">32-bit bit field</span></td><td data-label="Not implemented"><span class="mt-v">0xFFFFFFFF</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>int16</code></span></td><td data-label="Means"><span class="mt-v">signed 16-bit</span></td><td data-label="Not implemented"><span class="mt-v">0x8000 (-32768)</span></td></tr>
+    <tr><td class="mt-t" data-label="Type"><span class="mt-v"><code>sunssf</code></span></td><td data-label="Means"><span class="mt-v">scale factor (signed 16-bit)</span></td><td data-label="Not implemented"><span class="mt-v">0x8000 (-32768)</span></td></tr>
+  </tbody></table>
 
   <h2>Points</h2>
 
-  <div class="scroll-x"><table class="pts">
-    <tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr>
-    <tr><td>0</td><td><code>ID</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model ID<br><span class="muted">Model identifier</span></td></tr>
-    <tr><td>1</td><td><code>L</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Model Length<br><span class="muted">Model length</span></td></tr>
-    <tr><td>2</td><td><code>AHRtg</code></td><td>uint16 (1)</td><td>Ah<br>AHRtg_SF</td><td>R<br><span class="muted">required</span></td><td>Nameplate Charge Capacity<br><span class="muted">Nameplate charge capacity in amp-hours.</span></td></tr>
-    <tr><td>3</td><td><code>WHRtg</code></td><td>uint16 (1)</td><td>Wh<br>WHRtg_SF</td><td>R<br><span class="muted">required</span></td><td>Nameplate Energy Capacity<br><span class="muted">Nameplate energy capacity in DC watt-hours.</span></td></tr>
-    <tr><td>4</td><td><code>WChaRteMax</code></td><td>uint16 (1)</td><td>W<br>WChaDisChaMax_SF</td><td>R<br><span class="muted">required</span></td><td>Nameplate Max Charge Rate<br><span class="muted">Maximum rate of energy transfer into the storage device in DC watts.</span></td></tr>
-    <tr><td>5</td><td><code>WDisChaRteMax</code></td><td>uint16 (1)</td><td>W<br>WChaDisChaMax_SF</td><td>R<br><span class="muted">required</span></td><td>Nameplate Max Discharge Rate<br><span class="muted">Maximum rate of energy transfer out of the storage device in DC watts.</span></td></tr>
-    <tr><td>6</td><td><code>DisChaRte</code></td><td>uint16 (1)</td><td>%WHRtg<br>DisChaRte_SF</td><td>R<br><span class="muted">optional</span></td><td>Self Discharge Rate<br><span class="muted">Self discharge rate. Percentage of capacity (WHRtg) discharged per day.</span></td></tr>
-    <tr><td>7</td><td><code>SoCMax</code></td><td>uint16 (1)</td><td>%WHRtg<br>SoC_SF</td><td>R<br><span class="muted">optional</span></td><td>Nameplate Max SoC<br><span class="muted">Manufacturer maximum state of charge, expressed as a percentage.</span></td></tr>
-    <tr><td>8</td><td><code>SoCMin</code></td><td>uint16 (1)</td><td>%WHRtg<br>SoC_SF</td><td>R<br><span class="muted">optional</span></td><td>Nameplate Min SoC<br><span class="muted">Manufacturer minimum state of charge, expressed as a percentage.</span></td></tr>
-    <tr><td>9</td><td><code>SocRsvMax</code></td><td>uint16 (1)</td><td>%WHRtg<br>SoC_SF</td><td>RW<br><span class="muted">optional</span></td><td>Max Reserve Percent<br><span class="muted">Setpoint for maximum reserve for storage as a percentage of the nominal maximum storage.</span></td></tr>
-    <tr><td>10</td><td><code>SoCRsvMin</code></td><td>uint16 (1)</td><td>%WHRtg<br>SoC_SF</td><td>RW<br><span class="muted">optional</span></td><td>Min Reserve Percent<br><span class="muted">Setpoint for minimum reserve for storage as a percentage of the nominal maximum storage.</span></td></tr>
-    <tr><td>11</td><td><code>SoC</code></td><td>uint16 (1)</td><td>%WHRtg<br>SoC_SF</td><td>R<br><span class="muted">required</span></td><td>State of Charge<br><span class="muted">State of charge, expressed as a percentage.</span></td></tr>
-    <tr><td>12</td><td><code>DoD</code></td><td>uint16 (1)</td><td>%<br>DoD_SF</td><td>R<br><span class="muted">optional</span></td><td>Depth of Discharge<br><span class="muted">Depth of discharge, expressed as a percentage.</span></td></tr>
-    <tr><td>13</td><td><code>SoH</code></td><td>uint16 (1)</td><td>%<br>SoH_SF</td><td>R<br><span class="muted">optional</span></td><td>State of Health<br><span class="muted">Percentage of battery life remaining.</span></td></tr>
-    <tr><td>14</td><td><code>NCyc</code></td><td>uint32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Cycle Count<br><span class="muted">Number of cycles executed in the battery.</span></td></tr>
-    <tr><td>16</td><td><code>ChaSt</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Charge Status<br><span class="muted">Charge status of storage device. Enumeration.</span><br><span class="muted">Values: 1 = OFF; 2 = EMPTY; 3 = DISCHARGING; 4 = CHARGING; 5 = FULL; 6 = HOLDING; 7 = TESTING</span></td></tr>
-    <tr><td>17</td><td><code>LocRemCtl</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Control Mode<br><span class="muted">Battery control mode. Enumeration.</span><br><span class="muted">Values: 0 = REMOTE; 1 = LOCAL</span></td></tr>
-    <tr><td>18</td><td><code>Hb</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Battery Heartbeat<br><span class="muted">Value is incremented every second with periodic resets to zero.</span></td></tr>
-    <tr><td>19</td><td><code>CtrlHb</code></td><td>uint16 (1)</td><td></td><td>RW<br><span class="muted">optional</span></td><td>Controller Heartbeat<br><span class="muted">Value is incremented every second with periodic resets to zero.</span></td></tr>
-    <tr><td>20</td><td><code>AlmRst</code></td><td>uint16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>Alarm Reset<br><span class="muted">Used to reset any latched alarms. 1 = Reset.</span></td></tr>
-    <tr><td>21</td><td><code>Typ</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>Battery Type<br><span class="muted">Type of battery. Enumeration.</span><br><span class="muted">Values: 0 = NOT APPLICABLE_UNKNOWN; 1 = LEAD_ACID; 2 = NICKEL_METAL_HYDRATE; 3 = NICKEL_CADMIUM; 4 = LITHIUM_ION; 5 = CARBON_ZINC; 6 = ZINC_CHLORIDE; 7 = ALKALINE; 8 = RECHARGEABLE_ALKALINE; 9 = SODIUM_SULFUR; 10 = FLOW; 99 = OTHER</span></td></tr>
-    <tr><td>22</td><td><code>State</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">required</span></td><td>State of the Battery Bank<br><span class="muted">State of the battery bank. Enumeration.</span><br><span class="muted">Values: 1 = DISCONNECTED; 2 = INITIALIZING; 3 = CONNECTED; 4 = STANDBY; 5 = SOC PROTECTION; 6 = SUSPENDING; 99 = FAULT</span></td></tr>
-    <tr><td>23</td><td><code>StateVnd</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Vendor Battery Bank State<br><span class="muted">Vendor specific battery bank state. Enumeration.</span></td></tr>
-    <tr><td>24</td><td><code>WarrDt</code></td><td>uint32 (2)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Warranty Date<br><span class="muted">Date the device warranty expires.</span></td></tr>
-    <tr><td>26</td><td><code>Evt1</code></td><td>bitfield32 (2)</td><td></td><td>R<br><span class="muted">required</span></td><td>Battery Event 1 Bitfield<br><span class="muted">Alarms and warnings.</span><br><span class="muted">Bits: Bit 0 = COMMUNICATION_ERROR; Bit 1 = OVER_TEMP_ALARM; Bit 2 = OVER_TEMP_WARNING; Bit 3 = UNDER_TEMP_ALARM; Bit 4 = UNDER_TEMP_WARNING; Bit 5 = OVER_CHARGE_CURRENT_ALARM; Bit 6 = OVER_CHARGE_CURRENT_WARNING; Bit 7 = OVER_DISCHARGE_CURRENT_ALARM; Bit 8 = OVER_DISCHARGE_CURRENT_WARNING; Bit 9 = OVER_VOLT_ALARM; Bit 10 = OVER_VOLT_WARNING; Bit 11 = UNDER_VOLT_ALARM; Bit 12 = UNDER_VOLT_WARNING; Bit 13 = UNDER_SOC_MIN_ALARM; Bit 14 = UNDER_SOC_MIN_WARNING; Bit 15 = OVER_SOC_MAX_ALARM; Bit 16 = OVER_SOC_MAX_WARNING; Bit 17 = VOLTAGE_IMBALANCE_WARNING; Bit 18 = TEMPERATURE_IMBALANCE_ALARM; Bit 19 = TEMPERATURE_IMBALANCE_WARNING; Bit 20 = CONTACTOR_ERROR; Bit 21 = FAN_ERROR; Bit 22 = GROUND_FAULT; Bit 23 = OPEN_DOOR_ERROR; Bit 24 = CURRENT_IMBALANCE_WARNING; Bit 25 = OTHER_ALARM; Bit 26 = OTHER_WARNING; Bit 27 = RESERVED_1; Bit 28 = CONFIGURATION_ALARM; Bit 29 = CONFIGURATION_WARNING</span></td></tr>
-    <tr><td>28</td><td><code>Evt2</code></td><td>bitfield32 (2)</td><td></td><td>R<br><span class="muted">required</span></td><td>Battery Event 2 Bitfield<br><span class="muted">Alarms and warnings.</span></td></tr>
-    <tr><td>30</td><td><code>EvtVnd1</code></td><td>bitfield32 (2)</td><td></td><td>R<br><span class="muted">required</span></td><td>Vendor Event Bitfield 1<br><span class="muted">Vendor defined events.</span></td></tr>
-    <tr><td>32</td><td><code>EvtVnd2</code></td><td>bitfield32 (2)</td><td></td><td>R<br><span class="muted">required</span></td><td>Vendor Event Bitfield 2<br><span class="muted">Vendor defined events.</span></td></tr>
-    <tr><td>34</td><td><code>V</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">required</span></td><td>External Battery Voltage<br><span class="muted">DC Bus Voltage.</span></td></tr>
-    <tr><td>35</td><td><code>VMax</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Max Battery Voltage<br><span class="muted">Instantaneous maximum battery voltage.</span></td></tr>
-    <tr><td>36</td><td><code>VMin</code></td><td>uint16 (1)</td><td>V<br>V_SF</td><td>R<br><span class="muted">optional</span></td><td>Min Battery Voltage<br><span class="muted">Instantaneous minimum battery voltage.</span></td></tr>
-    <tr><td>37</td><td><code>CellVMax</code></td><td>uint16 (1)</td><td>V<br>CellV_SF</td><td>R<br><span class="muted">optional</span></td><td>Max Cell Voltage<br><span class="muted">Maximum voltage for all cells in the bank.</span></td></tr>
-    <tr><td>38</td><td><code>CellVMaxStr</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Max Cell Voltage String<br><span class="muted">String containing the cell with maximum voltage.</span></td></tr>
-    <tr><td>39</td><td><code>CellVMaxMod</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Max Cell Voltage Module<br><span class="muted">Module containing the cell with maximum voltage.</span></td></tr>
-    <tr><td>40</td><td><code>CellVMin</code></td><td>uint16 (1)</td><td>V<br>CellV_SF</td><td>R<br><span class="muted">optional</span></td><td>Min Cell Voltage<br><span class="muted">Minimum voltage for all cells in the bank.</span></td></tr>
-    <tr><td>41</td><td><code>CellVMinStr</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Min Cell Voltage String<br><span class="muted">String containing the cell with minimum voltage.</span></td></tr>
-    <tr><td>42</td><td><code>CellVMinMod</code></td><td>uint16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Min Cell Voltage Module<br><span class="muted">Module containing the cell with minimum voltage.</span></td></tr>
-    <tr><td>43</td><td><code>CellVAvg</code></td><td>uint16 (1)</td><td>V<br>CellV_SF</td><td>R<br><span class="muted">optional</span></td><td>Average Cell Voltage<br><span class="muted">Average cell voltage for all cells in the bank.</span></td></tr>
-    <tr><td>44</td><td><code>A</code></td><td>int16 (1)</td><td>A<br>A_SF</td><td>R<br><span class="muted">required</span></td><td>Total DC Current<br><span class="muted">Total DC current flowing to/from the battery bank.</span></td></tr>
-    <tr><td>45</td><td><code>AChaMax</code></td><td>uint16 (1)</td><td>A<br>AMax_SF</td><td>R<br><span class="muted">optional</span></td><td>Max Charge Current<br><span class="muted">Instantaneous maximum DC charge current.</span></td></tr>
-    <tr><td>46</td><td><code>ADisChaMax</code></td><td>uint16 (1)</td><td>A<br>AMax_SF</td><td>R<br><span class="muted">optional</span></td><td>Max Discharge Current<br><span class="muted">Instantaneous maximum DC discharge current.</span></td></tr>
-    <tr><td>47</td><td><code>W</code></td><td>int16 (1)</td><td>W<br>W_SF</td><td>R<br><span class="muted">required</span></td><td>Total Power<br><span class="muted">Total power flowing to/from the battery bank.</span></td></tr>
-    <tr><td>48</td><td><code>ReqInvState</code></td><td>enum16 (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td>Inverter State Request<br><span class="muted">Request from battery to start or stop the inverter. Enumeration.</span><br><span class="muted">Values: 0 = NO REQUEST; 1 = START; 2 = STOP</span></td></tr>
-    <tr><td>49</td><td><code>ReqW</code></td><td>int16 (1)</td><td>W<br>W_SF</td><td>R<br><span class="muted">optional</span></td><td>Battery Power Request<br><span class="muted">AC Power requested by battery.</span></td></tr>
-    <tr><td>50</td><td><code>SetOp</code></td><td>enum16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>Set Operation<br><span class="muted">Instruct the battery bank to perform an operation such as connecting. Enumeration.</span><br><span class="muted">Values: 1 = CONNECT; 2 = DISCONNECT</span></td></tr>
-    <tr><td>51</td><td><code>SetInvState</code></td><td>enum16 (1)</td><td></td><td>RW<br><span class="muted">required</span></td><td>Set Inverter State<br><span class="muted">Set the current state of the inverter.</span><br><span class="muted">Values: 1 = INVERTER_STOPPED; 2 = INVERTER_STANDBY; 3 = INVERTER_STARTED</span></td></tr>
-    <tr><td>52</td><td><code>AHRtg_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for charge capacity.</span></td></tr>
-    <tr><td>53</td><td><code>WHRtg_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for energy capacity.</span></td></tr>
-    <tr><td>54</td><td><code>WChaDisChaMax_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for maximum charge and discharge rate.</span></td></tr>
-    <tr><td>55</td><td><code>DisChaRte_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td><span class="muted">Scale factor for self discharge rate.</span></td></tr>
-    <tr><td>56</td><td><code>SoC_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for state of charge values.</span></td></tr>
-    <tr><td>57</td><td><code>DoD_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td><span class="muted">Scale factor for depth of discharge.</span></td></tr>
-    <tr><td>58</td><td><code>SoH_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td><span class="muted">Scale factor for state of health.</span></td></tr>
-    <tr><td>59</td><td><code>V_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for DC bus voltage.</span></td></tr>
-    <tr><td>60</td><td><code>CellV_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for cell voltage.</span></td></tr>
-    <tr><td>61</td><td><code>A_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for DC current.</span></td></tr>
-    <tr><td>62</td><td><code>AMax_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">required</span></td><td><span class="muted">Scale factor for instantaneous DC charge/discharge current.</span></td></tr>
-    <tr><td>63</td><td><code>W_SF</code></td><td>sunssf (1)</td><td></td><td>R<br><span class="muted">optional</span></td><td><span class="muted">Scale factor for AC power request.</span></td></tr>
-  </table></div>
+  <div class="scroll-x mt-wrap"><table class="pts mt-cards mt-long" data-mt-rows="58">
+    <thead><tr><th>Offset</th><th>Name</th><th>Type (size)</th><th>Units, scale factor</th><th>Access</th><th>Description</th></tr></thead><tbody>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">0</span></td><td data-label="Name"><span class="mt-v"><code>ID</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model ID<br><span class="muted">Model identifier</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">1</span></td><td data-label="Name"><span class="mt-v"><code>L</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Model Length<br><span class="muted">Model length</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">2</span></td><td data-label="Name"><span class="mt-v"><code>AHRtg</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Ah<br>AHRtg_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Nameplate Charge Capacity<br><span class="muted">Nameplate charge capacity in amp-hours.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">3</span></td><td data-label="Name"><span class="mt-v"><code>WHRtg</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">Wh<br>WHRtg_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Nameplate Energy Capacity<br><span class="muted">Nameplate energy capacity in DC watt-hours.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">4</span></td><td data-label="Name"><span class="mt-v"><code>WChaRteMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>WChaDisChaMax_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Nameplate Max Charge Rate<br><span class="muted">Maximum rate of energy transfer into the storage device in DC watts.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">5</span></td><td data-label="Name"><span class="mt-v"><code>WDisChaRteMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>WChaDisChaMax_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Nameplate Max Discharge Rate<br><span class="muted">Maximum rate of energy transfer out of the storage device in DC watts.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">6</span></td><td data-label="Name"><span class="mt-v"><code>DisChaRte</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%WHRtg<br>DisChaRte_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Self Discharge Rate<br><span class="muted">Self discharge rate. Percentage of capacity (WHRtg) discharged per day.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">7</span></td><td data-label="Name"><span class="mt-v"><code>SoCMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%WHRtg<br>SoC_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Nameplate Max SoC<br><span class="muted">Manufacturer maximum state of charge, expressed as a percentage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">8</span></td><td data-label="Name"><span class="mt-v"><code>SoCMin</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%WHRtg<br>SoC_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Nameplate Min SoC<br><span class="muted">Manufacturer minimum state of charge, expressed as a percentage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">9</span></td><td data-label="Name"><span class="mt-v"><code>SocRsvMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%WHRtg<br>SoC_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Max Reserve Percent<br><span class="muted">Setpoint for maximum reserve for storage as a percentage of the nominal maximum storage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">10</span></td><td data-label="Name"><span class="mt-v"><code>SoCRsvMin</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%WHRtg<br>SoC_SF</span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Min Reserve Percent<br><span class="muted">Setpoint for minimum reserve for storage as a percentage of the nominal maximum storage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">11</span></td><td data-label="Name"><span class="mt-v"><code>SoC</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%WHRtg<br>SoC_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">State of Charge<br><span class="muted">State of charge, expressed as a percentage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">12</span></td><td data-label="Name"><span class="mt-v"><code>DoD</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%<br>DoD_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Depth of Discharge<br><span class="muted">Depth of discharge, expressed as a percentage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">13</span></td><td data-label="Name"><span class="mt-v"><code>SoH</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">%<br>SoH_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">State of Health<br><span class="muted">Percentage of battery life remaining.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">14</span></td><td data-label="Name"><span class="mt-v"><code>NCyc</code></span></td><td data-label="Type (size)"><span class="mt-v">uint32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Cycle Count<br><span class="muted">Number of cycles executed in the battery.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">16</span></td><td data-label="Name"><span class="mt-v"><code>ChaSt</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Charge Status<br><span class="muted">Charge status of storage device. Enumeration.</span><br><span class="muted">Values: 1 = OFF; 2 = EMPTY; 3 = DISCHARGING; 4 = CHARGING; 5 = FULL; 6 = HOLDING; 7 = TESTING</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">17</span></td><td data-label="Name"><span class="mt-v"><code>LocRemCtl</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Control Mode<br><span class="muted">Battery control mode. Enumeration.</span><br><span class="muted">Values: 0 = REMOTE; 1 = LOCAL</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">18</span></td><td data-label="Name"><span class="mt-v"><code>Hb</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Battery Heartbeat<br><span class="muted">Value is incremented every second with periodic resets to zero.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">19</span></td><td data-label="Name"><span class="mt-v"><code>CtrlHb</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Controller Heartbeat<br><span class="muted">Value is incremented every second with periodic resets to zero.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">20</span></td><td data-label="Name"><span class="mt-v"><code>AlmRst</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Alarm Reset<br><span class="muted">Used to reset any latched alarms. 1 = Reset.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">21</span></td><td data-label="Name"><span class="mt-v"><code>Typ</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Battery Type<br><span class="muted">Type of battery. Enumeration.</span><br><span class="muted">Values: 0 = NOT APPLICABLE_UNKNOWN; 1 = LEAD_ACID; 2 = NICKEL_METAL_HYDRATE; 3 = NICKEL_CADMIUM; 4 = LITHIUM_ION; 5 = CARBON_ZINC; 6 = ZINC_CHLORIDE; 7 = ALKALINE; 8 = RECHARGEABLE_ALKALINE; 9 = SODIUM_SULFUR; 10 = FLOW; 99 = OTHER</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">22</span></td><td data-label="Name"><span class="mt-v"><code>State</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">State of the Battery Bank<br><span class="muted">State of the battery bank. Enumeration.</span><br><span class="muted">Values: 1 = DISCONNECTED; 2 = INITIALIZING; 3 = CONNECTED; 4 = STANDBY; 5 = SOC PROTECTION; 6 = SUSPENDING; 99 = FAULT</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">23</span></td><td data-label="Name"><span class="mt-v"><code>StateVnd</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Vendor Battery Bank State<br><span class="muted">Vendor specific battery bank state. Enumeration.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">24</span></td><td data-label="Name"><span class="mt-v"><code>WarrDt</code></span></td><td data-label="Type (size)"><span class="mt-v">uint32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Warranty Date<br><span class="muted">Date the device warranty expires.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">26</span></td><td data-label="Name"><span class="mt-v"><code>Evt1</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Battery Event 1 Bitfield<br><span class="muted">Alarms and warnings.</span><br><span class="muted">Bits: Bit 0 = COMMUNICATION_ERROR; Bit 1 = OVER_TEMP_ALARM; Bit 2 = OVER_TEMP_WARNING; Bit 3 = UNDER_TEMP_ALARM; Bit 4 = UNDER_TEMP_WARNING; Bit 5 = OVER_CHARGE_CURRENT_ALARM; Bit 6 = OVER_CHARGE_CURRENT_WARNING; Bit 7 = OVER_DISCHARGE_CURRENT_ALARM; Bit 8 = OVER_DISCHARGE_CURRENT_WARNING; Bit 9 = OVER_VOLT_ALARM; Bit 10 = OVER_VOLT_WARNING; Bit 11 = UNDER_VOLT_ALARM; Bit 12 = UNDER_VOLT_WARNING; Bit 13 = UNDER_SOC_MIN_ALARM; Bit 14 = UNDER_SOC_MIN_WARNING; Bit 15 = OVER_SOC_MAX_ALARM; Bit 16 = OVER_SOC_MAX_WARNING; Bit 17 = VOLTAGE_IMBALANCE_WARNING; Bit 18 = TEMPERATURE_IMBALANCE_ALARM; Bit 19 = TEMPERATURE_IMBALANCE_WARNING; Bit 20 = CONTACTOR_ERROR; Bit 21 = FAN_ERROR; Bit 22 = GROUND_FAULT; Bit 23 = OPEN_DOOR_ERROR; Bit 24 = CURRENT_IMBALANCE_WARNING; Bit 25 = OTHER_ALARM; Bit 26 = OTHER_WARNING; Bit 27 = RESERVED_1; Bit 28 = CONFIGURATION_ALARM; Bit 29 = CONFIGURATION_WARNING</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">28</span></td><td data-label="Name"><span class="mt-v"><code>Evt2</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Battery Event 2 Bitfield<br><span class="muted">Alarms and warnings.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">30</span></td><td data-label="Name"><span class="mt-v"><code>EvtVnd1</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Vendor Event Bitfield 1<br><span class="muted">Vendor defined events.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">32</span></td><td data-label="Name"><span class="mt-v"><code>EvtVnd2</code></span></td><td data-label="Type (size)"><span class="mt-v">bitfield32 (2)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Vendor Event Bitfield 2<br><span class="muted">Vendor defined events.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">34</span></td><td data-label="Name"><span class="mt-v"><code>V</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">External Battery Voltage<br><span class="muted">DC Bus Voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">35</span></td><td data-label="Name"><span class="mt-v"><code>VMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Max Battery Voltage<br><span class="muted">Instantaneous maximum battery voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">36</span></td><td data-label="Name"><span class="mt-v"><code>VMin</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>V_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Min Battery Voltage<br><span class="muted">Instantaneous minimum battery voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">37</span></td><td data-label="Name"><span class="mt-v"><code>CellVMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>CellV_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Max Cell Voltage<br><span class="muted">Maximum voltage for all cells in the bank.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">38</span></td><td data-label="Name"><span class="mt-v"><code>CellVMaxStr</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Max Cell Voltage String<br><span class="muted">String containing the cell with maximum voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">39</span></td><td data-label="Name"><span class="mt-v"><code>CellVMaxMod</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Max Cell Voltage Module<br><span class="muted">Module containing the cell with maximum voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">40</span></td><td data-label="Name"><span class="mt-v"><code>CellVMin</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>CellV_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Min Cell Voltage<br><span class="muted">Minimum voltage for all cells in the bank.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">41</span></td><td data-label="Name"><span class="mt-v"><code>CellVMinStr</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Min Cell Voltage String<br><span class="muted">String containing the cell with minimum voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">42</span></td><td data-label="Name"><span class="mt-v"><code>CellVMinMod</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Min Cell Voltage Module<br><span class="muted">Module containing the cell with minimum voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">43</span></td><td data-label="Name"><span class="mt-v"><code>CellVAvg</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">V<br>CellV_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Average Cell Voltage<br><span class="muted">Average cell voltage for all cells in the bank.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">44</span></td><td data-label="Name"><span class="mt-v"><code>A</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">A<br>A_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Total DC Current<br><span class="muted">Total DC current flowing to/from the battery bank.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">45</span></td><td data-label="Name"><span class="mt-v"><code>AChaMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">A<br>AMax_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Max Charge Current<br><span class="muted">Instantaneous maximum DC charge current.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">46</span></td><td data-label="Name"><span class="mt-v"><code>ADisChaMax</code></span></td><td data-label="Type (size)"><span class="mt-v">uint16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">A<br>AMax_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Max Discharge Current<br><span class="muted">Instantaneous maximum DC discharge current.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">47</span></td><td data-label="Name"><span class="mt-v"><code>W</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>W_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Total Power<br><span class="muted">Total power flowing to/from the battery bank.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">48</span></td><td data-label="Name"><span class="mt-v"><code>ReqInvState</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Inverter State Request<br><span class="muted">Request from battery to start or stop the inverter. Enumeration.</span><br><span class="muted">Values: 0 = NO REQUEST; 1 = START; 2 = STOP</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">49</span></td><td data-label="Name"><span class="mt-v"><code>ReqW</code></span></td><td data-label="Type (size)"><span class="mt-v">int16 (1)</span></td><td data-label="Units, scale factor"><span class="mt-v">W<br>W_SF</span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v">Battery Power Request<br><span class="muted">AC Power requested by battery.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">50</span></td><td data-label="Name"><span class="mt-v"><code>SetOp</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Set Operation<br><span class="muted">Instruct the battery bank to perform an operation such as connecting. Enumeration.</span><br><span class="muted">Values: 1 = CONNECT; 2 = DISCONNECT</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">51</span></td><td data-label="Name"><span class="mt-v"><code>SetInvState</code></span></td><td data-label="Type (size)"><span class="mt-v">enum16 (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">RW<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v">Set Inverter State<br><span class="muted">Set the current state of the inverter.</span><br><span class="muted">Values: 1 = INVERTER_STOPPED; 2 = INVERTER_STANDBY; 3 = INVERTER_STARTED</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">52</span></td><td data-label="Name"><span class="mt-v"><code>AHRtg_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for charge capacity.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">53</span></td><td data-label="Name"><span class="mt-v"><code>WHRtg_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for energy capacity.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">54</span></td><td data-label="Name"><span class="mt-v"><code>WChaDisChaMax_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for maximum charge and discharge rate.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">55</span></td><td data-label="Name"><span class="mt-v"><code>DisChaRte_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for self discharge rate.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">56</span></td><td data-label="Name"><span class="mt-v"><code>SoC_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for state of charge values.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">57</span></td><td data-label="Name"><span class="mt-v"><code>DoD_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for depth of discharge.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">58</span></td><td data-label="Name"><span class="mt-v"><code>SoH_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for state of health.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">59</span></td><td data-label="Name"><span class="mt-v"><code>V_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for DC bus voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">60</span></td><td data-label="Name"><span class="mt-v"><code>CellV_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for cell voltage.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">61</span></td><td data-label="Name"><span class="mt-v"><code>A_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for DC current.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">62</span></td><td data-label="Name"><span class="mt-v"><code>AMax_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">required</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for instantaneous DC charge/discharge current.</span></span></td></tr>
+    <tr><td class="mt-t" data-label="Offset"><span class="mt-v">63</span></td><td data-label="Name"><span class="mt-v"><code>W_SF</code></span></td><td data-label="Type (size)"><span class="mt-v">sunssf (1)</span></td><td class="mt-e" data-label="Units, scale factor"><span class="mt-v"></span></td><td data-label="Access"><span class="mt-v">R<br><span class="muted">optional</span></span></td><td data-label="Description"><span class="mt-v"><span class="muted">Scale factor for AC power request.</span></span></td></tr>
+  </tbody></table></div>
 
   <p class="muted"><a href="model-801">&larr; Model 801</a> &middot; <a href="/">All SunSpec models</a> &middot; <a href="model-803">Model 803 &rarr;</a></p>
 
@@ -305,8 +447,56 @@
   <p>easymodbus.com is a free, plain-English Modbus reference: verified register maps,
   short guides and browser calculators. Corrections and questions:
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
+  <p class="flinks"><a href="../terms">Terms of use</a> &middot; <a href="../privacy">Privacy policy</a></p>
 </footer>
 
+<script>(function(){var T={en:['Show all %n rows','Show fewer rows'],de:['Alle %n Zeilen zeigen','Weniger Zeilen zeigen'],fr:['Afficher les %n lignes','Afficher moins de lignes'],es:['Mostrar las %n filas','Mostrar menos filas'],it:['Mostra tutte le %n righe','Mostra meno righe'],pl:['Pokaż wszystkie wiersze (%n)','Pokaż mniej wierszy'],nl:['Alle %n rijen tonen','Minder rijen tonen']},t=T[(document.documentElement.lang||'en').slice(0,2)]||T.en;[].forEach.call(document.querySelectorAll('table.mt-long'),function(tb){var n=tb.getAttribute('data-mt-rows'),b=document.createElement('button'),w=tb.parentNode&&/(^| )(table-?wrap|tablewrap|scroll-x)( |$)/.test(tb.parentNode.className)?tb.parentNode:tb;b.type='button';b.className='mt-more';function s(c){tb.classList.toggle('mt-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?t[0].replace('%n',n):t[1];}s(true);b.addEventListener('click',function(){var c=!tb.classList.contains('mt-clip');s(c);if(c&&w.getBoundingClientRect().top<0)w.scrollIntoView();});w.parentNode.insertBefore(b,w.nextSibling);var fs=tb.id?document.querySelectorAll('input[data-filter="'+tb.id+'"],select[data-for="'+tb.id+'"]'):[];function u(){var on=[].some.call(fs,function(f){return !!f.value.trim();});w.parentNode.classList.toggle('mt-searching',on);b.hidden=on;}[].forEach.call(fs,function(f){f.addEventListener('input',u);f.addEventListener('change',u);});});})();</script>
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>

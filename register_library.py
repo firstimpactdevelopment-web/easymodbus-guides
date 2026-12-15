@@ -665,9 +665,10 @@ def registers_table(m, tid="regs"):
                scale_text(r), esc(r["units"]), r["access"], access_label(r["access"]), esc(meanings(r))))
     return ('<div class="tablewrap"><table class="pts" id="%s">'
             '<caption class="sr-only">%s</caption>'
-            '<thead><tr><th scope="col">Table</th><th scope="col">Address</th><th scope="col">Name</th>'
-            '<th scope="col">Description</th><th scope="col">Type</th><th scope="col">Order</th>'
-            '<th scope="col">Scale</th><th scope="col">Units</th><th scope="col">Access</th>'
+            '<thead><tr><th scope="col" class="mt-chip">Table</th><th scope="col" class="mt-chip">Address</th>'
+            '<th scope="col" class="mt-title">Name</th>'
+            '<th scope="col">Description</th><th scope="col" class="mt-chip">Type</th><th scope="col" class="mt-chip">Order</th>'
+            '<th scope="col" class="mt-chip">Scale</th><th scope="col" class="mt-chip">Units</th><th scope="col" class="mt-chip">Access</th>'
             '<th scope="col">Values / bits</th></tr></thead><tbody>\n%s\n</tbody></table></div>'
             % (tid, esc(model_title(m)), "\n".join(rows)))
 
@@ -735,9 +736,9 @@ def integration_html(m):
             for r, why in it["minimum"])
         out.append('<h3>Minimum registers to map</h3><p class="count">Addresses are 0-based wire addresses. '
                    'Enough to monitor and run the unit; map more as the job needs.</p>'
-                   '<div class="tablewrap"><table class="pts min"><thead><tr><th scope="col">Register</th>'
-                   '<th scope="col">Name</th><th scope="col">Type</th><th scope="col">Why</th>'
-                   '<th scope="col">Access</th></tr></thead><tbody>%s</tbody></table></div>' % rows)
+                   '<div class="tablewrap"><table class="pts min"><thead><tr><th scope="col" class="mt-chip">Register</th>'
+                   '<th scope="col" class="mt-title">Name</th><th scope="col" class="mt-chip">Type</th><th scope="col">Why</th>'
+                   '<th scope="col" class="mt-chip">Access</th></tr></thead><tbody>%s</tbody></table></div>' % rows)
     blocks = [("Enable Modbus control &amp; writes", it["enable"]),
               ("Communication loss &amp; watchdog", it["watchdog"])]
     cards = "".join('<div class="ib"><h3>%s</h3><p>%s</p></div>' % (h, esc(t)) for h, t in blocks if t)
@@ -864,7 +865,7 @@ def fault_page(a):
     if a["_regs"]:
         regs_html = ('<h2 id="registers">Fault registers</h2><p class="count">From our register maps; addresses are '
                      '0-based wire addresses and link to the full map.</p><div class="tablewrap"><table class="pts min">'
-                     '<thead><tr><th scope="col">Map</th><th scope="col">Register</th><th scope="col">Name</th>'
+                     '<thead><tr><th scope="col" class="mt-chip">Map</th><th scope="col" class="mt-chip">Register</th><th scope="col" class="mt-title">Name</th>'
                      '<th scope="col">Use</th></tr></thead><tbody>%s</tbody></table></div>' % "".join(
                          '<tr><td>%s</td><td class="t"><a href="/%s#%s">%s %d</a></td><td class="n">%s</td><td>%s</td></tr>' % (
                              esc(m["model"]), model_path(m), row_id(r), TABLES[r["table"]][1], r["address"],
@@ -873,7 +874,8 @@ def fault_page(a):
            for f in ("value", "action", "reset", "causes")}
     heads = [("Code", True), ("Modbus value", has["value"]), ("Fault", True), ("What the unit does", has["action"]),
              ("Reset", has["reset"]), ("Check", has["causes"])]
-    thead = "".join('<th scope="col">%s</th>' % h for h, on in heads if on)
+    role = {"Code": "mt-chip", "Modbus value": "mt-chip", "Fault": "mt-title"}   # phone card: the fault name is the title
+    thead = "".join('<th scope="col"%s>%s</th>' % (' class="%s"' % role[h] if h in role else "", h) for h, on in heads if on)
     blocks = []
     for g in a["groups"]:
         rows = "".join(
@@ -885,8 +887,10 @@ def fault_page(a):
                 ('<td>%s</td>' % esc(c.get("reset") or "")) if has["reset"] else "",
                 ('<td class="d">%s</td>' % esc(c.get("causes") or "")) if has["causes"] else "")
             for c in g["codes"])
-        blocks.append('<h2>%s <small class="count">%d</small></h2><div class="tablewrap"><table class="pts">'
-                      '<thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (esc(g["name"]), len(g["codes"]), thead, rows))
+        # one collapsible group per heading: open on wide screens, closed on phones (mobile.py)
+        blocks.append('<details class="grp" open><summary><h2>%s <small class="count">%d</small></h2></summary>'
+                      '<div class="tablewrap"><table class="pts">'
+                      '<thead><tr>%s</tr></thead><tbody>%s</tbody></table></div></details>' % (esc(g["name"]), len(g["codes"]), thead, rows))
     notes = [x for x in a.get("notes") or [] if isinstance(x, str) and x.strip()]
     extra = [s for s in a.get("extra_sources") or [] if isinstance(s, dict) and s.get("url") and s.get("title")]
     body = """

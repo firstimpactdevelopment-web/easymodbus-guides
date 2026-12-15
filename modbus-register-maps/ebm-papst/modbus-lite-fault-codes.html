@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -222,6 +225,145 @@ footer a{color:var(--mut);text-decoration:underline}
  ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -235,11 +377,11 @@ footer a{color:var(--mut);text-decoration:underline}
 <div class="answer"><b>Short answer</b><p>MODBUS Lite fans report faults as bits, not numbers. Motor status D011 holds active errors and Warning D012 holds pre-warnings, both as input registers. The short codes (BLK, HLL, ...) are ebm-papst&#x27;s own bit names. Errors are cleared through the Reset register D000.</p></div>
 <dl class="facts"><div><dt>Manufacturer</dt><dd><a href="/modbus-register-maps/ebm-papst/">ebm-papst</a></dd></div><div><dt>Applies to</dt><dd>ebm-papst EC fans with MODBUS Lite electronics (series 84 / 112 / 150 / 200 Lite, spec V5.01)</dd></div><div><dt>Codes</dt><dd>20 in 2 groups</dd></div><div><dt>Register maps</dt><dd><a href="/modbus-register-maps/ebm-papst/modbus-lite-ec-fans">EC fans with MODBUS Lite (series 84/112/150/200 Lite)</a></dd></div><div><dt>Source</dt><dd><a href="https://www.ebmpapst.com/content/dam/ebm-papst/loc/europe/gb/modbus-parameter-specifications/MODBUS%20Lite%20Basic%20Functionality%20V5_01.pdf" rel="nofollow noopener" target="_blank">MODBUS parameters ebm-papst series 84 / 112 / 150 / 200 Lite (MODBUS Lite Basic Functionality V5.01)</a> (V5.01), pages 2.2 Reset p. 28, 2.42 error history pp. 57-58, 3.9 Motor status p. 65, 3.10 Warning p. 66</dd></div></dl>
 <h2 id="reading">Reading and resetting faults over Modbus</h2><ul class="notes"><li>Read input registers D011 and D012 (wire 53265 and 53266) with function 04. More than one bit can be set at once.</li><li>D011 bit 4 &#x27;FB&#x27; is set with every error: use it as the summary alarm.</li><li>Clear errors by writing 0x0004 (bit 2) to holding register D000 (wire 53248); the fan clears the bit itself.</li><li>The last 13 errors are kept in holding registers D186-D19E with operating-hour stamps (same bit layout as D011); D182 points to the newest.</li></ul>
-<h2 id="registers">Fault registers</h2><p class="count">From our register maps; addresses are 0-based wire addresses and link to the full map.</p><div class="tablewrap"><table class="pts min"><thead><tr><th scope="col">Map</th><th scope="col">Register</th><th scope="col">Name</th><th scope="col">Use</th></tr></thead><tbody><tr><td>EC fans with MODBUS Lite (series 84/112/150/200 Lite)</td><td class="t"><a href="/modbus-register-maps/ebm-papst/modbus-lite-ec-fans#r-ir-53265">IR 53265</a></td><td class="n">Motor status</td><td>Motor status (D011): active errors</td></tr><tr><td>EC fans with MODBUS Lite (series 84/112/150/200 Lite)</td><td class="t"><a href="/modbus-register-maps/ebm-papst/modbus-lite-ec-fans#r-ir-53266">IR 53266</a></td><td class="n">Warning</td><td>Warning (D012): pre-warnings</td></tr><tr><td>EC fans with MODBUS Lite (series 84/112/150/200 Lite)</td><td class="t"><a href="/modbus-register-maps/ebm-papst/modbus-lite-ec-fans#r-hr-53248">HR 53248</a></td><td class="n">Reset</td><td>Reset (D000): bit 2 resets errors</td></tr></tbody></table></div>
+<h2 id="registers">Fault registers</h2><p class="count">From our register maps; addresses are 0-based wire addresses and link to the full map.</p><div class="tablewrap mt-wrap"><table class="pts min mt-cards"><thead><tr><th scope="col" class="mt-chip">Map</th><th scope="col" class="mt-chip">Register</th><th scope="col" class="mt-title">Name</th><th scope="col">Use</th></tr></thead><tbody><tr><td class="mt-chip" data-label="Map"><span class="mt-v">EC fans with MODBUS Lite (series 84/112/150/200 Lite)</span></td><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="/modbus-register-maps/ebm-papst/modbus-lite-ec-fans#r-ir-53265">IR 53265</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Motor status</span></td><td data-label="Use"><span class="mt-v">Motor status (D011): active errors</span></td></tr><tr><td class="mt-chip" data-label="Map"><span class="mt-v">EC fans with MODBUS Lite (series 84/112/150/200 Lite)</span></td><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="/modbus-register-maps/ebm-papst/modbus-lite-ec-fans#r-ir-53266">IR 53266</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Warning</span></td><td data-label="Use"><span class="mt-v">Warning (D012): pre-warnings</span></td></tr><tr><td class="mt-chip" data-label="Map"><span class="mt-v">EC fans with MODBUS Lite (series 84/112/150/200 Lite)</span></td><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="/modbus-register-maps/ebm-papst/modbus-lite-ec-fans#r-hr-53248">HR 53248</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Reset</span></td><td data-label="Use"><span class="mt-v">Reset (D000): bit 2 resets errors</span></td></tr></tbody></table></div>
 <div class="tools"><input class="search" type="search" placeholder="Find a code or word&hellip;"
  aria-label="Filter fault codes" data-filter="codes"><span class="count" data-count-for="codes">20 of 20 shown</span></div>
-<div id="codes"><h2>Errors (Motor status D011) <small class="count">7</small></h2><div class="tablewrap"><table class="pts"><thead><tr><th scope="col">Code</th><th scope="col">Modbus value</th><th scope="col">Fault</th><th scope="col">What the unit does</th><th scope="col">Reset</th><th scope="col">Check</th></tr></thead><tbody><tr data-row id="code-pha"><td class="t">PHA</td><td class="t">bit 0 (0x0001)</td><td class="n">Phase failure (3-phase) or mains undervoltage (1-phase)</td><td class="d"></td><td>Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</td><td class="d">Not stored in the error history</td></tr><tr data-row id="code-tfe"><td class="t">TFE</td><td class="t">bit 2 (0x0004)</td><td class="n">Power module overheated</td><td class="d"></td><td>Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</td><td class="d"></td></tr><tr data-row id="code-fb"><td class="t">FB</td><td class="t">bit 4 (0x0010)</td><td class="n">Fan bad (general error)</td><td class="d"></td><td>Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</td><td class="d">Set together with every other error; not stored in the error history</td></tr><tr data-row id="code-tfm"><td class="t">TFM</td><td class="t">bit 5 (0x0020)</td><td class="n">Motor overheated</td><td class="d"></td><td>Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</td><td class="d"></td></tr><tr data-row id="code-hll"><td class="t">HLL</td><td class="t">bit 6 (0x0040)</td><td class="n">Hall sensor error</td><td class="d"></td><td>Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</td><td class="d"></td></tr><tr data-row id="code-blk"><td class="t">BLK</td><td class="t">bit 7 (0x0080)</td><td class="n">Locked motor</td><td class="d"></td><td>Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</td><td class="d">Rotor blocked; also raised when the shedding function runs out of start attempts</td></tr><tr data-row id="code-uzlow"><td class="t">UzLow</td><td class="t">bit 12 (0x1000)</td><td class="n">DC-link undervoltage</td><td class="d"></td><td>Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</td><td class="d">Not stored in the error history</td></tr></tbody></table></div>
-<h2>Warnings (Warning D012) <small class="count">13</small></h2><div class="tablewrap"><table class="pts"><thead><tr><th scope="col">Code</th><th scope="col">Modbus value</th><th scope="col">Fault</th><th scope="col">What the unit does</th><th scope="col">Reset</th><th scope="col">Check</th></tr></thead><tbody><tr data-row id="code-i-limit"><td class="t">I_Limit</td><td class="t">bit 0 (0x0001)</td><td class="n">Current limitation active</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-p-limit"><td class="t">P_Limit</td><td class="t">bit 2 (0x0004)</td><td class="n">Power limitation active</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-te-high"><td class="t">TE_high</td><td class="t">bit 3 (0x0008)</td><td class="n">Output stage temperature high</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-tm-high"><td class="t">TM_high</td><td class="t">bit 4 (0x0010)</td><td class="n">Motor temperature high</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-tei-high"><td class="t">TEI_high</td><td class="t">bit 5 (0x0020)</td><td class="n">Interior electronics temperature high</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-uzlow"><td class="t">UzLow</td><td class="t">bit 6 (0x0040)</td><td class="n">DC-link voltage low</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-brake"><td class="t">Brake</td><td class="t">bit 7 (0x0080)</td><td class="n">Braking: driven hard the wrong way by an outside force for a long time</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-n-low"><td class="t">n_Low</td><td class="t">bit 9 (0x0200)</td><td class="n">Speed below the running-monitor limit</td><td class="d">Error relay drops</td><td></td><td class="d">Actual speed under the limit set in D145 (D145 = 0 turns this off)</td></tr><tr data-row id="code-cable-break"><td class="t">Cable break</td><td class="t">bit 10 (0x0400)</td><td class="n">Cable break at the analogue set-value input</td><td class="d"></td><td></td><td class="d">Input voltage below the cable-break limit (D15F)</td></tr><tr data-row id="code-uzhigh"><td class="t">UzHigh</td><td class="t">bit 12 (0x1000)</td><td class="n">DC-link voltage high</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-ngrenz"><td class="t">nGrenz</td><td class="t">bit 13 (0x2000)</td><td class="n">Limiting speed exceeded</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-uehigh"><td class="t">UeHigh</td><td class="t">bit 14 (0x4000)</td><td class="n">Supply voltage high</td><td class="d"></td><td></td><td class="d"></td></tr><tr data-row id="code-lrf"><td class="t">LRF</td><td class="t">bit 15 (0x8000)</td><td class="n">Shedding function active</td><td class="d"></td><td></td><td class="d">Fan trying to free a stuck impeller (D150)</td></tr></tbody></table></div></div>
+<div id="codes"><details class="grp" open><summary><h2>Errors (Motor status D011) <small class="count">7</small></h2></summary><div class="tablewrap mt-wrap"><table class="pts mt-cards"><thead><tr><th scope="col" class="mt-chip">Code</th><th scope="col" class="mt-chip">Modbus value</th><th scope="col" class="mt-title">Fault</th><th scope="col">What the unit does</th><th scope="col">Reset</th><th scope="col">Check</th></tr></thead><tbody><tr data-row id="code-pha"><td class="t mt-chip" data-label="Code"><span class="mt-v">PHA</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 0 (0x0001)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Phase failure (3-phase) or mains undervoltage (1-phase)</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td data-label="Reset"><span class="mt-v">Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</span></td><td class="d" data-label="Check"><span class="mt-v">Not stored in the error history</span></td></tr><tr data-row id="code-tfe"><td class="t mt-chip" data-label="Code"><span class="mt-v">TFE</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 2 (0x0004)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Power module overheated</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td data-label="Reset"><span class="mt-v">Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-fb"><td class="t mt-chip" data-label="Code"><span class="mt-v">FB</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 4 (0x0010)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Fan bad (general error)</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td data-label="Reset"><span class="mt-v">Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</span></td><td class="d" data-label="Check"><span class="mt-v">Set together with every other error; not stored in the error history</span></td></tr><tr data-row id="code-tfm"><td class="t mt-chip" data-label="Code"><span class="mt-v">TFM</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 5 (0x0020)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Motor overheated</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td data-label="Reset"><span class="mt-v">Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-hll"><td class="t mt-chip" data-label="Code"><span class="mt-v">HLL</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 6 (0x0040)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Hall sensor error</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td data-label="Reset"><span class="mt-v">Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-blk"><td class="t mt-chip" data-label="Code"><span class="mt-v">BLK</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 7 (0x0080)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Locked motor</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td data-label="Reset"><span class="mt-v">Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</span></td><td class="d" data-label="Check"><span class="mt-v">Rotor blocked; also raised when the shedding function runs out of start attempts</span></td></tr><tr data-row id="code-uzlow"><td class="t mt-chip" data-label="Code"><span class="mt-v">UzLow</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 12 (0x1000)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">DC-link undervoltage</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td data-label="Reset"><span class="mt-v">Write D000 bit 2 &#x27;Reset errors&#x27; (0x0004) after the cause is gone</span></td><td class="d" data-label="Check"><span class="mt-v">Not stored in the error history</span></td></tr></tbody></table></div></details>
+<details class="grp" open><summary><h2>Warnings (Warning D012) <small class="count">13</small></h2></summary><div class="tablewrap mt-wrap"><table class="pts mt-cards"><thead><tr><th scope="col" class="mt-chip">Code</th><th scope="col" class="mt-chip">Modbus value</th><th scope="col" class="mt-title">Fault</th><th scope="col">What the unit does</th><th scope="col">Reset</th><th scope="col">Check</th></tr></thead><tbody><tr data-row id="code-i-limit"><td class="t mt-chip" data-label="Code"><span class="mt-v">I_Limit</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 0 (0x0001)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Current limitation active</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-p-limit"><td class="t mt-chip" data-label="Code"><span class="mt-v">P_Limit</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 2 (0x0004)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Power limitation active</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-te-high"><td class="t mt-chip" data-label="Code"><span class="mt-v">TE_high</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 3 (0x0008)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Output stage temperature high</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-tm-high"><td class="t mt-chip" data-label="Code"><span class="mt-v">TM_high</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 4 (0x0010)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Motor temperature high</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-tei-high"><td class="t mt-chip" data-label="Code"><span class="mt-v">TEI_high</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 5 (0x0020)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Interior electronics temperature high</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-uzlow"><td class="t mt-chip" data-label="Code"><span class="mt-v">UzLow</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 6 (0x0040)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">DC-link voltage low</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-brake"><td class="t mt-chip" data-label="Code"><span class="mt-v">Brake</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 7 (0x0080)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Braking: driven hard the wrong way by an outside force for a long time</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-n-low"><td class="t mt-chip" data-label="Code"><span class="mt-v">n_Low</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 9 (0x0200)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Speed below the running-monitor limit</span></td><td class="d" data-label="What the unit does"><span class="mt-v">Error relay drops</span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d" data-label="Check"><span class="mt-v">Actual speed under the limit set in D145 (D145 = 0 turns this off)</span></td></tr><tr data-row id="code-cable-break"><td class="t mt-chip" data-label="Code"><span class="mt-v">Cable break</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 10 (0x0400)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Cable break at the analogue set-value input</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d" data-label="Check"><span class="mt-v">Input voltage below the cable-break limit (D15F)</span></td></tr><tr data-row id="code-uzhigh"><td class="t mt-chip" data-label="Code"><span class="mt-v">UzHigh</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 12 (0x1000)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">DC-link voltage high</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-ngrenz"><td class="t mt-chip" data-label="Code"><span class="mt-v">nGrenz</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 13 (0x2000)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Limiting speed exceeded</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-uehigh"><td class="t mt-chip" data-label="Code"><span class="mt-v">UeHigh</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 14 (0x4000)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Supply voltage high</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d mt-e" data-label="Check"><span class="mt-v"></span></td></tr><tr data-row id="code-lrf"><td class="t mt-chip" data-label="Code"><span class="mt-v">LRF</span></td><td class="t mt-chip" data-label="Modbus value"><span class="mt-v">bit 15 (0x8000)</span></td><td class="n mt-t" data-label="Fault"><span class="mt-v">Shedding function active</span></td><td class="d mt-e" data-label="What the unit does"><span class="mt-v"></span></td><td class="mt-e" data-label="Reset"><span class="mt-v"></span></td><td class="d" data-label="Check"><span class="mt-v">Fan trying to free a stuck impeller (D150)</span></td></tr></tbody></table></div></details></div>
 <h2>Notes</h2><ul class="notes"><li>Bit positions were read from the column layout of the encoding tables (MSB = bits 15-8, LSB = bits 7-0); the printed text labels in the warning table are shifted by one line, the bit order is not.</li><li>A warning means the limit for the matching error is almost reached.</li></ul>
 <div class="callout"><p><strong>Reference only.</strong> Codes, limits and resets change with firmware and options.
 Descriptions are our own summaries of ebm-papst&rsquo;s manual, not official text: check the unit&rsquo;s own
@@ -253,7 +395,7 @@ documentation before you reset or bypass anything, and follow its safety steps.<
   confirm against the live device before you write to it. Brand names identify the equipment only; easymodbus.com is
   not affiliated with any manufacturer listed. Spotted an error, or want a map removed? Email
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="/">Home</a> &middot; <a href="/modbus-register-maps/">Register maps</a> &middot;
+  <p class="flinks"><a href="/">Home</a> &middot; <a href="/modbus-register-maps/">Register maps</a> &middot;
   <a href="/#guides">Guides</a> &middot; <a href="/terms">Terms of use</a> &middot; <a href="/privacy">Privacy policy</a></p>
 </div></footer>
 <script>
@@ -281,5 +423,52 @@ documentation before you reset or bypass anything, and follow its safety steps.<
   });
 })();
 </script>
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>

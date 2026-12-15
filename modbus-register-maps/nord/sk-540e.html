@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -335,6 +338,145 @@ footer a{color:var(--mut);text-decoration:underline}
  ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -358,7 +500,7 @@ NORD Drivesystems&rsquo;s own free documentation (linked below) and checked agai
 </div>
 <section class="integ" id="integration"><h2>Integration notes: NORD Drivesystems SK 540E / SK 545E frequency inverter (built-in Modbus RTU)</h2>
 <div class="answer"><b>Integration in brief</b><p>Set P509 = 2 and P510[-01] = 2, P512 to 1 or 3-30, P511 to 38400 or less, then write 0x047E and next 0x047F to P050[-01] (0x0C80) with setpoint 1 at 0x0C81 (16384 = P105). Poll 0x0CC0-0x0CC3 for status word and actual values.</p></div>
-<h3>Minimum registers to map</h3><p class="count">Addresses are 0-based wire addresses. Enough to monitor and run the unit; map more as the job needs.</p><div class="tablewrap"><table class="pts min"><thead><tr><th scope="col">Register</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Why</th><th scope="col">Access</th></tr></thead><tbody><tr><td class="t"><a href="#r-hr-3200">HR 3200</a></td><td class="n">Process data IN: control word (STW)</td><td class="f">BITMAP16</td><td>Control word STW</td><td><span class="acc RW">Read/write</span></td></tr><tr><td class="t"><a href="#r-hr-3201">HR 3201</a></td><td class="n">Process data IN: setpoint 1</td><td class="f">INT16</td><td>Setpoint 1 (16384 = 100 %)</td><td><span class="acc RW">Read/write</span></td></tr><tr><td class="t"><a href="#r-hr-3264">HR 3264</a></td><td class="n">Process data OUT: status word (ZSW)</td><td class="f">BITMAP16</td><td>Status word ZSW</td><td><span class="acc R">Read</span></td></tr><tr><td class="t"><a href="#r-hr-3265">HR 3265</a></td><td class="n">Process data OUT: actual value 1</td><td class="f">INT16</td><td>Actual value 1 (frequency %)</td><td><span class="acc R">Read</span></td></tr><tr><td class="t"><a href="#r-hr-32576">HR 32576</a></td><td class="n">P509 Control word source</td><td class="f">UINT16</td><td>P509 control word source</td><td><span class="acc RW">Read/write</span></td></tr><tr><td class="t"><a href="#r-hr-32768">HR 32768</a></td><td class="n">P512 USS / Modbus address</td><td class="f">UINT16</td><td>P512 bus address</td><td><span class="acc RW">Read/write</span></td></tr></tbody></table></div>
+<h3>Minimum registers to map</h3><p class="count">Addresses are 0-based wire addresses. Enough to monitor and run the unit; map more as the job needs.</p><div class="tablewrap mt-wrap"><table class="pts min mt-cards"><thead><tr><th scope="col" class="mt-chip">Register</th><th scope="col" class="mt-title">Name</th><th scope="col" class="mt-chip">Type</th><th scope="col">Why</th><th scope="col" class="mt-chip">Access</th></tr></thead><tbody><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-3200">HR 3200</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data IN: control word (STW)</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">BITMAP16</span></td><td data-label="Why"><span class="mt-v">Control word STW</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-3201">HR 3201</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data IN: setpoint 1</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td data-label="Why"><span class="mt-v">Setpoint 1 (16384 = 100 %)</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-3264">HR 3264</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data OUT: status word (ZSW)</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">BITMAP16</span></td><td data-label="Why"><span class="mt-v">Status word ZSW</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-3265">HR 3265</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data OUT: actual value 1</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td data-label="Why"><span class="mt-v">Actual value 1 (frequency %)</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-32576">HR 32576</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">P509 Control word source</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td data-label="Why"><span class="mt-v">P509 control word source</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-32768">HR 32768</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">P512 USS / Modbus address</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td data-label="Why"><span class="mt-v">P512 bus address</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td></tr></tbody></table></div>
 <div class="ibgrid"><div class="ib"><h3>Enable Modbus control &amp; writes</h3><p>Set P509 = 2 (USS control word; Modbus is detected automatically on SK 540E+) and P510[-01] = 2 for the setpoint. Set P512 to 1 or 3-30 (factory 0 is the broadcast address, and address 2 must not be used: it stops the automatic switch to Modbus) and P511 baud (Modbus max 38400). The format is fixed at 8 data bits, even parity, 1 stop bit.</p></div><div class="ib"><h3>Communication loss &amp; watchdog</h3><p>P513 telegram downtime: monitoring starts with the first valid telegram; if no new telegram arrives in time the inverter trips with E010 (error 10.0 Bus Time Out). 0.0 = off (factory); -0.1 = no error even if communication is lost.</p></div></div>
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>Addresses are parameter x 64 + index, not the parameter number: P509 = 32576.</li><li>Control word follows the USS/PROFIdrive pattern: 0x047E = ready for switch-on, then set bit 0 (0x047F) to run; bit 10 must be 1 or the process data is ignored.</li><li>Address 2 disables Modbus (the port stays USS).</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>Connect RS485 on terminals X7:73/74 (SK 520E and above) or the RJ12 socket X11; switch on the termination with DIP 1 at the bus ends.</li><li>Up to 32 devices per RS485 segment; RS232 only for point-to-point.</li></ul>
@@ -370,19 +512,19 @@ Order: ABCD = high word first, CDAB = low word first &middot; Scale: engineering
 <ul class="chips" aria-label="Filter by register table"><li><button type="button" class="chip" data-chip-for="regs" data-type="holding_register" aria-pressed="false" title="Holding register">Holding registers<b>12</b></button></li></ul>
 <div class="tools"><input class="search" type="search" placeholder="Filter registers &mdash; name, units, type&hellip;"
  aria-label="Filter registers" data-filter="regs"><span class="count" data-count-for="regs">12 of 12 shown</span></div>
-<div class="tablewrap"><table class="pts" id="regs"><caption class="sr-only">NORD Drivesystems SK 540E / SK 545E frequency inverter (built-in Modbus RTU) Modbus register map</caption><thead><tr><th scope="col">Table</th><th scope="col">Address</th><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Type</th><th scope="col">Order</th><th scope="col">Scale</th><th scope="col">Units</th><th scope="col">Access</th><th scope="col">Values / bits</th></tr></thead><tbody>
-<tr data-row data-type="holding_register" id="r-hr-3200"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3200<small>doc 0x0C80 (P050[-01])</small></td><td class="n">Process data IN: control word (STW)</td><td class="d">Needs P509 = 2. 0x047E = ready, 0x047F = run.</td><td class="f">BITMAP16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s">bit 0 = 1 = ON (ready), 0 = OFF1 ramp stop; bit 1 = 0 = OFF2 (output off, switch-on disabled); bit 2 = 0 = OFF3 quick stop; bit 3 = 1 = enable operation; bit 4 = 1 = enable ramp generator (0 = ramp to zero); bit 5 = 1 = release ramp (0 = hold frequency); bit 6 = 1 = enable setpoint; bit 7 = Fault acknowledge on 0-&gt;1; bit 8 = Bus bit 8 (function in P480); bit 9 = Bus bit 9 (function in P480); bit 10 = 1 = process data valid; bit 11 = Rotation right; bit 12 = Rotation left; bit 14 = Parameter set select bit 0; bit 15 = Parameter set select bit 1</td></tr>
-<tr data-row data-type="holding_register" id="r-hr-3201"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3201<small>doc 0x0C81 (P050[-02])</small></td><td class="n">Process data IN: setpoint 1</td><td class="d">Default setpoint frequency: 16384 = 100 % of P105 max frequency.</td><td class="f">INT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-3202"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3202<small>doc 0x0C82 (P050[-03])</small></td><td class="n">Process data IN: setpoint 2</td><td class="d">Function set in P546[-02].</td><td class="f">INT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-3203"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3203<small>doc 0x0C83 (P050[-04])</small></td><td class="n">Process data IN: setpoint 3</td><td class="d">Function set in P546[-03].</td><td class="f">INT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-3264"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3264<small>doc 0x0CC0 (P051[-01])</small></td><td class="n">Process data OUT: status word (ZSW)</td><td class="d">0x0B31 = ready for switch-on.</td><td class="f">BITMAP16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s">bit 0 = Ready to start; bit 1 = Ready for operation; bit 2 = Operation enabled; bit 3 = Fault; bit 4 = 0 = OFF2 active; bit 5 = 0 = OFF3 active; bit 6 = Starting disabled; bit 7 = Warning; bit 8 = Actual value OK (setpoint reached); bit 9 = Guidance requested from master; bit 10 = Bus bit 10 (function in P481); bit 11 = Rotation right; bit 12 = Rotation left; bit 13 = Bus bit 13 (function in P481); bit 14 = Active parameter set bit 0; bit 15 = Active parameter set bit 1</td></tr>
-<tr data-row data-type="holding_register" id="r-hr-3265"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3265<small>doc 0x0CC1 (P051[-02])</small></td><td class="n">Process data OUT: actual value 1</td><td class="d">Default actual frequency: 16384 = 100 % of nominal.</td><td class="f">INT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-3266"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3266<small>doc 0x0CC2 (P051[-03])</small></td><td class="n">Process data OUT: actual value 2</td><td class="d">Function set in P543[-02].</td><td class="f">INT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-3267"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">3267<small>doc 0x0CC3 (P051[-04])</small></td><td class="n">Process data OUT: actual value 3</td><td class="d">Function set in P543[-03].</td><td class="f">INT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-32576"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">32576<small>doc P509</small></td><td class="n">P509 Control word source</td><td class="d">Set 2 for Modbus (protocol detected automatically).</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s">0 = Control terminals or keypad; 1 = Control terminals only; 2 = USS / Modbus RTU control word</td></tr>
-<tr data-row data-type="holding_register" id="r-hr-32640"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">32640<small>doc P510[-01]</small></td><td class="n">P510[-01] Main setpoint source</td><td class="d"></td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s">0 = Auto (follows P509); 1 = Control terminals; 2 = USS / Modbus RTU; 3 = CAN; 4 = Profibus; 5 = InterBus; 6 = CANopen; 7 = DeviceNet; 8 = EtherCAT; 9 = CAN broadcast; 10 = CANopen broadcast</td></tr>
-<tr data-row data-type="holding_register" id="r-hr-32704"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">32704<small>doc P511</small></td><td class="n">P511 USS / Modbus baud rate</td><td class="d">Factory 3 = 38400; Modbus allows 38400 max.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s">0 = 4800; 1 = 9600; 2 = 19200; 3 = 38400; 4 = 57600 (SK 54xE); 5 = 115200 (SK 54xE); 6 = 230400 (SK 54xE); 7 = 460800 (SK 54xE)</td></tr>
-<tr data-row data-type="holding_register" id="r-hr-32768"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">32768<small>doc P512</small></td><td class="n">P512 USS / Modbus address</td><td class="d">0-30, factory 0 (broadcast); use 1 or 3-30, never 2.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc RW">Read/write</span></td><td class="s"></td></tr>
+<div class="tablewrap mt-wrap"><table class="pts mt-cards" id="regs"><caption class="sr-only">NORD Drivesystems SK 540E / SK 545E frequency inverter (built-in Modbus RTU) Modbus register map</caption><thead><tr><th scope="col" class="mt-chip">Table</th><th scope="col" class="mt-chip">Address</th><th scope="col" class="mt-title">Name</th><th scope="col">Description</th><th scope="col" class="mt-chip">Type</th><th scope="col" class="mt-chip">Order</th><th scope="col" class="mt-chip">Scale</th><th scope="col" class="mt-chip">Units</th><th scope="col" class="mt-chip">Access</th><th scope="col">Values / bits</th></tr></thead><tbody>
+<tr data-row data-type="holding_register" id="r-hr-3200"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3200<small>doc 0x0C80 (P050[-01])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data IN: control word (STW)</span></td><td class="d" data-label="Description"><span class="mt-v">Needs P509 = 2. 0x047E = ready, 0x047F = run.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">BITMAP16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s" data-label="Values / bits"><span class="mt-v">bit 0 = 1 = ON (ready), 0 = OFF1 ramp stop; bit 1 = 0 = OFF2 (output off, switch-on disabled); bit 2 = 0 = OFF3 quick stop; bit 3 = 1 = enable operation; bit 4 = 1 = enable ramp generator (0 = ramp to zero); bit 5 = 1 = release ramp (0 = hold frequency); bit 6 = 1 = enable setpoint; bit 7 = Fault acknowledge on 0-&gt;1; bit 8 = Bus bit 8 (function in P480); bit 9 = Bus bit 9 (function in P480); bit 10 = 1 = process data valid; bit 11 = Rotation right; bit 12 = Rotation left; bit 14 = Parameter set select bit 0; bit 15 = Parameter set select bit 1</span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-3201"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3201<small>doc 0x0C81 (P050[-02])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data IN: setpoint 1</span></td><td class="d" data-label="Description"><span class="mt-v">Default setpoint frequency: 16384 = 100 % of P105 max frequency.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-3202"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3202<small>doc 0x0C82 (P050[-03])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data IN: setpoint 2</span></td><td class="d" data-label="Description"><span class="mt-v">Function set in P546[-02].</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-3203"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3203<small>doc 0x0C83 (P050[-04])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data IN: setpoint 3</span></td><td class="d" data-label="Description"><span class="mt-v">Function set in P546[-03].</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-3264"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3264<small>doc 0x0CC0 (P051[-01])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data OUT: status word (ZSW)</span></td><td class="d" data-label="Description"><span class="mt-v">0x0B31 = ready for switch-on.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">BITMAP16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s" data-label="Values / bits"><span class="mt-v">bit 0 = Ready to start; bit 1 = Ready for operation; bit 2 = Operation enabled; bit 3 = Fault; bit 4 = 0 = OFF2 active; bit 5 = 0 = OFF3 active; bit 6 = Starting disabled; bit 7 = Warning; bit 8 = Actual value OK (setpoint reached); bit 9 = Guidance requested from master; bit 10 = Bus bit 10 (function in P481); bit 11 = Rotation right; bit 12 = Rotation left; bit 13 = Bus bit 13 (function in P481); bit 14 = Active parameter set bit 0; bit 15 = Active parameter set bit 1</span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-3265"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3265<small>doc 0x0CC1 (P051[-02])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data OUT: actual value 1</span></td><td class="d" data-label="Description"><span class="mt-v">Default actual frequency: 16384 = 100 % of nominal.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-3266"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3266<small>doc 0x0CC2 (P051[-03])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data OUT: actual value 2</span></td><td class="d" data-label="Description"><span class="mt-v">Function set in P543[-02].</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-3267"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">3267<small>doc 0x0CC3 (P051[-04])</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Process data OUT: actual value 3</span></td><td class="d" data-label="Description"><span class="mt-v">Function set in P543[-03].</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-32576"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">32576<small>doc P509</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">P509 Control word source</span></td><td class="d" data-label="Description"><span class="mt-v">Set 2 for Modbus (protocol detected automatically).</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s" data-label="Values / bits"><span class="mt-v">0 = Control terminals or keypad; 1 = Control terminals only; 2 = USS / Modbus RTU control word</span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-32640"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">32640<small>doc P510[-01]</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">P510[-01] Main setpoint source</span></td><td class="d mt-e" data-label="Description"><span class="mt-v"></span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s" data-label="Values / bits"><span class="mt-v">0 = Auto (follows P509); 1 = Control terminals; 2 = USS / Modbus RTU; 3 = CAN; 4 = Profibus; 5 = InterBus; 6 = CANopen; 7 = DeviceNet; 8 = EtherCAT; 9 = CAN broadcast; 10 = CANopen broadcast</span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-32704"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">32704<small>doc P511</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">P511 USS / Modbus baud rate</span></td><td class="d" data-label="Description"><span class="mt-v">Factory 3 = 38400; Modbus allows 38400 max.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s" data-label="Values / bits"><span class="mt-v">0 = 4800; 1 = 9600; 2 = 19200; 3 = 38400; 4 = 57600 (SK 54xE); 5 = 115200 (SK 54xE); 6 = 230400 (SK 54xE); 7 = 460800 (SK 54xE)</span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-32768"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">32768<small>doc P512</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">P512 USS / Modbus address</span></td><td class="d" data-label="Description"><span class="mt-v">0-30, factory 0 (broadcast); use 1 or 3-30, never 2.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc RW">Read/write</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
 </tbody></table></div>
 <h2>Notes on this map</h2><ul class="notes"><li>This manual offers Modbus RTU only on SK 540E and SK 545E; the other series it covers (SK 300E, rest of SK 500E, SK 700E/750E) use USS on this interface.</li><li>Each 16-bit parameter is one address; read normally takes one parameter per request, except P050/P051 whose four elements can be read or written together. 32-bit parameters must be written with function 16; the manual&#x27;s example writes P613 = 0x00123456 as 00 12 then 34 56, i.e. high word first.</li><li>Setpoints and actual values are relative: 16384 (0x4000) = 100 %, 0xC000 = -100 %, range about +/-200 %; setpoint 100 % = P105 maximum frequency of the active parameter set. They are kept raw.</li><li>Bus I/O coils 0x0000-0x0007 (Bus IO In 1-8, R/W) and 0x0008-0x000F (Bus IO Out 1-8, R) work only when P480/P481 assign them and P509/P510 are set to control terminals; they are not listed.</li><li>Left out: P513 telegram timeout (the manual gives 0.1 s steps on the keypad but no bus scaling), P543-P548 function lists, and fault parameters P700/P701 (array format not described in this manual).</li></ul>
 <div class="callout"><p><strong>Check it against the live device.</strong> A register map tells you what the
@@ -404,7 +546,7 @@ Register numbers, types, scaling and units are reproduced as published; descript
   confirm against the live device before you write to it. Brand names identify the equipment only; easymodbus.com is
   not affiliated with any manufacturer listed. Spotted an error, or want a map removed? Email
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="/">Home</a> &middot; <a href="/modbus-register-maps/">Register maps</a> &middot;
+  <p class="flinks"><a href="/">Home</a> &middot; <a href="/modbus-register-maps/">Register maps</a> &middot;
   <a href="/#guides">Guides</a> &middot; <a href="/terms">Terms of use</a> &middot; <a href="/privacy">Privacy policy</a></p>
 </div></footer>
 <script>
@@ -432,5 +574,52 @@ Register numbers, types, scaling and units are reproduced as published; descript
   });
 })();
 </script>
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>

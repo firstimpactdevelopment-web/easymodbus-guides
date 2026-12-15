@@ -445,7 +445,7 @@ def build(write, page):
             continue
         rows = "\n".join('    <tr><td><a href="model-%d.html">%d</a></td><td><a href="model-%d.html">%s</a></td><td>%s</td><td>%d</td></tr>' % (
             m, m, m, esc(l), L, n) for m, l, L, n in index_rows[fam])
-        secs.append("  <h2>%s</h2>\n  <p>%s</p>\n  <table>\n    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>\n%s\n  </table>" % (
+        secs.append("  <details class=\"grp\" open><summary><h2>%s</h2></summary>\n  <p>%s</p>\n  <table class=\"mt-keep idx\">\n    <tr><th>ID</th><th>Model</th><th>L</th><th>Points</th></tr>\n%s\n  </table></details>" % (
             esc(fam), esc(text), rows))
     body = """  <ul>
     <li><a href="../sunspec-register-dump-reader.html">SunSpec register dump reader</a>: paste registers read from a device, see which models it has and the decoded values.</li>

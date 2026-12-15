@@ -20,8 +20,11 @@
     var d=document.createElement('div');d.className='cookie-consent';
     d.innerHTML='<p>We use Google Analytics to understand which pages help. Ads from Google AdSense keep the register maps free. <a href="'+P+'">Privacy policy</a>.</p><div class="cc-row"><button type="button" id="cc-no">Decline</button><button type="button" id="cc-yes">Accept</button></div>';
     document.body.appendChild(d);
-    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();d.remove();};
-    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}d.remove();};
+    var b=document.body,pb=b.style.paddingBottom;
+    b.style.paddingBottom='calc('+getComputedStyle(b).paddingBottom+' + '+(d.offsetHeight+16)+'px)';
+    function close(){b.style.paddingBottom=pb;d.remove();}
+    d.querySelector('#cc-yes').onclick=function(){try{localStorage.setItem(KEY,'granted');}catch(e){}grant();close();};
+    d.querySelector('#cc-no').onclick=function(){try{localStorage.setItem(KEY,'denied');}catch(e){}close();};
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);}else{banner();}
 })();
@@ -325,6 +328,145 @@ footer a{color:var(--mut);text-decoration:underline}
  ]
 }
 </script>
+<style>/* mobile-pass */
+.mt-more{display:none}
+@media (max-width:640px){
+table.mt-cards{display:block;width:100%;border:0;background:none;margin:1rem 0;font-size:1rem;overflow:visible}
+table.mt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.mt-cards tbody{display:flex;flex-direction:column;gap:.7rem;background:none}
+table.mt-cards tr{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;position:relative;margin:0;padding:.65rem .85rem .8rem;
+  border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bg,transparent);color:var(--mt-fg,inherit)}
+table.mt-cards tr[hidden],table.mt-cards tr.hide,table.mt-cards tr.off{display:none}
+table.mt-cards tr:hover{background:var(--mt-bg,transparent)}
+table.mt-cards td,table.mt-cards tbody th{display:grid;grid-template-columns:minmax(5.5rem,34%) minmax(0,1fr);gap:.15rem .75rem;align-items:baseline;
+  width:100%;min-width:0;margin:0;padding:.4rem 0 0;border:0;border-top:1px solid var(--mt-line,rgba(127,127,127,.3));background:none;color:inherit;
+  font:inherit;font-size:.97rem;line-height:1.45;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+table.mt-cards td::before,table.mt-cards tbody th::before{content:attr(data-label);font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);
+  letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);overflow-wrap:normal}
+table.mt-cards .mt-t{display:block;order:-1;border-top:0;padding:0 2.9rem .15rem 0;font:var(--mt-tf,700 1.08rem/1.35 inherit);color:var(--mt-tc,inherit)}
+table.mt-cards .mt-t::before{content:none}
+table.mt-cards .mt-t code{font-size:1em;white-space:normal;overflow-wrap:anywhere}
+table.mt-cards .mt-n{position:absolute;top:.55rem;right:.6rem;display:inline-flex;justify-content:center;align-items:center;width:auto;min-width:2rem;
+  padding:.05rem .4rem;border:0;font:var(--mt-nf,600 .78rem/1.5 monospace);background:var(--mt-nbg,rgba(127,127,127,.2));color:var(--mt-nfg,inherit)}
+table.mt-cards .mt-n::before{content:"#";font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+table.mt-cards .mt-chip{display:inline-flex;gap:.4rem;align-items:baseline;width:auto;flex:none;max-width:100%;margin:.15rem 0 0;padding:.2rem .55rem;
+  border:1px solid var(--mt-line,rgba(127,127,127,.35));background:var(--mt-cbg,transparent);font-size:.9rem;line-height:1.35}
+table.mt-cards .mt-chip::before{font-size:.72rem}
+table.mt-cards .mt-t + .mt-chip,table.mt-cards .mt-n + .mt-chip{margin-top:.3rem}
+table.mt-cards .mt-chip + td:not(.mt-chip):not(.mt-e){margin-top:.3rem}
+table.mt-cards .mt-e{display:none}
+table.mt-cards code{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+table.mt-cards td.num{text-align:left}
+table.mt-cards tr.mt-grp{display:block;padding:.5rem .85rem;border:0;background:none}
+table.mt-cards tr.mt-grp > *{display:block;border:0;padding:0;font-weight:700}
+table.mt-cards tr.mt-grp > *::before{content:none}
+table.mt-clip tbody tr:nth-child(n+11){display:none}
+main pre,main pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+main select{max-width:100%}
+.mt-searching table.mt-cards.mt-clip tbody tr:not([hidden]):not(.hide):not(.off){display:flex}
+.mt-searching table.mt-clip:not(.mt-cards):not(.stack) tbody tr:not([hidden]):not(.hide):not(.off){display:table-row}
+.mt-searching table.stack.mt-clip tbody tr:not([hidden]):not(.hide):not(.off),table.stack.mt-clip tbody tr:target{display:block}
+.mt-searching .mt-more,.mt-more[hidden]{display:none}
+.mt-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:-.2rem 0 1.2rem;padding:.6rem 1rem;cursor:pointer;
+  font:var(--mt-bf,700 1rem/1.2 inherit);border:var(--mt-bw,1px) solid var(--mt-bd,#888);background:var(--mt-bbg,transparent);color:var(--mt-bc,inherit)}
+.mt-more[aria-expanded=true]{margin-top:.6rem}
+table.mt-kv{display:block;border-width:var(--mt-bw,1px)}
+table.mt-kv tbody,table.mt-kv tr{display:block}
+table.mt-kv tr{padding:.55rem .85rem .65rem;border-bottom:1px solid var(--mt-line,rgba(127,127,127,.3))}
+table.mt-kv tr:last-child{border-bottom:0}
+table.mt-kv th,table.mt-kv td{display:block;width:auto!important;min-width:0;padding:0;border:0;background:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+table.mt-kv th,table.mt-kv td:first-child{font:var(--mt-lf,600 .8rem/1.3 system-ui,sans-serif);letter-spacing:var(--mt-ls,.02em);text-transform:var(--mt-lt,none);color:var(--mt-lb,inherit);margin-bottom:.2rem}
+table.mt-kv code{white-space:normal;overflow-wrap:anywhere}
+}
+
+:root{--mt-bd:var(--line);--mt-bg:var(--panel,var(--box));--mt-fg:var(--fg);--mt-lb:var(--mut,var(--muted));
+  --mt-line:var(--line);--mt-tc:#fff;--mt-nbg:var(--code);--mt-nfg:var(--accent);--mt-cbg:var(--code);
+  --mt-bbg:var(--panel,var(--box));--mt-bc:var(--accent);
+  --mt-lf:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;--mt-ls:.06em;--mt-lt:uppercase;
+  --mt-tf:700 1.1rem/1.35 "Archivo",system-ui,sans-serif;--mt-nf:600 .8rem/1.5 "IBM Plex Mono",ui-monospace,monospace;
+  --mt-bf:700 1rem/1.2 "Archivo",system-ui,sans-serif}
+details.grp > summary{list-style:none;cursor:pointer}
+details.grp > summary::-webkit-details-marker{display:none}
+@media (max-width:640px){
+html{-webkit-text-size-adjust:100%}
+.mt-wrap{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;margin-left:0;margin-right:0}
+table.mt-cards{min-width:0!important}
+table.mt-cards tr{border-radius:12px}
+table.mt-cards td.mt-t a{color:inherit}
+table.mt-cards td.mt-chip abbr{text-decoration:none}
+table.mt-cards td.i small{display:inline;margin-left:.4rem}
+table.mt-cards td.t,table.mt-cards td.i,table.mt-cards td.f{white-space:normal}
+table.mt-cards .mt-chip .mt-v{min-width:0;overflow-wrap:anywhere}
+table.mt-cards td.s,table.mt-cards td.d{color:var(--fg)}
+table.pts.mt-cards .acc{font-size:.8rem}
+table.pts.mt-cards td.d{order:5}
+table.pts.mt-cards td.s{order:6}
+table.pts.mt-cards td.s,table.pts.mt-cards td.d{font-size:.97rem}
+table.mt-cards td.d,table.mt-cards td.s{grid-template-columns:minmax(0,1fr)}
+table.mt-cards td.d .mt-v,table.mt-cards td.s .mt-v{margin-top:.1rem}
+table.mt-keep:not(.mt-live){display:table;width:100%;table-layout:auto}
+table.mt-keep:not(.mt-live) th,table.mt-keep:not(.mt-live) td{padding:.5rem .45rem}
+details.grp > summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.35rem .9rem;
+  margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+details.grp > summary::after{content:"+";font:700 1.4rem/1 "IBM Plex Mono",monospace;color:var(--accent)}
+details.grp[open] > summary::after{content:"2"}
+details.grp > summary h2{margin:0;font-size:1.08rem}
+table.mt-cards td.mt-chip{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mt-more{border-radius:10px}
+table.mt-kv{border:1px solid var(--line);border-radius:12px;overflow:visible}
+table.mt-kv th,table.mt-kv td{font-size:1rem}
+table.mt-kv th,table.mt-kv td:first-child{font-size:.76rem;color:var(--mut,var(--muted))}
+/* tables a script fills (tool pages): one stacked block per row */
+table.mt-live{display:block;width:100%;min-width:0!important;border:0;margin:1rem 0 0;overflow:visible}
+table.mt-live thead{display:none}
+table.mt-live tr.mt-hrow{display:none}
+table.mt-live td{overflow-wrap:break-word;word-break:normal}
+table.mt-live tbody{display:flex;flex-direction:column;gap:.6rem}
+table.mt-live tr{display:block;padding:.55rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--box))}
+table.mt-live td{display:block;padding:.22rem 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;width:auto}
+table.mt-live td[data-label]::before{content:attr(data-label);display:inline-block;min-width:7rem;margin-right:.6rem;
+  font:600 .76rem/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,var(--muted))}
+table.mt-live td.mt-t{font-weight:700;font-size:1.05rem}
+table.mt-live td.mt-t::before{content:none}
+table.mt-live input[type=checkbox]{width:24px;height:24px}
+.scroll,.scroll-x{overflow-x:visible!important}
+.scroll:has(> table:not(.mt-live):not(.mt-cards)),.scroll-x:has(> table:not(.mt-live):not(.mt-cards)){overflow-x:auto!important}
+/* card grids: first cards only until "Show all" or a search */
+ul.gclip.g-clip:not(.g-search) > li:nth-child(n+9){display:none}
+.card p{font-size:.95rem}
+.card .meta,.card .k{font-size:.76rem}
+/* readable code and hex instead of clipping */
+code,kbd,samp{overflow-wrap:anywhere;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th,dd{overflow-wrap:anywhere}
+/* text size */
+.muted,footer,.hint,.out-note,.tool .out-note,.updated{font-size:.95rem}
+.facts dt{font-size:.74rem}
+/* tap targets */
+header.site{row-gap:0}
+header.site a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{margin-top:.8rem;gap:0 .4rem;font-size:.8rem}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs li{display:flex;align-items:center;min-height:44px}
+nav.more li{padding:0}
+nav.more a{display:flex;align-items:center;min-height:48px;padding:.55rem 0}
+footer p.flinks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:0;margin-top:1rem}
+footer p.flinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.chips{gap:.5rem}
+.chip{min-height:44px;padding:.45rem .95rem;font-size:.85rem}
+.btn,.tool button,.btns button,button.alt{min-height:44px}
+.search,select.pick,.tool input,.tool select{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:24px!important;height:24px!important;flex:none}
+body .tool .hint,body .tool ul.notes,body .tool .err{font-size:.95rem}
+body .tool label{font-size:.8rem}
+body .tool .scroll td,body .tool .scroll th{font-size:.97rem}
+body .tool textarea{font-size:16px}
+.faq summary{padding:.45rem 0;min-height:44px}
+ul.toc a,ol.toc a{display:inline-block;padding:.35rem 0}
+.cookie-consent{left:.6rem;right:.6rem;bottom:.6rem;font-size:.95rem}
+.cookie-consent button{flex:1;min-height:44px}
+}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -348,7 +490,7 @@ Fronius&rsquo;s own free documentation (linked below) and checked against it.</p
 </div>
 <section class="integ" id="integration"><h2>Integration notes: Fronius Fronius Sensor Card via Datamanager (SunSpec 302/303/307)</h2>
 <div class="answer"><b>Integration in brief</b><p>Enable Modbus on the Datamanager and poll the sensor card at unit ID 245 + its Solar Net address. Read 40072 for irradiance and 40079-40086 for temperatures and wind speed.</p></div>
-<h3>Minimum registers to map</h3><p class="count">Addresses are 0-based wire addresses. Enough to monitor and run the unit; map more as the job needs.</p><div class="tablewrap"><table class="pts min"><thead><tr><th scope="col">Register</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Why</th><th scope="col">Access</th></tr></thead><tbody><tr><td class="t"><a href="#r-hr-40069">HR 40069</a></td><td class="n">Irradiance ID</td><td class="f">UINT16</td><td>Model ID 302 confirms the layout</td><td><span class="acc R">Read</span></td></tr><tr><td class="t"><a href="#r-hr-40071">HR 40071</a></td><td class="n">GHI</td><td class="f">UINT16</td><td>Global horizontal irradiance</td><td><span class="acc R">Read</span></td></tr><tr><td class="t"><a href="#r-hr-40078">HR 40078</a></td><td class="n">TmpBOM</td><td class="f">INT16</td><td>Module temperature (sensor 1)</td><td><span class="acc R">Read</span></td></tr><tr><td class="t"><a href="#r-hr-40082">HR 40082</a></td><td class="n">TmpAmb</td><td class="f">INT16</td><td>Ambient temperature (sensor 2)</td><td><span class="acc R">Read</span></td></tr><tr><td class="t"><a href="#r-hr-40085">HR 40085</a></td><td class="n">WndSpd</td><td class="f">INT16</td><td>Wind speed</td><td><span class="acc R">Read</span></td></tr></tbody></table></div>
+<h3>Minimum registers to map</h3><p class="count">Addresses are 0-based wire addresses. Enough to monitor and run the unit; map more as the job needs.</p><div class="tablewrap mt-wrap"><table class="pts min mt-cards"><thead><tr><th scope="col" class="mt-chip">Register</th><th scope="col" class="mt-title">Name</th><th scope="col" class="mt-chip">Type</th><th scope="col">Why</th><th scope="col" class="mt-chip">Access</th></tr></thead><tbody><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-40069">HR 40069</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Irradiance ID</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td data-label="Why"><span class="mt-v">Model ID 302 confirms the layout</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-40071">HR 40071</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">GHI</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td data-label="Why"><span class="mt-v">Global horizontal irradiance</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-40078">HR 40078</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">TmpBOM</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td data-label="Why"><span class="mt-v">Module temperature (sensor 1)</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-40082">HR 40082</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">TmpAmb</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td data-label="Why"><span class="mt-v">Ambient temperature (sensor 2)</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td></tr><tr><td class="t mt-chip" data-label="Register"><span class="mt-v"><a href="#r-hr-40085">HR 40085</a></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">WndSpd</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td data-label="Why"><span class="mt-v">Wind speed</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td></tr></tbody></table></div>
 <div class="ibgrid"><div class="ib"><h3>Enable Modbus control &amp; writes</h3><p>In the Datamanager web interface open Settings &gt; Modbus and set data output to tcp (or rtu). The sensor card must be connected to the Datamanager via Solar Net.</p></div></div>
 <h3>Byte order &amp; addressing</h3><ul class="notes"><li>The sensor card is a separate Modbus device: unit ID = 245 + Solar Net address (0-2 -&gt; 245-247).</li><li>Unlike the inverter and meter models, the sensor card layout does not change between float and int+SF.</li></ul>
 <h3>Network setup</h3><ul class="notes"><li>Sensor card Solar Net address 0 -&gt; unit ID 245, 1 -&gt; 246, 2 -&gt; 247.</li></ul>
@@ -360,27 +502,27 @@ Order: ABCD = high word first, CDAB = low word first &middot; Scale: engineering
 <ul class="chips" aria-label="Filter by register table"><li><button type="button" class="chip" data-chip-for="regs" data-type="holding_register" aria-pressed="false" title="Holding register">Holding registers<b>20</b></button></li></ul>
 <div class="tools"><input class="search" type="search" placeholder="Filter registers &mdash; name, units, type&hellip;"
  aria-label="Filter registers" data-filter="regs"><span class="count" data-count-for="regs">20 of 20 shown</span></div>
-<div class="tablewrap"><table class="pts" id="regs"><caption class="sr-only">Fronius Fronius Sensor Card via Datamanager (SunSpec 302/303/307) Modbus register map</caption><thead><tr><th scope="col">Table</th><th scope="col">Address</th><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Type</th><th scope="col">Order</th><th scope="col">Scale</th><th scope="col">Units</th><th scope="col">Access</th><th scope="col">Values / bits</th></tr></thead><tbody>
-<tr data-row data-type="holding_register" id="r-hr-40002"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40002<small>doc 40003</small></td><td class="n">Common ID</td><td class="d">Common block ID, reads 1.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40003"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40003<small>doc 40004</small></td><td class="n">Common L</td><td class="d">Common block length, reads 65.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40004"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40004<small>doc 40005</small></td><td class="n">Mn</td><td class="d">Manufacturer name (Fronius).</td><td class="f">STRING[32]</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40020"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40020<small>doc 40021</small></td><td class="n">Md</td><td class="d">Device model name.</td><td class="f">STRING[32]</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40036"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40036<small>doc 40037</small></td><td class="n">Opt</td><td class="d">Options string.</td><td class="f">STRING[16]</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40044"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40044<small>doc 40045</small></td><td class="n">Vr</td><td class="d">Software version.</td><td class="f">STRING[16]</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40052"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40052<small>doc 40053</small></td><td class="n">SN</td><td class="d">Serial number.</td><td class="f">STRING[32]</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40068"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40068<small>doc 40069</small></td><td class="n">DA</td><td class="d">Modbus device address.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40069"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40069<small>doc 40070</small></td><td class="n">Irradiance ID</td><td class="d">SunSpec irradiance model, reads 302.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40070"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40070<small>doc 40071</small></td><td class="n">Irradiance L</td><td class="d">Model length, reads 5.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40071"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40071<small>doc 40072</small></td><td class="n">GHI</td><td class="d">Global horizontal irradiance.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td>W/m2</td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40076"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40076<small>doc 40077</small></td><td class="n">BOM temperature ID</td><td class="d">SunSpec back-of-module temperature model, reads 303.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40077"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40077<small>doc 40078</small></td><td class="n">BOM temperature L</td><td class="d">Model length, reads 2.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40078"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40078<small>doc 40079</small></td><td class="n">TmpBOM</td><td class="d">Back-of-module temperature from temperature sensor 1.</td><td class="f">INT16</td><td class="f"></td><td class="f">&times; 0.1</td><td>°C</td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40080"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40080<small>doc 40081</small></td><td class="n">Meteorological ID</td><td class="d">SunSpec base meteorological model, reads 307.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40081"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40081<small>doc 40082</small></td><td class="n">Meteorological L</td><td class="d">Model length, reads 11.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40082"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40082<small>doc 40083</small></td><td class="n">TmpAmb</td><td class="d">Ambient temperature from temperature sensor 2.</td><td class="f">INT16</td><td class="f"></td><td class="f">&times; 0.1</td><td>°C</td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40085"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40085<small>doc 40086</small></td><td class="n">WndSpd</td><td class="d">Wind speed.</td><td class="f">INT16</td><td class="f"></td><td class="f"></td><td>m/s</td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40093"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40093<small>doc 40094</small></td><td class="n">End ID</td><td class="d">End block marker, reads 0xFFFF.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
-<tr data-row data-type="holding_register" id="r-hr-40094"><td class="t"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></td><td class="i">40094<small>doc 40095</small></td><td class="n">End L</td><td class="d">End block length, reads 0.</td><td class="f">UINT16</td><td class="f"></td><td class="f"></td><td></td><td><span class="acc R">Read</span></td><td class="s"></td></tr>
+<div class="tablewrap mt-wrap"><table class="pts mt-cards mt-long" id="regs" data-mt-rows="20"><caption class="sr-only">Fronius Fronius Sensor Card via Datamanager (SunSpec 302/303/307) Modbus register map</caption><thead><tr><th scope="col" class="mt-chip">Table</th><th scope="col" class="mt-chip">Address</th><th scope="col" class="mt-title">Name</th><th scope="col">Description</th><th scope="col" class="mt-chip">Type</th><th scope="col" class="mt-chip">Order</th><th scope="col" class="mt-chip">Scale</th><th scope="col" class="mt-chip">Units</th><th scope="col" class="mt-chip">Access</th><th scope="col">Values / bits</th></tr></thead><tbody>
+<tr data-row data-type="holding_register" id="r-hr-40002"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40002<small>doc 40003</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Common ID</span></td><td class="d" data-label="Description"><span class="mt-v">Common block ID, reads 1.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40003"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40003<small>doc 40004</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Common L</span></td><td class="d" data-label="Description"><span class="mt-v">Common block length, reads 65.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40004"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40004<small>doc 40005</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Mn</span></td><td class="d" data-label="Description"><span class="mt-v">Manufacturer name (Fronius).</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">STRING[32]</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40020"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40020<small>doc 40021</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Md</span></td><td class="d" data-label="Description"><span class="mt-v">Device model name.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">STRING[32]</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40036"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40036<small>doc 40037</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Opt</span></td><td class="d" data-label="Description"><span class="mt-v">Options string.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">STRING[16]</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40044"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40044<small>doc 40045</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Vr</span></td><td class="d" data-label="Description"><span class="mt-v">Software version.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">STRING[16]</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40052"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40052<small>doc 40053</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">SN</span></td><td class="d" data-label="Description"><span class="mt-v">Serial number.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">STRING[32]</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40068"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40068<small>doc 40069</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">DA</span></td><td class="d" data-label="Description"><span class="mt-v">Modbus device address.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40069"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40069<small>doc 40070</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Irradiance ID</span></td><td class="d" data-label="Description"><span class="mt-v">SunSpec irradiance model, reads 302.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40070"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40070<small>doc 40071</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Irradiance L</span></td><td class="d" data-label="Description"><span class="mt-v">Model length, reads 5.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40071"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40071<small>doc 40072</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">GHI</span></td><td class="d" data-label="Description"><span class="mt-v">Global horizontal irradiance.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip" data-label="Units"><span class="mt-v">W/m2</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40076"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40076<small>doc 40077</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">BOM temperature ID</span></td><td class="d" data-label="Description"><span class="mt-v">SunSpec back-of-module temperature model, reads 303.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40077"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40077<small>doc 40078</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">BOM temperature L</span></td><td class="d" data-label="Description"><span class="mt-v">Model length, reads 2.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40078"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40078<small>doc 40079</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">TmpBOM</span></td><td class="d" data-label="Description"><span class="mt-v">Back-of-module temperature from temperature sensor 1.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip" data-label="Scale"><span class="mt-v">&times; 0.1</span></td><td class="mt-chip" data-label="Units"><span class="mt-v">°C</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40080"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40080<small>doc 40081</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Meteorological ID</span></td><td class="d" data-label="Description"><span class="mt-v">SunSpec base meteorological model, reads 307.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40081"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40081<small>doc 40082</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">Meteorological L</span></td><td class="d" data-label="Description"><span class="mt-v">Model length, reads 11.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40082"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40082<small>doc 40083</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">TmpAmb</span></td><td class="d" data-label="Description"><span class="mt-v">Ambient temperature from temperature sensor 2.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip" data-label="Scale"><span class="mt-v">&times; 0.1</span></td><td class="mt-chip" data-label="Units"><span class="mt-v">°C</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40085"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40085<small>doc 40086</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">WndSpd</span></td><td class="d" data-label="Description"><span class="mt-v">Wind speed.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">INT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip" data-label="Units"><span class="mt-v">m/s</span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40093"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40093<small>doc 40094</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">End ID</span></td><td class="d" data-label="Description"><span class="mt-v">End block marker, reads 0xFFFF.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
+<tr data-row data-type="holding_register" id="r-hr-40094"><td class="t mt-chip" data-label="Table"><span class="mt-v"><abbr title="Holding register, FC03 read / FC06, FC16 write">HR</abbr></span></td><td class="i mt-chip" data-label="Address"><span class="mt-v">40094<small>doc 40095</small></span></td><td class="n mt-t" data-label="Name"><span class="mt-v">End L</span></td><td class="d" data-label="Description"><span class="mt-v">End block length, reads 0.</span></td><td class="f mt-chip" data-label="Type"><span class="mt-v">UINT16</span></td><td class="f mt-chip mt-e" data-label="Order"><span class="mt-v"></span></td><td class="f mt-chip mt-e" data-label="Scale"><span class="mt-v"></span></td><td class="mt-chip mt-e" data-label="Units"><span class="mt-v"></span></td><td class="mt-chip" data-label="Access"><span class="mt-v"><span class="acc R">Read</span></span></td><td class="s mt-e" data-label="Values / bits"><span class="mt-v"></span></td></tr>
 </tbody></table></div>
 <h2>Notes on this map</h2><ul class="notes"><li>Register table from Fronius&#x27; official XLSX in the Modbus SunSpec maps ZIP; the unit-ID rule comes from the PDF.</li><li>The XLSX gives a fixed scale factor of -1 for the temperatures (raw x 0.1); GHI and wind speed have no scale factor and are used as read.</li><li>Left out: the 32-bit SID (40001-40002, word order not stated) and every point the XLSX marks not supported (POAI, DFI, DNI, OTI, the second TmpBOM at 40080, RH, pressure, wind direction, rain, snow, precipitation type, electric field, surface and soil wetness).</li><li>Changelog 1.1.5-0 notes that TmpAmb (40083) is mapped to temperature sensor 2 and the second TmpBOM register is not supported.</li></ul>
 <div class="callout"><p><strong>Check it against the live device.</strong> A register map tells you what the
@@ -402,7 +544,7 @@ Register numbers, types, scaling and units are reproduced as published; descript
   confirm against the live device before you write to it. Brand names identify the equipment only; easymodbus.com is
   not affiliated with any manufacturer listed. Spotted an error, or want a map removed? Email
   <a href="mailto:webmaster@easymodbus.com">webmaster@easymodbus.com</a>.</p>
-  <p><a href="/">Home</a> &middot; <a href="/modbus-register-maps/">Register maps</a> &middot;
+  <p class="flinks"><a href="/">Home</a> &middot; <a href="/modbus-register-maps/">Register maps</a> &middot;
   <a href="/#guides">Guides</a> &middot; <a href="/terms">Terms of use</a> &middot; <a href="/privacy">Privacy policy</a></p>
 </div></footer>
 <script>
@@ -430,5 +572,53 @@ Register numbers, types, scaling and units are reproduced as published; descript
   });
 })();
 </script>
+<script>(function(){var T={en:['Show all %n rows','Show fewer rows'],de:['Alle %n Zeilen zeigen','Weniger Zeilen zeigen'],fr:['Afficher les %n lignes','Afficher moins de lignes'],es:['Mostrar las %n filas','Mostrar menos filas'],it:['Mostra tutte le %n righe','Mostra meno righe'],pl:['Pokaż wszystkie wiersze (%n)','Pokaż mniej wierszy'],nl:['Alle %n rijen tonen','Minder rijen tonen']},t=T[(document.documentElement.lang||'en').slice(0,2)]||T.en;[].forEach.call(document.querySelectorAll('table.mt-long'),function(tb){var n=tb.getAttribute('data-mt-rows'),b=document.createElement('button'),w=tb.parentNode&&/(^| )(table-?wrap|tablewrap|scroll-x)( |$)/.test(tb.parentNode.className)?tb.parentNode:tb;b.type='button';b.className='mt-more';function s(c){tb.classList.toggle('mt-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?t[0].replace('%n',n):t[1];}s(true);b.addEventListener('click',function(){var c=!tb.classList.contains('mt-clip');s(c);if(c&&w.getBoundingClientRect().top<0)w.scrollIntoView();});w.parentNode.insertBefore(b,w.nextSibling);var fs=tb.id?document.querySelectorAll('input[data-filter="'+tb.id+'"],select[data-for="'+tb.id+'"]'):[];function u(){var on=[].some.call(fs,function(f){return !!f.value.trim();});w.parentNode.classList.toggle('mt-searching',on);b.hidden=on;}[].forEach.call(fs,function(f){f.addEventListener('input',u);f.addEventListener('change',u);});});})();</script>
+<script>/* mobile-pass */(function(){
+var nouns={all:'models',models:'models'};
+[].forEach.call(document.querySelectorAll('ul.gclip'),function(ul){
+  var n=ul.getAttribute('data-n'),b=document.createElement('button'),noun=ul.getAttribute('data-noun')||nouns[ul.id]||'cards';
+  b.type='button';b.className='mt-more';
+  function s(c){ul.classList.toggle('g-clip',c);b.setAttribute('aria-expanded',c?'false':'true');b.textContent=c?'Show all '+n+' '+noun:'Show fewer';}
+  s(true);b.addEventListener('click',function(){var c=!ul.classList.contains('g-clip');s(c);if(c&&ul.getBoundingClientRect().top<0)ul.scrollIntoView();});
+  ul.parentNode.insertBefore(b,ul.nextSibling);
+  var f=ul.id&&document.querySelector('input[data-filter="'+ul.id+'"]');
+  if(f)f.addEventListener('input',function(){var on=!!f.value.trim();ul.classList.toggle('g-search',on);b.hidden=on;});
+});
+/* a type chip filters a clipped table too: show every match while one is pressed */
+[].forEach.call(document.querySelectorAll('table.mt-long[id]'),function(tb){
+  var chips=document.querySelectorAll('[data-chip-for="'+tb.id+'"]'),f=document.querySelector('input[data-filter="'+tb.id+'"]');
+  if(!chips.length)return;
+  var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;
+  function upd(){var on=!!(f&&f.value.trim())||[].some.call(chips,function(c){return c.getAttribute('aria-pressed')==='true';});
+    w.parentNode.classList.toggle('mt-searching',on);if(b&&b.classList.contains('mt-more'))b.hidden=on;}
+  [].forEach.call(chips,function(c){c.addEventListener('click',function(){setTimeout(upd,0);});});
+  if(f)f.addEventListener('input',upd);
+});
+/* filtering a scope (a div of grouped tables or a grid): open its groups, show every matching row */
+[].forEach.call(document.querySelectorAll('input[data-filter]'),function(f){var sc=document.getElementById(f.getAttribute('data-filter'));if(!sc||sc.tagName==='TABLE')return;
+  f.addEventListener('input',function(){var on=!!f.value.trim();sc.classList.toggle('mt-searching',on);
+    [].forEach.call(sc.querySelectorAll('.mt-more'),function(b){b.hidden=on;});
+    if(on)[].forEach.call(sc.querySelectorAll('details.grp'),function(d){d.open=true;});});});
+/* collapsible groups start closed on a phone */
+if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('details.grp[open]'),function(d){d.open=false;});
+/* a link to one row (#r-hr-40) opens the clipped table it sits in */
+function hash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=document.getElementById(id);if(!el||!el.closest)return;
+  var d=el.closest('details');if(d)d.open=true;
+  var tb=el.closest('table.mt-clip');if(tb){var w=tb.closest('.tablewrap,.scroll-x,.scroll')||tb,b=w.nextElementSibling;if(b&&b.classList.contains('mt-more'))b.click();el.scrollIntoView();}
+  var ul=el.closest('ul.g-clip');if(ul){var g=ul.nextElementSibling;if(g&&g.classList.contains('mt-more'))g.click();el.scrollIntoView();}}
+hash();window.addEventListener('hashchange',hash);
+/* tables a script fills: label every cell with its column name so the phone CSS can stack them */
+var q=0;
+function live(){q=0;[].forEach.call(document.querySelectorAll('table:not(.mt-cards):not(.mt-kv):not(.mt-keep),table.mt-js'),function(t){
+  var h=t.tHead&&t.tHead.rows[t.tHead.rows.length-1];
+  if(!h&&t.rows.length&&![].some.call(t.rows[0].cells,function(c){return c.tagName!=='TH';})){h=t.rows[0];h.classList.add('mt-hrow');}
+  if(!h)return;
+  var names=[],ti=-1;[].forEach.call(h.cells,function(c){for(var k=0;k<(c.colSpan||1);k++)names.push(c.textContent.trim());});
+  if(names.length<4&&!t.classList.contains('mt-live'))return;
+  t.classList.add('mt-live');for(var k=0;k<names.length;k++)if(names[k]){ti=k;break;}
+  [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){if(r===h)return;var i=0;[].forEach.call(r.cells,function(c){
+    if(names[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',names[i]);if(i===ti)c.classList.add('mt-t');i+=c.colSpan||1;});});});});}
+live();if(window.MutationObserver)new MutationObserver(function(){if(!q)q=requestAnimationFrame(live);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>
