@@ -1,0 +1,61 @@
+﻿# Yaskawa Solectria Solar PVI-36TL-480-V2 / PVI 50TL-480 / PVI 60TL-480 commercial string inverters Modbus register map - easymodbus.com - source: https://solectria.com//site/assets/files/2520/docr-071083-a_pvi36-v2-pvi50-60tl_modbus_manual.pdf
+Table,Function codes,Wire address (0-based),Documented address,Modicon,Name,Description,Data type,Registers,Word order,Scale,Offset,Units,Access,Values / bits
+Input register,FC04 read,0,0x0000,30001,Device,Device type code: 0x4031-0x4034 (0x4032 / 0x4034 = 60 kW with old / new MCU).,UINT16,1,,1,0,,Read,
+Input register,FC04 read,3,0x0003,30004,RegNum,Number of input registers this firmware supports.,UINT16,1,,1,0,,Read,
+Input register,FC04 read,4,0x0004,30005,ProVer,Modbus protocol version.,UINT16,1,,0.01,0,,Read,
+Input register,FC04 read,10,0x000A-0x0013,30011,Model,"Model name as ASCII text, 20 characters.",STRING[20],10,,1,0,,Read,
+Input register,FC04 read,20,0x0014,30021,RWRegSum,Number of read/write registers supported.,UINT16,1,,1,0,,Read,
+Input register,FC04 read,21,0x0015,30022,RWRegAdd,Start address of the read/write registers (0x1000).,UINT16,1,,1,0,,Read,
+Input register,FC04 read,22,0x0016-0x0017,30023,TYield,Lifetime energy fed to the grid.,UINT32,2,ABCD,1,0,kWh,Read,
+Input register,FC04 read,24,0x0018,30025,DYield,Energy fed to the grid today.,UINT16,1,,0.1,0,kWh,Read,
+Input register,FC04 read,26,0x001A,30027,PF,Output power factor.,INT16,1,,0.001,0,,Read,
+Input register,FC04 read,27,0x001B,30028,Pmax,Highest AC active power today.,UINT16,1,,0.1,0,kW,Read,
+Input register,FC04 read,28,0x001C,30029,RunT,Time feeding the grid today.,UINT16,1,,0.1,0,min,Read,
+Input register,FC04 read,29,0x001D,30030,Pac,AC active power.,UINT16,1,,0.1,0,kW,Read,
+Input register,FC04 read,30,0x001E,30031,Sac,AC apparent power.,UINT16,1,,0.1,0,kVA,Read,
+Input register,FC04 read,31,0x001F,30032,Uab,Grid line voltage A-B.,UINT16,1,,0.1,0,V,Read,
+Input register,FC04 read,32,0x0020,30033,Ubc,Grid line voltage B-C.,UINT16,1,,0.1,0,V,Read,
+Input register,FC04 read,33,0x0021,30034,Uca,Grid line voltage C-A.,UINT16,1,,0.1,0,V,Read,
+Input register,FC04 read,34,0x0022,30035,Ia,Grid phase A current.,UINT16,1,,0.1,0,A,Read,
+Input register,FC04 read,35,0x0023,30036,Ib,Grid phase B current.,UINT16,1,,0.1,0,A,Read,
+Input register,FC04 read,36,0x0024,30037,Ic,Grid phase C current.,UINT16,1,,0.1,0,A,Read,
+Input register,FC04 read,37,0x0025,30038,Upv1,PV input 1 voltage.,UINT16,1,,0.1,0,V,Read,
+Input register,FC04 read,38,0x0026,30039,Ipv1,PV input 1 current.,INT16,1,,0.1,0,A,Read,
+Input register,FC04 read,39,0x0027,30040,Upv2,PV input 2 voltage.,UINT16,1,,0.1,0,V,Read,
+Input register,FC04 read,40,0x0028,30041,Ipv2,PV input 2 current.,INT16,1,,0.1,0,A,Read,
+Input register,FC04 read,41,0x0029,30042,Upv3,PV input 3 voltage.,UINT16,1,,0.1,0,V,Read,
+Input register,FC04 read,42,0x002A,30043,Ipv3,PV input 3 current.,INT16,1,,0.1,0,A,Read,
+Input register,FC04 read,43,0x002B,30044,Freq,Grid frequency.,UINT16,1,,0.1,0,Hz,Read,
+Input register,FC04 read,44,0x002C,30045,Tmod,Heatsink temperature.,INT16,1,,0.1,0,°C,Read,
+Input register,FC04 read,45,0x002D,30046,Tamb,Ambient (internal) temperature.,INT16,1,,0.1,0,°C,Read,
+Input register,FC04 read,47,0x002F,30048,Mode,Operating mode code.,UINT16,1,,1,0,,Read,2048 = Derate; 4096 = Running; 8192 = Standby; 16384 = Check; 32768 = Fault
+Input register,FC04 read,52,0x0034,30053,PFault,Permanent fault bits; needs a site visit.,BITMAP16,1,,1,0,,Read,bit 0 = Bus and high fault (Fault0130); bit 2 = Bus high failure (Fault0110); bit 3 = Relay failure (Fault0100); bit 4 = Steady-state GFCI failure (Fault0090); bit 5 = Bst Hardware overcurrent fault (Fault0080); bit 6 = DCI is too high (Fault0070); bit 7 = CPLD clock is faulty (Fault0060); bit 8 = Inverter hardware overcurrent fault (Fault0050); bit 11 = Bus hardware overvoltage fault (Fault0020); bit 12 = Permanent power module failure (Fault0010); bit 13 = Internal hardware failure (Fault0140); bit 14 = Open-loop self-test failed failure (Fault0150); bit 15 = Control board voltage and drive power failure (Fault0160)
+Input register,FC04 read,53,0x0035,30054,Warn,Warning bits; inverter keeps producing.,BITMAP16,1,,1,0,,Read,bit 0 = External fan alarm (ExtFanErr); bit 1 = Internal fan alarm (IntFanErr); bit 2 = Internal communication failed (CommErr); bit 3 = EEprom problem (Warn0030); bit 4 = DC side surge protection device is abnormal (Warn0040); bit 5 = Temperature sensor is abnormal (Warn0050); bit 6 = Fuse Error (Warn0060); bit 7 = AC side surge arrester is abnormal (Warn0070); bit 10 = AC side MOV is abnormal (Warn0100); bit 11 = Pid Box fail (not implemented) (Pid Box Err); bit 12 = Pid Box communication fail (not implemented) (Pid Box CommErr); bit 13 = PVStrErr; bit 15 = External communication failed (Warn0150)
+Input register,FC04 read,54,0x0036,30055,Fault0,Fault word 0 bits.,BITMAP16,1,,1,0,,Read,bit 0 = Bus voltage and high (Protect0090); bit 2 = Bus voltage difference is high (Protect0070); bit 3 = Bus soft start overtime (Protect0060); bit 4 = Inverter soft start overtime (Protect0050); bit 6 = PV1 high current (Protect0040); bit 7 = Power line voltage exceeds the limit (GridV.OutLim); bit 8 = Grid phase voltage overrun (GridV.OutLim); bit 9 = High inverter current (Protect0030); bit 10 = Grid frequency is high (GridF.OutLim); bit 11 = Grid frequency is low (GridF.OutLim); bit 12 = Out of phase (GridV.OutLim); bit 13 = Grid relay protection (Protect0020); bit 14 = Over-temperature protection (TempOver); bit 15 = Inverter current bias (Protect0010)
+Input register,FC04 read,55,0x0037,30056,Fault1,Fault word 1 bits.,BITMAP16,1,,1,0,,Read,bit 1 = DCI current bias (Protect0180); bit 2 = DCI current is too high (Protect0170); bit 3 = Insulation resistance is too low (IsolationErr); bit 4 = Leakage current is too high (GFCIErr); bit 5 = Abnormal frequency selection (Protect0160); bit 7 = MCU protection (Protect0150); bit 8 = Inverter hardware overcurrent (Protect0140); bit 9 = Grid voltage is unbalanced (GridV.OutLim); bit 11 = Inverter current imbalance (Protect0130); bit 12 = Power module protection (Protect0120); bit 14 = Bus hardware overvoltage (Protect0110); bit 15 = Leakage current sensor is abnormal (Protect0100)
+Input register,FC04 read,56,0x0038,30057,Fault2,Fault word 2 bits.,BITMAP16,1,,1,0,,Read,bit 1 = Internal hardware error (Protect0210); bit 3 = PV2 input is reversed (PV2Reverse); bit 4 = PV2 input overcurrent (Protect0240); bit 5 = PV2 voltage is too high (PV2VoltOver); bit 6 = PV source input is abnormal (Protect0260); bit 7 = Power inverter open-loop self-test (Protect0230); bit 9 = PV1 input is reversed (PV1Reverse); bit 10 = PV1 voltage is too high (PV1VoltOver); bit 11 = PV3 input reverse (PV3Reverse); bit 12 = PV3 voltage is too high (PV3VoltOver)
+Input register,FC04 read,57,0x0039,30058,Fault3,Fault word 3 bits.,BITMAP16,1,,1,0,,Read,bit 13 = Hardware driver power supply is abnormal (Protect0330); bit 15 = ARC protection (ARCProtect)
+Input register,FC04 read,58,0x003A,30059,Fault4,Fault word 4 bits.,BITMAP16,1,,1,0,,Read,bit 0 = Control board voltage is low 5V (Protect0620); bit 1 = Steady-state GFCI protection (Protect0610); bit 2 = Arc board failure (Arcboard Err); bit 3 = Battery overboard (Protect0590); bit 4 = PV3 input overcurrent (Protect0580); bit 5 = Capture PLL lock exception (Protect0570); bit 6 = Control board voltage is low 3.3V (Protect0560); bit 7 = Bst hardware overcurrent (Protect0550); bit 8 = Abnormal product model (Protect0540); bit 9 = CPLD program version is abnormal (Protect0530); bit 10 = CPLD clock is abnormal (Protect0520); bit 15 = Phase-to-ground voltage anomaly protection (Protect0470)
+Input register,FC04 read,59,0x003B,30060,Qac,AC reactive power.,INT16,1,,0.1,0,kvar,Read,
+Input register,FC04 read,65,0x0041,30066,MajorVer,"High byte DSP, low byte LCD major software version.",UINT16,1,,1,0,,Read,
+Input register,FC04 read,67,0x0043,30068,BusCapacitance,DC bus capacitance.,INT16,1,,1,0,uF,Read,
+Input register,FC04 read,68,0x0044,30069,AcCapacitance,AC capacitance.,INT16,1,,1,0,uF,Read,
+Input register,FC04 read,69,0x0045,30070,Pdc,Total PV input power.,UINT16,1,,0.1,0,kW,Read,
+Input register,FC04 read,70,0x0046,30071,PmaxLim,Maximum active power rating.,UINT16,1,,1,0,kW,Read,
+Input register,FC04 read,71,0x0047,30072,SmaxLim,Maximum apparent power rating.,UINT16,1,,1,0,kVA,Read,
+Input register,FC04 read,72,0x0048,30073,DspSafetyVer,DSP safety-standard version number.,UINT16,1,,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",4096,0x1000,44097,OnOff,"Write 0xAAAA to start, 0x5555 to stop power production.",UINT16,1,,1,0,,Read/write,21845 = Power off (0x5555); 43690 = Power on (0xAAAA)
+Holding register,"FC03 read / FC06, FC16 write",4097,0x1001,44098,PSet,"Remote active power limit, 0-100.0 % (707 = 70.7 %).",UINT16,1,,0.1,0,%,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",4098,0x1002,44099,PFSet,"Remote power factor, -1.000 to -0.800 or 0.800 to 1.000.",INT16,1,,0.001,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",4099,0x1003,44100,QSet,Remote reactive power setpoint in % (see notes on range).,INT16,1,,0.1,0,%,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",4167,0x1047,44168,RemoteReactivePwModeSelect,Reactive power mode used for remote dispatch.,UINT16,1,,1,0,,Read/write,0 = None; 1 = Dispatch (remote control); 2 = Q (local EEPROM setting); 3 = PF (local EEPROM setting); 4 = PF(P); 5 = Q(U)
+Holding register,"FC03 read / FC06, FC16 write",4187,0x105B,44188,ClearARCFault,Write 0xBBBB to clear an arc fault; read back the result.,UINT16,1,,1,0,,Read/write,0 = Read: no arc action; 21845 = Read: clearing arc (0x5555); 43690 = Read: arc clear failed (0xAAAA); 48059 = Read: arc clear succeeded (0xBBBB)
+Holding register,"FC03 read / FC06, FC16 write",4198,0x1066,44199,Anti-reflux (LCD),Export-limit comms delay; 0 disables.,UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",9729,0x2601,49730,CtrMode (reactive),Reactive power control mode.,UINT16,1,,1,0,,Read/write,"0 = Dispatch disabled; 1 = Remote dispatch; 2 = Local, by Q; 3 = Local, by PF; 4 = PF(P) curve; 5 = Q(U) curve"
+Holding register,"FC03 read / FC06, FC16 write",9730,0x2602,49731,CtrMode (active),Active power control mode.,UINT16,1,,1,0,,Read/write,0 = Dispatch disabled; 1 = Remote dispatch; 2 = Local control
+Holding register,"FC03 read / FC06, FC16 write",9984,0x2700,49985,PowerOnOff,"Command: 0x5555 power on, 0x7777 power off.",UINT16,1,,1,0,,Read/write,21845 = Power on (0x5555); 30583 = Power off (0x7777)
+Holding register,"FC03 read / FC06, FC16 write",9985,0x2701,49986,ForceRestart,Write 0x5AAA to force a restart.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",9986,0x2702,49987,FactoryDefaults,Write 0x5AAA to reset to factory settings.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",9988,0x2704,49989,MPPTScan,Write 0x5AAA to start an MPPT scan.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",9989,0x2705,49990,ARCDetect,Write 0x5AAA to run arc detection.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",9990,0x2706,49991,ARCClear,Write 0x5AAA to clear the arc alarm.,UINT16,1,,1,0,,Read/write,

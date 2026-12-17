@@ -1,0 +1,19 @@
+﻿# TESVOLT TESVOLT Energy Manager marketer interface Modbus register map - easymodbus.com - source: https://www.tesvolt.com/_media/05%20SERVICE/03%20Downloads/Energiemanagementsystem/EN_TESVOLT_Energy_Manager_MarketerInterfaceModbusSpecifications_20250320.pdf
+Table,Function codes,Wire address (0-based),Documented address,Modicon,Name,Description,Data type,Registers,Word order,Scale,Offset,Units,Access,Values / bits
+Input register,FC04 read,3,3 / 4,30004,Grid operator power limit (EISMAN),Maximum power allowed by the grid operator signal.,INT32,2,CDAB,1,0,W,Read,
+Input register,FC04 read,5,5 / 6,30006,PV power,Instantaneous PV power.,INT32,2,CDAB,1,0,W,Read,
+Input register,FC04 read,7,7 / 8,30008,Self-consumption power,Instantaneous site consumption.,INT32,2,CDAB,1,0,W,Read,
+Input register,FC04 read,9,9 / 10,30010,Battery state of charge,"Float value, low word first.",FLOAT32,2,CDAB,1,0,%,Read,
+Input register,FC04 read,20,20 / 21,30021,Mirrored PV setpoint,Echo of the PV setpoint in use.,INT32,2,CDAB,1,0,W,Read,
+Input register,FC04 read,24,24,30025,Mirrored control source,Who controls the grid connection now.,UINT16,1,,1,0,,Read,0 = Local; 1 = Marketer
+Input register,FC04 read,30,30 / 31,30031,PV plant power,Power of the PV plant.,INT32,2,CDAB,1,0,W,Read,
+Input register,FC04 read,32,32 / 33,30033,Maximum possible charge power,Present charge power limit of the battery.,INT32,2,CDAB,1,0,W,Read,
+Input register,FC04 read,34,34 / 35,30035,Maximum possible discharge power,Present discharge power limit of the battery.,INT32,2,CDAB,1,0,W,Read,
+Input register,FC04 read,36,36 / 37,30037,Battery storage capacity,Usable energy capacity.,INT32,2,CDAB,1,0,Wh,Read,
+Input register,FC04 read,100,100,30101,System error flags,"0 = no error; bits flag PV, battery and measurement faults.",UINT16,1,,1,0,,Read,bit 0 = PV system error (often inverter communication); bit 1 = Battery system error (often inverter communication); bit 2 = Grid connection measurement error; bit 3 = PV measurement error; bit 4 = Self-consumption measurement error; bit 5 = Battery SOC measurement error
+Holding register,"FC03 read / FC06, FC16 write",0,0 / 1,40001,PV nominal power limit of virtual power plant,Maximum PV power set by the marketer.,INT32,2,CDAB,1,0,W,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",2,2,40003,Watchdog for PV curtailment,Write a new value about every minute during control; 5 min without change ends it.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",7,7,40008,Watchdog for grid connection control,Write a new value about every minute during control; 5 min without change ends it.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",12,12,40013,Watchdog for battery control,Write a new value about every minute during control; 5 min without change ends it.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",15,15,40016,Marketer power control,Hands control to the marketer setpoints.,UINT16,1,,1,0,,Read/write,0 = Inactive (local control); 1 = Active (marketer setpoint)
+Holding register,"FC03 read / FC06, FC16 write",16,16,40017,Marketer control target,Which setpoint the marketer control acts on.,UINT16,1,,1,0,,Read/write,1 = Grid connection; 2 = Battery storage

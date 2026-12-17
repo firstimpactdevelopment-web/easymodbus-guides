@@ -1,0 +1,404 @@
+{
+ "manufacturer": "TESVOLT",
+ "manufacturer_slug": "tesvolt",
+ "model": "TESVOLT Energy Manager marketer interface",
+ "model_slug": "energy-manager-marketer-interface",
+ "short_model": "TESVOLT TEM",
+ "aliases": [
+  "TEM",
+  "TESVOLT Energy Manager",
+  "TESVOLT direct marketer interface"
+ ],
+ "equipment_type": "Battery storage energy manager",
+ "applies_to": "TESVOLT Energy Manager version 2.0 or higher (commercial battery storage with PV).",
+ "summary": "The TESVOLT Energy Manager offers a small Modbus TCP server for direct marketers and flexibility traders. It reports PV and site consumption power, battery state of charge, charge and discharge limits and capacity, and lets the marketer limit PV output or hand grid-connection or battery control to the marketer, each guarded by a watchdog register.",
+ "transport": [
+  "TCP"
+ ],
+ "defaults": {
+  "unit_id": null,
+  "baud": null,
+  "parity": null,
+  "data_bits": null,
+  "stop_bits": null,
+  "tcp_port": null
+ },
+ "addressing": {
+  "convention": "0-based",
+  "note": "The tables list each value with an 'Address' starting at 0 and a 'Registry' number one higher; the address column is the wire address used here."
+ },
+ "default_word_order": "CDAB",
+ "firmware": "TESVOLT Energy Manager 2.0 or higher",
+ "source": {
+  "title": "TESVOLT Energy Manager - Marketer interface - ModBus specifications",
+  "doc_number": "Revision H.01",
+  "revision_date": "2025-03",
+  "url": "https://www.tesvolt.com/_media/05%20SERVICE/03%20Downloads/Energiemanagementsystem/EN_TESVOLT_Energy_Manager_MarketerInterfaceModbusSpecifications_20250320.pdf",
+  "pages": "pp. 3-5"
+ },
+ "notes": [
+  "Word order: the document says single registers are big-endian and that each 32-bit value's description names which register holds the low and which the high word. Every pair puts the low word at the lower address, so 32-bit values are CDAB.",
+  "The document types the power values only as 'integer' and never says signed or unsigned. Values that cannot be negative (ratings, limits, PV, consumption, capacity) are listed as INT32; they read the same either way in their normal range.",
+  "Left out because the sign is not documented and the values can flow both ways: instantaneous grid-connection power (input 0-1), battery charge/discharge power (input 11-12), the grid-connection and battery setpoints (holding 5-6 and 10-11) and their mirrored copies (input 22-23 and 25-26).",
+  "The state of charge is the only floating-point value (low word first).",
+  "Unit ID and TCP port are not given in the document."
+ ],
+ "registers": [
+  {
+   "table": "input_register",
+   "address": 3,
+   "documented": "3 / 4",
+   "name": "Grid operator power limit (EISMAN)",
+   "description": "Maximum power allowed by the grid operator signal.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 5,
+   "documented": "5 / 6",
+   "name": "PV power",
+   "description": "Instantaneous PV power.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 7,
+   "documented": "7 / 8",
+   "name": "Self-consumption power",
+   "description": "Instantaneous site consumption.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 9,
+   "documented": "9 / 10",
+   "name": "Battery state of charge",
+   "description": "Float value, low word first.",
+   "data_type": "FLOAT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "%",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 20,
+   "documented": "20 / 21",
+   "name": "Mirrored PV setpoint",
+   "description": "Echo of the PV setpoint in use.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 24,
+   "documented": "24",
+   "name": "Mirrored control source",
+   "description": "Who controls the grid connection now.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "R",
+   "values": {
+    "0": "Local",
+    "1": "Marketer"
+   },
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 30,
+   "documented": "30 / 31",
+   "name": "PV plant power",
+   "description": "Power of the PV plant.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 32,
+   "documented": "32 / 33",
+   "name": "Maximum possible charge power",
+   "description": "Present charge power limit of the battery.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 34,
+   "documented": "34 / 35",
+   "name": "Maximum possible discharge power",
+   "description": "Present discharge power limit of the battery.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 36,
+   "documented": "36 / 37",
+   "name": "Battery storage capacity",
+   "description": "Usable energy capacity.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "Wh",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 100,
+   "documented": "100",
+   "name": "System error flags",
+   "description": "0 = no error; bits flag PV, battery and measurement faults.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": {
+    "0": "PV system error (often inverter communication)",
+    "1": "Battery system error (often inverter communication)",
+    "2": "Grid connection measurement error",
+    "3": "PV measurement error",
+    "4": "Self-consumption measurement error",
+    "5": "Battery SOC measurement error"
+   }
+  },
+  {
+   "table": "holding_register",
+   "address": 0,
+   "documented": "0 / 1",
+   "name": "PV nominal power limit of virtual power plant",
+   "description": "Maximum PV power set by the marketer.",
+   "data_type": "INT32",
+   "length": 2,
+   "word_order": "CDAB",
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "RW",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "holding_register",
+   "address": 2,
+   "documented": "2",
+   "name": "Watchdog for PV curtailment",
+   "description": "Write a new value about every minute during control; 5 min without change ends it.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "RW",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "holding_register",
+   "address": 7,
+   "documented": "7",
+   "name": "Watchdog for grid connection control",
+   "description": "Write a new value about every minute during control; 5 min without change ends it.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "RW",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "holding_register",
+   "address": 12,
+   "documented": "12",
+   "name": "Watchdog for battery control",
+   "description": "Write a new value about every minute during control; 5 min without change ends it.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "RW",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "holding_register",
+   "address": 15,
+   "documented": "15",
+   "name": "Marketer power control",
+   "description": "Hands control to the marketer setpoints.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "RW",
+   "values": {
+    "0": "Inactive (local control)",
+    "1": "Active (marketer setpoint)"
+   },
+   "bits": null
+  },
+  {
+   "table": "holding_register",
+   "address": 16,
+   "documented": "16",
+   "name": "Marketer control target",
+   "description": "Which setpoint the marketer control acts on.",
+   "data_type": "UINT16",
+   "length": 1,
+   "word_order": null,
+   "scale": 1,
+   "offset": 0,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "RW",
+   "values": {
+    "1": "Grid connection",
+    "2": "Battery storage"
+   },
+   "bits": null
+  }
+ ],
+ "integration": {
+  "summary": "Read input registers 3-37 for PV power, SOC, charge/discharge limits and capacity, and input 100 for error flags. Marketer control is switched on with holding 15 and aimed with holding 16, and the matching watchdog must keep changing.",
+  "minimum_registers": [
+   {
+    "table": "input_register",
+    "address": 5,
+    "why": "PV power"
+   },
+   {
+    "table": "input_register",
+    "address": 9,
+    "why": "Battery SOC"
+   },
+   {
+    "table": "input_register",
+    "address": 32,
+    "why": "Charge power limit"
+   },
+   {
+    "table": "input_register",
+    "address": 34,
+    "why": "Discharge power limit"
+   },
+   {
+    "table": "input_register",
+    "address": 100,
+    "why": "Error flags"
+   },
+   {
+    "table": "holding_register",
+    "address": 15,
+    "why": "Enable marketer control"
+   }
+  ],
+  "enable": "The interface is intended for the direct marketer or trading company; ask TESVOLT or the installer which control variant is enabled on the site.",
+  "watchdog": "Holding registers 2, 7 and 12 are watchdogs for PV, grid connection and battery control. Write a new value about once a minute; after 5 minutes without a change the setpoint is dropped and local control takes over.",
+  "quirks": [
+   "32-bit values are low word first.",
+   "Battery SOC is a 32-bit float, the other values are integers.",
+   "The document gives no sign convention for grid or battery power, so those registers are not listed here."
+  ],
+  "setup": [
+   "Modbus TCP server in the Energy Manager; unit ID and port not stated in the document."
+  ],
+  "gotchas": [
+   "If the watchdog stops changing, control silently returns to local mode after 5 minutes."
+  ]
+ },
+ "page": "https://easymodbus.com/modbus-register-maps/tesvolt/energy-manager-marketer-interface",
+ "address_note": "address = 0-based Modbus wire (PDU) address; documented = as printed in the source.",
+ "note": "Re-typed from the manufacturer's public documentation (see source) and verified against it. Registers vary by firmware and options; verify against the live device before writing."
+}
