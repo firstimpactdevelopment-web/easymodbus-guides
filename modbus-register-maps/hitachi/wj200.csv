@@ -1,0 +1,65 @@
+﻿# Hitachi WJ200 series inverter (Modbus RTU) Modbus register map - easymodbus.com - source: https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf
+Table,Function codes,Wire address (0-based),Documented address,Modicon,Name,Description,Data type,Registers,Word order,Scale,Offset,Units,Access,Values / bits
+Coil,"FC01 read / FC05, FC15 write",0,0001h,00001,Operation command,"1 = run, 0 = stop; valid when A002 = 03.",BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",1,0002h,00002,Rotation direction command,"1 = reverse, 0 = forward; valid when A002 = 03.",BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",2,0003h,00003,External trip (EXT),1 = trip.,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",3,0004h,00004,Trip reset (RS),1 = reset.,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",14,000Fh,00015,Operation status,"1 = run, 0 = stop.",BIT,1,,1,0,,Read,
+Coil,"FC01 read / FC05, FC15 write",15,0010h,00016,Rotation direction,"1 = reverse, 0 = forward.",BIT,1,,1,0,,Read,
+Coil,"FC01 read / FC05, FC15 write",16,0011h,00017,Inverter ready,1 = ready.,BIT,1,,1,0,,Read,
+Coil,"FC01 read / FC05, FC15 write",19,0014h,00020,FA1 constant-speed reached,,BIT,1,,1,0,,Read,
+Coil,"FC01 read / FC05, FC15 write",23,0018h,00024,AL alarm signal,,BIT,1,,1,0,,Read,
+Coil,"FC01 read / FC05, FC15 write",27,001Ch,00028,UV undervoltage,,BIT,1,,1,0,,Read,
+Coil,"FC01 read / FC05, FC15 write",31,0020h,00032,THM thermal alarm signal,,BIT,1,,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",0,0001h (high) / 0002h (low),40001,Frequency source setting (F001),Used when A001 = 03.,UINT32,2,ABCD,0.01,0,Hz,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",2,0003h,40003,Inverter status A,,UINT16,1,,1,0,,Read,0 = Initial status; 2 = Stopping; 3 = Running; 4 = Free-run stop; 5 = Jogging; 6 = DC braking; 7 = Retrying; 8 = Tripping; 9 = Undervoltage
+Holding register,"FC03 read / FC06, FC16 write",3,0004h,40004,Inverter status B,,UINT16,1,,1,0,,Read,0 = Stopping; 1 = Running; 2 = Tripping
+Holding register,"FC03 read / FC06, FC16 write",4,0005h,40005,Inverter status C,,UINT16,1,,1,0,,Read,0 = ---; 1 = Stopping; 2 = Decelerating; 3 = Constant speed; 4 = Accelerating; 5 = Forward rotation; 6 = Reverse rotation; 7 = Switching fwd to rev; 8 = Switching rev to fwd; 9 = Starting fwd; 10 = Starting rev
+Holding register,"FC03 read / FC06, FC16 write",5,0006h,40006,PID feedback,Process value written over Modbus.,UINT16,1,,0.01,0,%,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",16,0011h,40017,Trip counter (d080),,UINT16,1,,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",17,0012h,40018,Trip 1 factor (d081),Most recent trip cause code.,UINT16,1,,1,0,,Read,"0 = No trip; 1 = Over-current at constant speed; 2 = Over-current during deceleration; 3 = Over-current during acceleration; 4 = Over-current, other; 5 = Overload protection; 6 = Braking resistor overload; 7 = Overvoltage; 8 = EEPROM error; 9 = Undervoltage; 10 = Current detection error; 11 = CPU error; 12 = External trip; 13 = USP error; 14 = Ground fault; 15 = Input overvoltage; 19 = Thermistor thermal protection; 21 = Inverter thermal trip; 22 = CPU error; 25 = Main circuit error; 30 = Driver error; 35 = Thermistor error; 36 = Braking error; 37 = Safe stop; 38 = Low-speed overload; 40 = Operator connection; 41 = Modbus communication error; 43 = EzSQ invalid instruction; 44 = EzSQ nesting count; 45 = EzSQ execution error 1; 80 = Encoder disconnection; 81 = Excessive speed; 83 = Position control range trip"
+Holding register,"FC03 read / FC06, FC16 write",18,0013h,40019,Trip 1 inverter status,Drive state at the trip (code list in the manual).,UINT16,1,,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",19,0014h (high) / 0015h (low),40020,Trip 1 frequency,,UINT32,2,ABCD,0.01,0,Hz,Read,
+Holding register,"FC03 read / FC06, FC16 write",21,0016h,40022,Trip 1 output current,,UINT16,1,,0.01,0,A,Read,
+Holding register,"FC03 read / FC06, FC16 write",22,0017h,40023,Trip 1 DC voltage,,UINT16,1,,1,0,V,Read,
+Holding register,"FC03 read / FC06, FC16 write",23,0018h (high) / 0019h (low),40024,Trip 1 cumulative run time,,UINT32,2,ABCD,1,0,h,Read,
+Holding register,"FC03 read / FC06, FC16 write",25,001Ah (high) / 001Bh (low),40026,Trip 1 cumulative power-on time,,UINT32,2,ABCD,1,0,h,Read,
+Holding register,"FC03 read / FC06, FC16 write",27,001Ch,40028,Trip 2 factor (d082),,UINT16,1,,1,0,,Read,"0 = No trip; 1 = Over-current at constant speed; 2 = Over-current during deceleration; 3 = Over-current during acceleration; 4 = Over-current, other; 5 = Overload protection; 6 = Braking resistor overload; 7 = Overvoltage; 8 = EEPROM error; 9 = Undervoltage; 10 = Current detection error; 11 = CPU error; 12 = External trip; 13 = USP error; 14 = Ground fault; 15 = Input overvoltage; 19 = Thermistor thermal protection; 21 = Inverter thermal trip; 22 = CPU error; 25 = Main circuit error; 30 = Driver error; 35 = Thermistor error; 36 = Braking error; 37 = Safe stop; 38 = Low-speed overload; 40 = Operator connection; 41 = Modbus communication error; 43 = EzSQ invalid instruction; 44 = EzSQ nesting count; 45 = EzSQ execution error 1; 80 = Encoder disconnection; 81 = Excessive speed; 83 = Position control range trip"
+Holding register,"FC03 read / FC06, FC16 write",37,0026h,40038,Trip 3 factor (d083),,UINT16,1,,1,0,,Read,"0 = No trip; 1 = Over-current at constant speed; 2 = Over-current during deceleration; 3 = Over-current during acceleration; 4 = Over-current, other; 5 = Overload protection; 6 = Braking resistor overload; 7 = Overvoltage; 8 = EEPROM error; 9 = Undervoltage; 10 = Current detection error; 11 = CPU error; 12 = External trip; 13 = USP error; 14 = Ground fault; 15 = Input overvoltage; 19 = Thermistor thermal protection; 21 = Inverter thermal trip; 22 = CPU error; 25 = Main circuit error; 30 = Driver error; 35 = Thermistor error; 36 = Braking error; 37 = Safe stop; 38 = Low-speed overload; 40 = Operator connection; 41 = Modbus communication error; 43 = EzSQ invalid instruction; 44 = EzSQ nesting count; 45 = EzSQ execution error 1; 80 = Encoder disconnection; 81 = Excessive speed; 83 = Position control range trip"
+Holding register,"FC03 read / FC06, FC16 write",77,004Eh,40078,Programming error monitoring (d090),Warning code.,UINT16,1,,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",2303,0900h,42304,Writing to EEPROM,1 = save all data; 0 = motor constant recalculation.,UINT16,1,,1,0,,Write,
+Holding register,"FC03 read / FC06, FC16 write",2305,0902h,42306,EEPROM write mode,1 = next 06h write also goes to EEPROM.,UINT16,1,,1,0,,Write,
+Holding register,"FC03 read / FC06, FC16 write",4096,1001h (high) / 1002h (low),44097,Output frequency monitor (d001),,UINT32,2,ABCD,0.01,0,Hz,Read,
+Holding register,"FC03 read / FC06, FC16 write",4098,1003h,44099,Output current monitor (d002),,UINT16,1,,0.1,0,A,Read,
+Holding register,"FC03 read / FC06, FC16 write",4099,1004h,44100,Rotation direction (d003),,UINT16,1,,1,0,,Read,0 = Stopping; 1 = Forward; 2 = Reverse
+Holding register,"FC03 read / FC06, FC16 write",4100,1005h (high) / 1006h (low),44101,PID feedback monitor (d004),,UINT32,2,ABCD,0.1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",4102,1007h,44103,Input terminal status (d005),Bit 0-6 = terminals 1-7.,BITMAP16,1,,1,0,,Read,bit 0 = Terminal 1; bit 1 = Terminal 2; bit 2 = Terminal 3; bit 3 = Terminal 4; bit 4 = Terminal 5; bit 5 = Terminal 6; bit 6 = Terminal 7
+Holding register,"FC03 read / FC06, FC16 write",4103,1008h,44104,Output terminal status (d006),,BITMAP16,1,,1,0,,Read,bit 0 = Terminal 11; bit 1 = Terminal 12; bit 2 = Relay terminal
+Holding register,"FC03 read / FC06, FC16 write",4106,100Bh (high) / 100Ch (low),44107,Actual-frequency monitor (d008),Signed.,INT32,2,ABCD,0.01,0,Hz,Read,
+Holding register,"FC03 read / FC06, FC16 write",4111,1010h,44112,Torque monitor (d012),Signed.,INT16,1,,1,0,%,Read,
+Holding register,"FC03 read / FC06, FC16 write",4112,1011h,44113,Output voltage monitor (d013),,UINT16,1,,0.1,0,V,Read,
+Holding register,"FC03 read / FC06, FC16 write",4113,1012h,44114,Power monitor (d014),,UINT16,1,,0.1,0,kW,Read,
+Holding register,"FC03 read / FC06, FC16 write",4114,1013h (high) / 1014h (low),44115,Watt-hour monitor (d015),kWh divided by the b079 watt-hour gain.,UINT32,2,ABCD,0.1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",4116,1015h (high) / 1016h (low),44117,Elapsed RUN time (d016),,UINT32,2,ABCD,1,0,h,Read,
+Holding register,"FC03 read / FC06, FC16 write",4118,1017h (high) / 1018h (low),44119,Elapsed power-on time (d017),,UINT32,2,ABCD,1,0,h,Read,
+Holding register,"FC03 read / FC06, FC16 write",4120,1019h,44121,Heat sink temperature (d018),"Signed, -20.0 to 150.0.",INT16,1,,0.1,0,°C,Read,
+Holding register,"FC03 read / FC06, FC16 write",4133,1026h,44134,DC bus voltage (d102),,UINT16,1,,0.1,0,V,Read,
+Holding register,"FC03 read / FC06, FC16 write",4134,1027h,44135,BRD load factor (d103),,UINT16,1,,0.1,0,%,Read,
+Holding register,"FC03 read / FC06, FC16 write",4135,1028h,44136,Electronic thermal overload (d104),,UINT16,1,,0.1,0,%,Read,
+Holding register,"FC03 read / FC06, FC16 write",4182,1057h,44183,Inverter mode monitor (d060),,UINT16,1,,1,0,,Read,0 = IM CT; 1 = IM VT; 3 = PM motor
+Holding register,"FC03 read / FC06, FC16 write",4184,1059h,44185,Frequency source monitor (d062),18 = Modbus communication. Firmware 3.0 on.,UINT16,1,,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",4185,105Ah,44186,Run command source monitor (d063),3 = Modbus network. Firmware 3.0 on.,UINT16,1,,1,0,,Read,1 = Control terminal; 2 = Operator; 3 = Modbus network; 4 = Option
+Holding register,"FC03 read / FC06, FC16 write",4354,1103h (high) / 1104h (low),44355,Acceleration time 1 (F002),,UINT32,2,ABCD,0.01,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",4356,1105h (high) / 1106h (low),44357,Deceleration time 1 (F003),,UINT32,2,ABCD,0.01,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",4608,1201h,44609,Frequency source (A001),03 = Modbus network.,UINT16,1,,1,0,,Read/write,0 = Keypad potentiometer; 1 = Control circuit terminal; 2 = Digital operator; 3 = Modbus; 4 = Option; 6 = Pulse train input; 7 = EzSQ; 10 = Operation function result
+Holding register,"FC03 read / FC06, FC16 write",4609,1202h,44610,Run command source (A002),03 = Modbus network.,UINT16,1,,1,0,,Read/write,1 = Control circuit terminal; 2 = Digital operator; 3 = Modbus; 4 = Option
+Holding register,"FC03 read / FC06, FC16 write",4610,1203h,44611,Base frequency (A003),,UINT16,1,,0.1,0,Hz,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",4611,1204h,44612,Maximum frequency (A004),,UINT16,1,,0.1,0,Hz,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",5194,144Bh,45195,Communication speed (C071),,UINT16,1,,1,0,,Read/write,3 = 2400; 4 = 4800; 5 = 9600; 6 = 19200; 7 = 38400; 8 = 57600; 9 = 76800; 10 = 115200
+Holding register,"FC03 read / FC06, FC16 write",5195,144Ch,45196,Modbus address (C072),1-247.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",5197,144Eh,45198,Communication parity (C074),,UINT16,1,,1,0,,Read/write,0 = None; 1 = Even; 2 = Odd
+Holding register,"FC03 read / FC06, FC16 write",5198,144Fh,45199,Communication stop bit (C075),,UINT16,1,,1,0,,Read/write,1 = 1 bit; 2 = 2 bits
+Holding register,"FC03 read / FC06, FC16 write",5199,1450h,45200,Action on communication error (C076),,UINT16,1,,1,0,,Read/write,"0 = Trip; 1 = Decelerate, stop and trip; 2 = Ignore errors; 3 = Free-run stop; 4 = Decelerate and stop"
+Holding register,"FC03 read / FC06, FC16 write",5200,1451h,45201,Communication timeout limit (C077),0 = disabled.,UINT16,1,,0.01,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",5201,1452h,45202,Communication wait time (C078),Extra delay before replying.,UINT16,1,,1,0,ms,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",5219,1464h,45220,Communication selection (C096),,UINT16,1,,1,0,,Read/write,0 = Modbus-RTU; 1 = EzCOM; 2 = EzCOM administrator
