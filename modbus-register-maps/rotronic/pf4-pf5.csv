@@ -1,0 +1,190 @@
+﻿# Rotronic PF4 / PF5 differential pressure transmitter (Modbus RTU and Modbus TCP) Modbus register map - easymodbus.com - source: https://www.processsensing.com/docs/manual/E-M-PF4_PF5-V1.3%20Modbus%20Manual.pdf
+Table,Function codes,Wire address (0-based),Documented address,Modicon,Name,Description,Data type,Registers,Word order,Scale,Offset,Units,Access,Values / bits
+Coil,"FC01 read / FC05, FC15 write",0,1,00001,relay,Relay state; read it or switch it on and off,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",1,2,00002,valve,"Valve state; PF5 only, no effect on a PF4",BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",8,9,00009,zero_adjust_differential_pressure,Zero adjust the differential pressure sensor; takes about 15 seconds,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",9,10,00010,acquire_differential_pressure_data,Acquire the differential pressure reference value previously set,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",10,11,00011,delete_acquired_differential_pressure_data,Delete all acquired differential pressure values,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",11,12,00012,adjust_acquired_differential_pressure_data,Transfer acquired data to the customer lookup table,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",12,13,00013,acquire_humidity_data,Acquire the humidity reference value previously set; HC2A probe only,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",13,14,00014,delete_acquired_humidity_data,Delete all acquired humidity values; HC2A probe only,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",14,15,00015,adjust_acquired_humidity_data,Send acquired humidity data to the HC2A probe,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",15,16,00016,adjust_temperature_data,Send the reference temperature to the temperature sensor,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",16,17,00017,reset_device,Restart the device; communication is lost,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",17,18,00018,store_device_settings,Store all device-relevant data in memory,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",18,19,00019,restore_all_device_settings,Restore all factory settings from memory,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",19,20,00020,restore_device_settings_without_communication_data,Restore factory settings but keep Ethernet and RS485 parameters,BIT,1,,1,0,,Write,
+Input register,FC04 read,30000,30'001,330001,serial_number,Serial number of the PF4/5 device,UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,30002,30'003,330003,serial_number_hc2a_probe,Serial number of the HC2A probe,UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,30004,30'005,330005,device_name,"Device name, twelve ASCII characters",STRING[12],6,,1,0,,Read,
+Input register,FC04 read,30010,30'011,330011,differential_pressure_sensor_type,Fitted differential pressure sensor range,UINT16,1,,1,0,,Read,"0 = PF5 +/-10 Pa; 1 = PF5 +/-25 Pa; 2 = PF5 +/-50 Pa; 3 = PF5 +/-100 Pa; 4 = PF5 +/-250 Pa; 5 = PF5 +/-500 Pa; 6 = PF5 +/-1000 Pa (by order only); 7 = PF5 +/-2500 Pa, and printed again for +/-7500 Pa; 8 = PF5 +/-5000 Pa, and printed again for +/-15 kPa; 16 = PF4 +/-10 Pa; 17 = PF4 +/-25 Pa; 18 = PF4 +/-50 Pa; 19 = PF4 +/-100 Pa; 20 = PF4 +/-250 Pa; 21 = PF4 +/-500 Pa; 22+ = Not used; 11-15 = Not used"
+Input register,FC04 read,30011,30'012,330012,hardware_version,Hardware version,UINT16,1,,1,0,,Read,
+Input register,FC04 read,30012,30'013,330013,production_date,"Production date, Unix time UTC in seconds",UINT32,2,ABCD,1,0,s,Read,
+Input register,FC04 read,30014,30'015,330015,device_type,Fitted probe and device variant,BITMAP16,1,,1,0,,Read,"bit 0 = PFx solo; bit 1 = PFx with Pt100 probe; bit 2 = PFx with HC2A probe; bit 4 = Model: 0 = PF4, 1 = PF5; bit 5 = Flow option: 0 = off, 1 = on"
+Input register,FC04 read,30015,30'016,330016,interface_type,Communication interfaces fitted,BITMAP16,1,,1,0,,Read,bit 0 = Ethernet; bit 1 = Not used; bit 2 = RS485
+Input register,FC04 read,30016,30'017,330017,state_of_alarms,Active alarms; 1 means alarm on,BITMAP16,1,,1,0,,Read,bit 0 = Differential pressure low; bit 1 = Differential pressure high; bit 2 = Humidity low; bit 3 = Humidity high; bit 4 = Temperature low; bit 5 = Temperature high; bit 6 = Calculation low; bit 7 = Calculation high; bit 8 = Analog input low; bit 9 = Analog input high; bit 10 = Flow low; bit 11 = Flow high; bit 12 = Volume flow low; bit 13 = Volume flow high
+Input register,FC04 read,30017,30'018,330018,state_of_pre_alarms,Active pre-alarms; 1 means alarm on,BITMAP16,1,,1,0,,Read,bit 0 = Pre-alarm differential pressure low; bit 1 = Pre-alarm differential pressure high; bit 2 = Pre-alarm humidity low; bit 3 = Pre-alarm humidity high; bit 4 = Pre-alarm temperature low; bit 5 = Pre-alarm temperature high; bit 6 = Pre-alarm calculation low; bit 7 = Pre-alarm calculation high; bit 8 = Pre-alarm analog input low; bit 9 = Pre-alarm analog input high; bit 10 = Pre-alarm flow low; bit 11 = Pre-alarm flow high; bit 12 = Pre-alarm volume flow low; bit 13 = Pre-alarm volume flow high
+Input register,FC04 read,30018,30'019,330019,state_of_other_alarms,Sensor and fix-value fault states,BITMAP16,1,,1,0,,Read,bit 0 = Maximal or minimal sensor limit exceeded; bit 1 = No communication with sensor possible; bit 2 = Missing probe; bit 3 = One or more fix values are activated
+Input register,FC04 read,30019,30'020,330020,state_of_relay_and_valve,Relay and valve state,BITMAP16,1,,1,0,,Read,bit 0 = Relay; bit 8 = Valve (PF5 only)
+Input register,FC04 read,30020,30'021,330021,numbers_of_analog_outputs,Number of analog outputs fitted,UINT16,1,,1,0,,Read,1 = 1 analog output; 2 = 2 analog outputs; 3 = 3 analog outputs
+Input register,FC04 read,30021,30'022,330022,device_address,"Device address, same as the RS485 address",UINT16,1,,1,0,,Read,
+Input register,FC04 read,30022,30'023,330023,mac_address_part_1,"Ethernet MAC address, word 1 of three",UINT16,1,,1,0,,Read,
+Input register,FC04 read,30023,30'024,330024,mac_address_part_2,"Ethernet MAC address, word 2 of three",UINT16,1,,1,0,,Read,
+Input register,FC04 read,30024,30'025,330025,mac_address_part_3,"Ethernet MAC address, word 3 of three",UINT16,1,,1,0,,Read,
+Input register,FC04 read,30025,30'026,330026,fixed_ip_ethernet_address,Fixed Ethernet IP address,UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,30027,30'028,330028,dhcp_state,Whether the IP address comes from DHCP,UINT16,1,,1,0,,Read,"0 = Off, fixed IP address is used; 1 = On, IP address from DHCP server"
+Input register,FC04 read,30028,30'029,330029,dhcp_ip_ethernet_address,IP address received from the DHCP server,UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31000,31'001,331001,humidity,Current humidity value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31002,31'003,331003,temperature,Current temperature value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31004,31'005,331005,differential_pressure,Current differential pressure value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31006,31'007,331007,calculation,Current calculated psychrometric value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31008,31'009,331009,analog_input,Current analog input value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31010,31'011,331011,flow,Current flow value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31012,31'013,331013,volume_flow,Current volume flow value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31014,31'015,331015,ambient_pressure,Current ambient pressure value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31016,31'017,331017,internal_temperature,Current internal temperature value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,32000,32'001,332001,humidity_int,"Current humidity value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42000",0,,Read,
+Input register,FC04 read,32001,32'002,332002,temperature_int,"Current temperature value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42001",0,,Read,
+Input register,FC04 read,32002,32'003,332003,differential_pressure_int,"Current differential pressure value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42002",0,,Read,
+Input register,FC04 read,32003,32'004,332004,calculation_int,"Current calculation value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42003",0,,Read,
+Input register,FC04 read,32004,32'005,332005,analog_input_int,"Current analog input value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42004",0,,Read,
+Input register,FC04 read,32005,32'006,332006,flow_int,"Current flow value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42005",0,,Read,
+Input register,FC04 read,32006,32'007,332007,volume_flow_int,"Current volume flow value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42006",0,,Read,
+Input register,FC04 read,32007,32'008,332008,ambient_pressure_int,"Current ambient pressure value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42007",0,,Read,
+Input register,FC04 read,32008,32'009,332009,internal_temperature_int,"Current internal temperature value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42008",0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",40000,40'001,440001,calculation_type,Psychrometric calculation shown and served; HC2A only,UINT16,1,,1,0,,Read/write,0 = Dew Point; 1 = Frost Point; 2 = Wet Bulb Temperature; 3 = Enthalpy; 4 = Vapour Concentration; 5 = Specific Humidity; 6 = Mixing Ratio; 7 = Saturation Vapour Concentration; 8 = Vapour Partial Pressure; 9 = Vapour Saturation Pressure
+Holding register,"FC03 read / FC06, FC16 write",40001,40'002,440002,analog_input_type,Analog input signal type,UINT16,1,,1,0,,Read/write,0 = Voltage (0 to 10 V); 1 = Current (0 to 24 mA)
+Holding register,"FC03 read / FC06, FC16 write",41000,41'001,441001,unit_temperature,Display unit for temperature and temperature-like calculations,UINT16,1,,1,0,,Read/write,0 = degC; 1 = degF
+Holding register,"FC03 read / FC06, FC16 write",41001,41'002,441002,unit_differential_pressure,Display unit for differential pressure,UINT16,1,,1,0,,Read/write,0 = Pa; 1 = inH2O; 2 = mpsi; 3 = mbar; 4 = mmHg; 5 = mmH2O; 6 = Torr; 7 = g/cm2
+Holding register,"FC03 read / FC06, FC16 write",41002,41'003,441003,unit_ambient_pressure,Display unit for ambient and vapour pressure,UINT16,1,,1,0,,Read/write,0 = hPa; 1 = inHg; 2 = psi
+Holding register,"FC03 read / FC06, FC16 write",41003,41'004,441004,unit_enthalpy,Display unit for enthalpy; HC2A only,UINT16,1,,1,0,,Read/write,0 = kJ/kg; 1 = BTI/lb
+Holding register,"FC03 read / FC06, FC16 write",41004,41'005,441005,unit_vapour_concentration_volume,Display unit for vapour concentration by volume,UINT16,1,,1,0,,Read/write,0 = g/m3; 1 = g/ft3
+Holding register,"FC03 read / FC06, FC16 write",41005,41'006,441006,unit_vapour_concentration_weight,Display unit for vapour concentration by weight,UINT16,1,,1,0,,Read/write,0 = g/kg; 1 = gr/lb
+Holding register,"FC03 read / FC06, FC16 write",41006,41'007,441007,unit_flow,Display unit for flow; flow option only,UINT16,1,,1,0,,Read/write,0 = m/s; 1 = km/h; 2 = ft/s; 3 = mph
+Holding register,"FC03 read / FC06, FC16 write",41007,41'008,441008,unit_volume_flow,Display unit for volume flow; flow option only,UINT16,1,,1,0,,Read/write,0 = m3/h; 1 = m3/min; 2 = l/min (printed as 0); 3 = l/s; 4 = cfm; 5 = cfs
+Holding register,"FC03 read / FC06, FC16 write",41008,41'009,441009,unit_duct_area,Display unit for duct area; flow option only,UINT16,1,,1,0,,Read/write,0 = cm2; 1 = m2; 2 = in2; 3 = ft2
+Holding register,"FC03 read / FC06, FC16 write",41009,41'010,441010,unit_humidity_string,"Customer humidity unit, up to five characters",STRING[6],3,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",41012,41'013,441013,unit_analog_input_string,"Customer analog input unit, up to four characters",STRING[4],2,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42000,42'001,442001,scaling_humidity,"Float to integer scaling factor for humidity, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42001,42'002,442002,scaling_temperature,"Float to integer scaling factor for temperature, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42002,42'003,442003,scaling_differential_pressure,"Float to integer scaling factor for differential pressure, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42003,42'004,442004,scaling_calculation,"Float to integer scaling factor for calculation, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42004,42'005,442005,scaling_analog_input,"Float to integer scaling factor for analog input, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42005,42'006,442006,scaling_flow,"Float to integer scaling factor for flow, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42006,42'007,442007,scaling_volume_flow,"Float to integer scaling factor for volume flow, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42007,42'008,442008,scaling_ambient_pressure,"Float to integer scaling factor for ambient pressure, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42008,42'009,442009,scaling_internal_temperature,"Float to integer scaling factor for internal temperature, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44000,44'001,444001,reference_value_humidity,Reference value for the humidity adjustment,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44002,44'003,444003,reference_value_temperature,Reference value for the temperature adjustment,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44004,44'005,444005,reference_value_differential_pressure,Reference value for the differential pressure adjustment,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44100,44'101,444101,device_bits,Device option bits,BITMAP16,1,,1,0,,Read/write,bit 0 = Trend enable (off/on)
+Holding register,"FC03 read / FC06, FC16 write",44101,44'102,444102,differential_pressure_filter,Differential pressure filter value and type,UINT16,1,,1,0,,Read/write,0-10 = Moving average filter; 100-110 = Smoothing exponential filter
+Holding register,"FC03 read / FC06, FC16 write",44102,44'103,444103,memory_write_protection,Blocks writes to memory while set to 171,UINT16,1,,1,0,,Read/write,171 = Device write protection ON; other = Device write protection OFF
+Holding register,"FC03 read / FC06, FC16 write",44103,44'104,444104,menu_protection,Requires a code before the device menu opens,UINT16,1,,1,0,,Read/write,0 = Off; 1 = On
+Holding register,"FC03 read / FC06, FC16 write",44104,44'105,444105,menu_code,"Menu code, 0 to 9999",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44105,44'106,444106,calculation_select,Same selection as Calculation Type at 40'001,UINT16,1,,1,0,,Read/write,0 = Dew Point; 1 = Frost Point; 2 = Wet Bulb Temperature; 3 = Enthalpy; 4 = Vapour Concentration; 5 = Specific Humidity; 6 = Mixing Ratio; 7 = Saturation Vapour Concentration; 8 = Vapour Partial Pressure; 9 = Vapour Saturation Pressure
+Holding register,"FC03 read / FC06, FC16 write",44106,44'107,444107,device_number,"RS485 address, 0 to 63; 0 is broadcast",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44107,44'108,444108,modbus_operation_mode,Byte and word order for 32-bit values,UINT16,1,,1,0,,Read/write,0 = Modbus Word Swap; 1 = Modbus Byte Swap; 2 = Modbus Byte Word Swap; 3 = Modbus No Change
+Holding register,"FC03 read / FC06, FC16 write",44108,44'109,444109,dhcp_server,Take the IP address from a DHCP server,UINT16,1,,1,0,,Read/write,0 = Off; 1 = On
+Holding register,"FC03 read / FC06, FC16 write",44109,44'110,444110,fixed_ip_ethernet_address,Fixed Ethernet IP address,UINT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44111,44'112,444112,zero_adjust_repetition_time,Automatic zero adjust interval in minutes; 0 means never,UINT32,2,ABCD,1,0,min,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44200,44'201,444201,description_device,"Description of the device, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44206,44'207,444207,description_differential_pressure,"Description of the differential pressure sensor, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44212,44'213,444213,description_relay,"Description of the relay 1, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44218,44'219,444219,description_hc2a_probe,"Description of the HC2A probe, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44224,44'225,444225,description_analog_input,"Description of the analog input 1, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44230,44'231,444231,description_ambient_pressure,"Description of the ambient pressure, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44236,44'237,444237,description_flow,"Description of the flow, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44242,44'243,444243,description_volume_flow,"Description of the volume flow, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44248,44'249,444249,description_pt100,"Description of the Pt100 probe, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44400,44'401,444401,fix_value_bits,Which simulated fix values are active,BITMAP16,1,,1,0,,Read/write,bit 0 = Differential pressure; bit 1 = Humidity (HC2A only); bit 2 = Temperature (HC2A or Pt100 only); bit 3 = Calculation (HC2A only); bit 4 = Analog input; bit 5 = Ambient pressure; bit 6 = Flow (flow option only); bit 7 = Volume flow (flow option only)
+Holding register,"FC03 read / FC06, FC16 write",44401,44'402,444402,fix_value_differential_pressure,Simulated differential pressure value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44403,44'404,444404,fix_value_humidity,Simulated humidity value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44405,44'406,444406,fix_value_temperature,Simulated temperature value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44407,44'408,444408,fix_value_calculation,Simulated calculation value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44409,44'410,444410,fix_value_analog_input,Simulated analog input value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44411,44'412,444412,fix_value_ambient_pressure,Simulated ambient pressure value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44413,44'414,444414,fix_value_flow,Simulated flow value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44415,44'416,444416,fix_value_volume_flow,Simulated volume flow value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44500,44'501,444501,analog_output_1_source,Measurement driving analog output 1,UINT16,1,,1,0,,Read/write,0 = Unused; 1 = Differential pressure; 2 = HC2A humidity; 3 = HC2A or Pt100 temperature; 4 = HC2A calculation; 5 = Analog input; 6 = Ambient pressure; 7 = Flow (flow option only); 8 = Volume flow (flow option only)
+Holding register,"FC03 read / FC06, FC16 write",44501,44'502,444502,analog_output_1_range,Signal range of analog output 1,UINT16,1,,1,0,,Read/write,0 = 0 to 1 V; 1 = 0 to 5 V; 2 = 0 to 10 V; 3 = 0 to 20 mA; 4 = 4 to 20 mA
+Holding register,"FC03 read / FC06, FC16 write",44502,44'503,444503,analog_output_1_scale_low,Measured value mapped to the low end of output 1,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44504,44'505,444505,analog_output_1_scale_high,Measured value mapped to the high end of output 1,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44506,44'507,444507,analog_output_2_source,Measurement driving analog output 2,UINT16,1,,1,0,,Read/write,0 = Unused; 1 = Differential pressure; 2 = HC2A humidity; 3 = HC2A or Pt100 temperature; 4 = HC2A calculation; 5 = Analog input; 6 = Ambient pressure; 7 = Flow (flow option only); 8 = Volume flow (flow option only)
+Holding register,"FC03 read / FC06, FC16 write",44507,44'508,444508,analog_output_2_range,Signal range of analog output 2,UINT16,1,,1,0,,Read/write,0 = 0 to 1 V; 1 = 0 to 5 V; 2 = 0 to 10 V; 3 = 0 to 20 mA; 4 = 4 to 20 mA
+Holding register,"FC03 read / FC06, FC16 write",44508,44'509,444509,analog_output_2_scale_low,Measured value mapped to the low end of output 2,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44510,44'511,444511,analog_output_2_scale_high,Measured value mapped to the high end of output 2,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44512,44'513,444513,analog_output_3_source,Measurement driving analog output 3,UINT16,1,,1,0,,Read/write,0 = Unused; 1 = Differential pressure; 2 = HC2A humidity; 3 = HC2A or Pt100 temperature; 4 = HC2A calculation; 5 = Analog input; 6 = Ambient pressure; 7 = Flow (flow option only); 8 = Volume flow (flow option only)
+Holding register,"FC03 read / FC06, FC16 write",44513,44'514,444514,analog_output_3_range,Signal range of analog output 3,UINT16,1,,1,0,,Read/write,0 = 0 to 1 V; 1 = 0 to 5 V; 2 = 0 to 10 V; 3 = 0 to 20 mA; 4 = 4 to 20 mA
+Holding register,"FC03 read / FC06, FC16 write",44514,44'515,444515,analog_output_3_scale_low,Measured value mapped to the low end of output 3,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44516,44'517,444517,analog_output_3_scale_high,Measured value mapped to the high end of output 3,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44518,44'519,444519,analog_output_1_current_load,"Load resistor compensation for output 1, 0 to 500 ohm",UINT16,1,,1,0,ohm,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44519,44'520,444520,analog_output_2_current_load,"Load resistor compensation for output 2, 0 to 500 ohm",UINT16,1,,1,0,ohm,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44520,44'521,444521,analog_output_3_current_load,"Load resistor compensation for output 3, 0 to 500 ohm",UINT16,1,,1,0,ohm,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44600,44'601,444601,display_bits,Display option bits; not yet used,BITMAP16,1,,1,0,,Read/write,"bit 0-15 = Not yet used, undefined"
+Holding register,"FC03 read / FC06, FC16 write",44601,44'602,444602,display_row_1,Measurement shown on display row 1,UINT16,1,,1,0,,Read/write,"0 = No value displayed; 1 = Differential pressure; 2 = HC2A humidity; 3 = HC2A or Pt100 temperature; 4 = HC2A calculation; 5 = Analog input; 6 = Ambient pressure; 7 = Flow (flow option only); 8 = Volume flow (flow option only); 9 = Flow duct area (row 4 only, flow option)"
+Holding register,"FC03 read / FC06, FC16 write",44602,44'603,444603,display_row_2,Measurement shown on display row 2,UINT16,1,,1,0,,Read/write,"0 = No value displayed; 1 = Differential pressure; 2 = HC2A humidity; 3 = HC2A or Pt100 temperature; 4 = HC2A calculation; 5 = Analog input; 6 = Ambient pressure; 7 = Flow (flow option only); 8 = Volume flow (flow option only); 9 = Flow duct area (row 4 only, flow option)"
+Holding register,"FC03 read / FC06, FC16 write",44603,44'604,444604,display_row_3,Measurement shown on display row 3,UINT16,1,,1,0,,Read/write,"0 = No value displayed; 1 = Differential pressure; 2 = HC2A humidity; 3 = HC2A or Pt100 temperature; 4 = HC2A calculation; 5 = Analog input; 6 = Ambient pressure; 7 = Flow (flow option only); 8 = Volume flow (flow option only); 9 = Flow duct area (row 4 only, flow option)"
+Holding register,"FC03 read / FC06, FC16 write",44604,44'605,444605,display_row_4,Measurement shown on display row 4,UINT16,1,,1,0,,Read/write,"0 = No value displayed; 1 = Differential pressure; 2 = HC2A humidity; 3 = HC2A or Pt100 temperature; 4 = HC2A calculation; 5 = Analog input; 6 = Ambient pressure; 7 = Flow (flow option only); 8 = Volume flow (flow option only); 9 = Flow duct area (row 4 only, flow option)"
+Holding register,"FC03 read / FC06, FC16 write",44605,44'606,444606,pixel_color,Display colour bits for pixel color,BITMAP16,1,,1,0,,Read/write,bit red/green/blue = Colour bits; the document gives no bit positions
+Holding register,"FC03 read / FC06, FC16 write",44606,44'607,444607,pixel_color_alarm,Display colour bits for pixel color alarm,BITMAP16,1,,1,0,,Read/write,bit red/green/blue = Colour bits; the document gives no bit positions
+Holding register,"FC03 read / FC06, FC16 write",44607,44'608,444608,pixel_color_pre_alarm,Display colour bits for pixel color pre alarm,BITMAP16,1,,1,0,,Read/write,bit red/green/blue = Colour bits; the document gives no bit positions
+Holding register,"FC03 read / FC06, FC16 write",44608,44'609,444609,pixel_color_background,Display colour bits for pixel color background,BITMAP16,1,,1,0,,Read/write,bit red/green/blue = Colour bits; the document gives no bit positions
+Holding register,"FC03 read / FC06, FC16 write",44609,44'610,444610,display_brightness,Display brightness in ten percent steps,UINT16,1,,1,0,,Read/write,0 = 20%; 1 = 30%; 2 = 40%; 3 = 50%; 4 = 60%; 5 = 70%; 6 = 80%; 7 = 90%; 8 = 100%
+Holding register,"FC03 read / FC06, FC16 write",44700,44'701,444701,alarm_bits,Which measurements have their alarm enabled,BITMAP16,1,,1,0,,Read/write,bit 0 = Differential pressure; bit 1 = HC2A humidity; bit 2 = HC2A or Pt100 temperature; bit 3 = HC2A calculation; bit 4 = Analog input; bit 5 = Flow (flow option only); bit 6 = Volume flow (flow option only)
+Holding register,"FC03 read / FC06, FC16 write",44701,44'702,444702,alarm_differential_pressure_low,Alarm value differential pressure low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44703,44'704,444704,alarm_differential_pressure_high,Alarm value differential pressure high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44705,44'706,444706,alarm_differential_pressure_hysteresis,"Alarm hysteresis for differential pressure, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44707,44'708,444708,alarm_differential_pressure_pre_alarm_low,Pre-alarm value differential pressure low; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44709,44'710,444710,alarm_differential_pressure_pre_alarm_high,Pre-alarm value differential pressure high; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44711,44'712,444712,alarm_humidity_low,Alarm value humidity low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44713,44'714,444714,alarm_humidity_high,Alarm value humidity high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44715,44'716,444716,alarm_humidity_hysteresis,"Alarm hysteresis for humidity, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44717,44'718,444718,alarm_humidity_pre_alarm_low,Pre-alarm value humidity low; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44719,44'720,444720,alarm_humidity_pre_alarm_high,Pre-alarm value humidity high; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44721,44'722,444722,alarm_temperature_low,Alarm value temperature low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44723,44'724,444724,alarm_temperature_high,Alarm value temperature high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44725,44'726,444726,alarm_temperature_hysteresis,"Alarm hysteresis for temperature, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44727,44'728,444728,alarm_temperature_pre_alarm_low,Pre-alarm value temperature low; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44729,44'730,444730,alarm_temperature_pre_alarm_high,Pre-alarm value temperature high; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44731,44'732,444732,alarm_calculation_low,Alarm value calculation low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44733,44'734,444734,alarm_calculation_high,Alarm value calculation high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44735,44'736,444736,alarm_calculation_hysteresis,"Alarm hysteresis for calculation, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44737,44'738,444738,alarm_calculation_pre_alarm_low,Pre-alarm value calculation low; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44739,44'740,444740,alarm_calculation_pre_alarm_high,Pre-alarm value calculation high; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44741,44'742,444742,alarm_analog_input_low,Alarm value analog input low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44743,44'744,444744,alarm_analog_input_high,Alarm value analog input high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44745,44'746,444746,alarm_analog_input_hysteresis,"Alarm hysteresis for analog input, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44747,44'748,444748,alarm_analog_input_pre_alarm_low,Pre-alarm value analog input low; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44749,44'750,444750,alarm_analog_input_pre_alarm_high,Pre-alarm value analog input high; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44751,44'752,444752,alarm_flow_low,Alarm value flow low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44753,44'754,444754,alarm_flow_high,Alarm value flow high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44755,44'756,444756,alarm_flow_hysteresis,"Alarm hysteresis for flow, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44757,44'758,444758,alarm_flow_pre_alarm_low,Pre-alarm value flow low; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44759,44'760,444760,alarm_flow_pre_alarm_high,Pre-alarm value flow high; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44761,44'762,444762,alarm_volume_flow_low,Alarm value volume flow low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44763,44'764,444764,alarm_volume_flow_high,Alarm value volume flow high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44765,44'766,444766,alarm_volume_flow_hysteresis,"Alarm hysteresis for volume flow, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44767,44'768,444768,alarm_volume_flow_pre_alarm_low,Pre-alarm value volume flow low; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44769,44'770,444770,alarm_volume_flow_pre_alarm_high,Pre-alarm value volume flow high; no hysteresis,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44800,44'801,444801,relay_alarm_level_differential_pressure,Which differential pressure alarm drives the relay,UINT16,1,,1,0,,Read/write,0 = Off; 1 = Low alarm; 2 = High alarm; 3 = Low or high
+Holding register,"FC03 read / FC06, FC16 write",44801,44'802,444802,relay_alarm_level_humidity,Which humidity alarm drives the relay,UINT16,1,,1,0,,Read/write,0 = Off; 1 = Low alarm; 2 = High alarm; 3 = Low or high
+Holding register,"FC03 read / FC06, FC16 write",44802,44'803,444803,relay_alarm_level_temperature,Which temperature alarm drives the relay,UINT16,1,,1,0,,Read/write,0 = Off; 1 = Low alarm; 2 = High alarm; 3 = Low or high
+Holding register,"FC03 read / FC06, FC16 write",44803,44'804,444804,relay_alarm_level_calculation,Which calculation alarm drives the relay,UINT16,1,,1,0,,Read/write,0 = Off; 1 = Low alarm; 2 = High alarm; 3 = Low or high
+Holding register,"FC03 read / FC06, FC16 write",44804,44'805,444805,relay_alarm_level_analog_input,Which analog input alarm drives the relay,UINT16,1,,1,0,,Read/write,0 = Off; 1 = Low alarm; 2 = High alarm; 3 = Low or high
+Holding register,"FC03 read / FC06, FC16 write",44805,44'806,444806,relay_alarm_level_flow,Which flow alarm drives the relay,UINT16,1,,1,0,,Read/write,0 = Off; 1 = Low alarm; 2 = High alarm; 3 = Low or high
+Holding register,"FC03 read / FC06, FC16 write",44806,44'807,444807,relay_alarm_level_volume_flow,Which volume flow alarm drives the relay,UINT16,1,,1,0,,Read/write,0 = Off; 1 = Low alarm; 2 = High alarm; 3 = Low or high
+Holding register,"FC03 read / FC06, FC16 write",44807,44'808,444808,relay_alarm_off,When the relay de-energizes after an alarm,UINT16,1,,1,0,,Read/write,0 = Alarm never ends; de-energize manually; 1 = Off when alarm ends; 2 = Off after timeout; 3 = Off after alarm ends or after timeout
+Holding register,"FC03 read / FC06, FC16 write",44808,44'809,444809,relay_on_delay,"Delay before the relay energizes, 0 to 65536 s",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44809,44'810,444810,relay_alarm_time,"Maximal alarm time for the relay, 0 to 65536 s",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44810,44'811,444811,relay_mute,Allows the alarm to be muted for the mute time,UINT16,1,,1,0,,Read/write,0 = Off; 1 = On
+Holding register,"FC03 read / FC06, FC16 write",44811,44'812,444812,relay_mute_time,"Mute time, 0 to 65536 s",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44900,44'901,444901,analog_input_bits,Analog input option bits,BITMAP16,1,,1,0,,Read/write,bit 0 = Auto unit: use V or mA when the unit string is empty
+Holding register,"FC03 read / FC06, FC16 write",44901,44'902,444902,analog_input_type_setting,Analog input signal type; mirrors 40'002,UINT16,1,,1,0,,Read/write,0 = Voltage (0 to 10 V); 1 = Current (0 to 24 mA)
+Holding register,"FC03 read / FC06, FC16 write",44902,44'903,444903,analog_input_range_low,Analog input range low level,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44904,44'905,444905,analog_input_range_high,Analog input range high level,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44906,44'907,444907,analog_input_scale_low,Processing range value mapped to the input low level,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44908,44'909,444909,analog_input_scale_high,Processing range value mapped to the input high level,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",45000,45'001,445001,flow_bits,Flow measurement option bits,BITMAP16,1,,1,0,,Read/write,"bit 0 = Flow measurement: 0 = off, 1 = on"
+Holding register,"FC03 read / FC06, FC16 write",45001,45'002,445002,flow_duct_area,Duct area used to calculate volume flow,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",45003,45'004,445004,flow_kl_factor,KL factor used to calculate volume flow,FLOAT32,2,ABCD,1,0,,Read/write,

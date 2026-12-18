@@ -1,0 +1,19 @@
+﻿"# Pavone Sistemi DAT 200 serial and fieldbus weight transmitter (Modbus RTU, Modbus TCP option) Modbus register map - easymodbus.com - source: https://www.pavonesistemi.com/app_data/docs/products/manuals/dat_200_ethercat_technical_manual_en.pdf"
+Table,Function codes,Wire address (0-based),Documented address,Modicon,Name,Description,Data type,Registers,Word order,Scale,Offset,Units,Access,Values / bits
+Holding register,"FC03 read / FC06, FC16 write",0,40001,40001,Status Register,Weight status flags; table A.,BITMAP16,1,,1,0,,Read,bit 0 = Centre of zero; bit 1 = Stable weight; bit 2 = Zero band; bit 3 = Tare entered; bit 4 = Underload; bit 5 = Overload; bit 6 = Wrong weight; bit 7 = Not calibrated; bit 9 = Memory flag: a changed register still needs command 0x0020
+Holding register,"FC03 read / FC06, FC16 write",1,40002,40002,Gross weight,Gross weight in divisions; most significant word first.,INT32,2,ABCD,1,0,divisions,Read,
+Holding register,"FC03 read / FC06, FC16 write",3,40004,40004,Net weight,Net weight in divisions; most significant word first.,INT32,2,ABCD,1,0,divisions,Read,
+Holding register,"FC03 read / FC06, FC16 write",5,40006,40006,Peak,Highest gross weight since the last peak reset.,INT32,2,ABCD,1,0,divisions,Read,
+Holding register,"FC03 read / FC06, FC16 write",500,40501,40501,Data Register,Argument for the command register; write it first or together.,INT32,2,ABCD,1,0,,Write,
+Holding register,"FC03 read / FC06, FC16 write",502,40503,40503,Command Register,"Zero, self-calibration, calibration, memory save and write unlock.",UINT16,1,,1,0,,Write,"1 = Semiautomatic zero (0x0001); 2 = Self-calibration (0x0002); 3 = Peak reset (0x0003); 16 = Calibration of the weight zero (0x0010); 17 = Calibration of the full weight scale, sample weight in the data register (0x0011); 32 = Saving the data in the permanent memory (0x0020); 32767 = Direct access to memory, opens the write area (0x7FFF)"
+Holding register,"FC03 read / FC06, FC16 write",1000,41001,41001,Load cell capacity,Sum of the rated loads of the connected load cells.,INT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1002,41003,41003,Load cell Sensitivity,Average load-cell sensitivity for theoretical calibration.,UINT16,1,,1,0,uV/V,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1003,41004,41004,Weight division value,"Index into the division-value table, 0 to 17; table C.",UINT16,1,,1,0,,Read/write,0 = 0.0001; 1 = 0.0002; 2 = 0.0005; 3 = 0.001; 4 = 0.002; 5 = 0.005; 6 = 0.01; 7 = 0.02; 8 = 0.05; 9 = 0.1; 10 = 0.2; 11 = 0.5; 12 = 1; 13 = 2; 14 = 5; 15 = 10; 16 = 20; 17 = 50
+Holding register,"FC03 read / FC06, FC16 write",1100,41101,41101,Weight filter factor,Digital filter strength.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1101,41102,41102,Weight stability factor,Motion-detection setting.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1102,41103,41103,Auto-zero at power ON,"Power-on auto-zero window, over two registers.",INT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1104,41105,41105,Zero tracking factor,Zero-tracking setting.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1105,41106,41106,Zero band,Window that sets the zero-band status bit.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1106,41107,41107,Weight Delta,Weight change needed before a new value is taken.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1999,42000,42000,Monitor register (write),Loopback test register; the value is copied to 42100.,UINT16,1,,1,0,,Write,
+Holding register,"FC03 read / FC06, FC16 write",2099,42100,42100,Monitor register (read),Copy of the value written to 42000.,UINT16,1,,1,0,,Read,

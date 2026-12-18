@@ -1,0 +1,258 @@
+{
+ "manufacturer": "Kron Instrumentos Eletricos",
+ "manufacturer_slug": "kron",
+ "transport": [
+  "RTU"
+ ],
+ "defaults": {
+  "unit_id": null,
+  "baud": 9600,
+  "parity": "none",
+  "data_bits": 8,
+  "stop_bits": 1,
+  "tcp_port": null
+ },
+ "addressing": {
+  "convention": "Modicon",
+  "note": "Proved from the document's own worked frames. Input registers: \"o registro 30015 (decimal) e transmitido como 0x000E (hexadecimal): 30015 = 00015 = 00014 = 0x000E hexadecimal\". Holding registers, function 16: \"40001 = 0001 = (0001 - 1) = 0000 = 0x0000 hexadecimal\". Kron prints 4-digit-plus-indicator numbers (40.001, 30.027, 10.001). The wire address is the printed number with the leading indicator digit removed, minus 1. Both halves of a 32-bit value are listed, so 30.027, 30.028 is one float at wire address 26."
+ },
+ "default_word_order": "DCBA",
+ "firmware": "Report Slave ID Kron returns the firmware version, 0x0A (V1.0) to 0xFF (V25.5).",
+ "source": {
+  "title": "Protocolo MODBUS - Familia iKron",
+  "doc_number": null,
+  "revision_date": "2021-08 (rev. 2.0)",
+  "url": "https://kron.com.br/wp-content/uploads/2020/02/iKron-CC-e-CA-Manual-Protocolo-Modbus.pdf",
+  "unofficial": false,
+  "pages": "pp. 2-3 (holding registers per model), pp. 5-7 (input registers per model, worked frame), p. 8 (slave ID codes)"
+ },
+ "notes": [
+  "This is a family document: each model answers at only one or two of these addresses. 40.001, 40.002 is TP on the AC voltmeter, the 50 V, 150 V and 300 V DC voltmeters, the wattmeter and the varmeter; FM (multiplication factor) on the DC voltmeter; IE (start of scale) on the 4-20 mA sensor; and FE (full scale) on the 0-60 mV, -60 to +60 mV, 0-20 mA, 0-10 V, -10 to +10 V, 4-12-20 mA and -20 to +20 mA sensors. 40.003, 40.004 is TC on the AC ammeter, the wattmeter and the varmeter, and FE on the 4-20 mA sensor.",
+  "Input registers by model: 30.015 frequency meter; 30.017 AC voltmeter, DC voltmeter and the 50 V, 150 V and 300 V DC voltmeters; 30.023 AC ammeter; 30.029 wattmeter; 30.035 varmeter; 30.047 cos-phi meter; 30.101 the 0-60 mV, -60 to +60 mV, 0-10 V and -10 to +10 V sensors; 30.103 the 4-20 mA, 0-20 mA and 4-12-20 mA sensors. The obsolete multifunction indicators combine several of these.",
+  "Every IEEE-754 value leaves the instrument with its four bytes fully reversed (DCBA), not merely word-swapped. The documents print the order as \"F2, F1, F0, EXP\" and the read example answers 0x00 0x00 0x70 0x42 for 60.00 Hz, whose big-endian encoding is 0x42 0x70 0x00 0x00. This document prints no 42.901 register, so on the iKron line the order is not configurable over Modbus.",
+  "Only functions 3, 4 and 16 are implemented. Function 6 (Preset Single Register) is explicitly not supported, so even a change to a single constant goes through function 16, and there is no broadcast address 0.",
+  "The wattmeter, the varmeter and the multifunction indicator expose their holding registers read-only over Modbus; TP and TC on those models can only be changed from the front panel. All other models accept writes.",
+  "Baud rate and character format are fixed at 9600 8N1 and cannot be changed, and the Modbus address can only be set from the front panel - not over RS-485.",
+  "There is no serial-number register on these instruments.",
+  "On several models two quantities cannot be fetched in one frame even when their registers are adjacent: the document states that frequency (30.015, 30.016) and voltage (30.017, 30.018) must be read in separate requests.",
+  "Report Slave ID Kron must be addressed to a specific slave on this line, unlike other Kron platforms where it can be broadcast.",
+  "The special-code table in section 5 and the slave-ID table in section 10 disagree: section 5 lists 0x07 as the 4-20 mA sensor and 0x0B as the 0-20 mA sensor, while section 10 lists 0x07 as 0-20 mA and 0x0B as 0-20 mA again. Section 5 also omits the 300 V DC voltmeter (0x19) that section 7.16 and section 10 both include."
+ ],
+ "integration": {
+  "summary": "Modbus RTU at a fixed 9600 8N1. Identify the model first with Report Slave ID Kron (0x76, addressed), then read the one input-register pair that model serves with function 4 and decode it as DCBA.",
+  "minimum_registers": [
+   {
+    "table": "input_register",
+    "address": 16,
+    "why": "Voltage on any voltmeter model, printed 30.017"
+   },
+   {
+    "table": "input_register",
+    "address": 22,
+    "why": "Current on the AC ammeter, printed 30.023"
+   },
+   {
+    "table": "input_register",
+    "address": 102,
+    "why": "Sensor output on the mA input models, printed 30.103"
+   }
+  ],
+  "enable": null,
+  "watchdog": null,
+  "quirks": [
+   "One map for about twenty models; most addresses do not exist on a given box.",
+   "Floats are fully byte-reversed (DCBA) and the order cannot be changed.",
+   "Function 6 is not implemented; all writes go through function 16.",
+   "9600 8N1 is fixed, and the Modbus address is front-panel only."
+  ],
+  "setup": "Set the Modbus address (1-247) from the front panel. Nothing about the serial port is settable over Modbus.",
+  "gotchas": [
+   "Drop the leading indicator digit and subtract 1; 30.015 is wire address 14.",
+   "Adjacent quantities may still need separate frames on the same instrument.",
+   "The wattmeter, varmeter and multifunction models reject writes to TP and TC."
+  ]
+ },
+ "verified": {
+  "date": "2026-12-18",
+  "method": "Authored from Kron's own PDF on kron.com.br, extracted with pdftotext -table. The addressing base was taken from the document's two worked frames - 30015 -> 0x000E for function 4 and 40001 -> 0x0000 for function 16 - not assumed from the 40001-style numbering. The word order was taken from the read example, whose answer 0x00007042 decodes to 60 Hz only with all four bytes reversed, and from the write example, which sends 1500.0 as 0x0080BB44; this document carries no 42.901 register, so the order is stated as fixed rather than defaulted. The per-model holding registers come from seventeen separate one-row tables (sections 7.1 to 7.17) and the per-model input registers from twenty more (sections 9.1 to 9.20); because the same addresses recur across models they are recorded once each with the model list in the notes, rather than duplicated per model. NOT verified: no device was polled; the conflict between the two special-code tables was not resolved, and no model was confirmed to use 40.003 as FE other than the 4-20 mA sensor; the Report Slave ID and request frames are drawn as images the text extractor cannot read."
+ },
+ "registers": [
+  {
+   "table": "holding_register",
+   "address": 0,
+   "documented": "40.001, 40.002",
+   "name": "HR1",
+   "description": "TP, FM, FE or IE depending on model; see notes",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "RW",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "holding_register",
+   "address": 2,
+   "documented": "40.003, 40.004",
+   "name": "HR3",
+   "description": "TC on the ammeter and wattmeter range, FE on the 4-20 mA sensor",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "RW",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 14,
+   "documented": "30.015, 30.016",
+   "name": "FREQ",
+   "description": "Frequency, on frequency-meter and multifunction models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "Hz",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 16,
+   "documented": "30.017, 30.018",
+   "name": "U",
+   "description": "Voltage, on the AC and DC voltmeter models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "V",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 22,
+   "documented": "30.023, 30.024",
+   "name": "I",
+   "description": "Current, on the AC ammeter and multifunction models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "A",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 28,
+   "documented": "30.029, 30.030",
+   "name": "P",
+   "description": "Active power, on the wattmeter and multifunction models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "W",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 34,
+   "documented": "30.035, 30.036",
+   "name": "Q",
+   "description": "Reactive power, on the varmeter and multifunction models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "var",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 46,
+   "documented": "30.047, 30.048",
+   "name": "FP",
+   "description": "Power factor, on the cos-phi meter and multifunction models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 100,
+   "documented": "30.101, 30.102",
+   "name": "SENSOR_V",
+   "description": "Sensor output value on the mV and V input models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": null
+  },
+  {
+   "table": "input_register",
+   "address": 102,
+   "documented": "30.103, 30.104",
+   "name": "SENSOR_I",
+   "description": "Sensor output value on the mA input models",
+   "data_type": "FLOAT32",
+   "length": null,
+   "word_order": "DCBA",
+   "scale": 1,
+   "scale_factor_ref": null,
+   "units": "",
+   "access": "R",
+   "values": null,
+   "bits": null
+  }
+ ],
+ "model": "Kron iKron family AC and DC panel meters and sensor transducers (Modbus RTU)",
+ "model_slug": "ikron-panel-meters",
+ "short_model": "iKron family",
+ "aliases": [
+  "iKron",
+  "Ikron",
+  "iKron CC",
+  "iKron CA",
+  "iKron AC",
+  "iKron DC",
+  "Voltimetro iKron",
+  "Amperimetro iKron",
+  "Wattimetro iKron"
+ ],
+ "equipment_type": "Panel meter (single-quantity indicators and sensor transducers)",
+ "summary": "The iKron range is Kron's family of single-quantity panel indicators and sensor transducers - AC and DC voltmeters, an AC ammeter, a frequency meter, wattmeter, varmeter, cos-phi meter and a set of mV, V and mA input sensors. Every model shares one register map borrowed from the Mult-K range, so each reads its own quantity from a fixed pair of input registers and, where it has constants at all, programmes them at 40.001 or 40.003. Which register a given box answers at depends on what it is.",
+ "applies_to": "The whole iKron line; document \"Protocolo MODBUS - Familia iKron\" revision 2.0, August 2021. Device code 0xE0 with a per-model special code (0x01 AC voltmeter, 0x02 DC voltmeter, 0x03 frequency meter, 0x04 AC ammeter, 0x05 multifunction, 0x06 0-60 mV sensor, 0x07 4-20 mA sensor, 0x08 wattmeter, 0x09 varmeter, 0x0A cos-phi meter, 0x0B 0-20 mA sensor, 0x0C -60 to +60 mV, 0x0D 0-10 V, 0x0E -10 to +10 V, 0x10 4-12-20 mA, 0x14 -20 to +20 mA, 0x17 50 V DC, 0x18 150 V DC, 0x19 300 V DC). The frequency meter and cos-phi meter have no holding registers at all."
+}

@@ -1,0 +1,221 @@
+﻿# Rotronic CRP5 clean room panel (Modbus RTU and Modbus TCP) Modbus register map - easymodbus.com - source: https://www.rotronic.com/pub/media/productattachments/files/e/-/e-m-crp5-modbus-v1_03_1.pdf
+Table,Function codes,Wire address (0-based),Documented address,Modicon,Name,Description,Data type,Registers,Word order,Scale,Offset,Units,Access,Values / bits
+Coil,"FC01 read / FC05, FC15 write",0,1,00001,relay_1,State of relay 1; read it or switch it on and off,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",1,2,00002,relay_2,State of relay 2; read it or switch it on and off,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",2,3,00003,relay_3,State of relay 3; read it or switch it on and off,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",3,4,00004,relay_4,State of relay 4; read it or switch it on and off,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",4,5,00005,relay_5,State of relay 5; read it or switch it on and off,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",5,6,00006,relay_6,State of relay 6; read it or switch it on and off,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",8,9,00009,valve_a,State of valve A (Zero+); read or switch it,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",9,10,00010,valve_b,State of valve B (Zero-); read or switch it,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",10,11,00011,valve_c,State of valve C (Front+); read or switch it,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",11,12,00012,valve_d,State of valve D (Front-); read or switch it,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",16,17,00017,external_maintenance,External maintenance mode for cleaning or calibration,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",17,18,00018,calibration_back_access,Calibration access on the back pressure input,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",18,19,00019,calibration_front_access,Calibration access on the front pressure input,BIT,1,,1,0,,Read/write,
+Coil,"FC01 read / FC05, FC15 write",24,25,00025,differential_pressure_zero_adjust,Zero adjust the differential pressure sensor; takes about 15 seconds,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",25,26,00026,differential_pressure_gain_adjust,Set the differential pressure gain from the reference value,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",26,27,00027,differential_pressure_reset_adjustment,Reset differential pressure gain to 1.0 and offset to 0.0,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",27,28,00028,acquire_humidity_data,Acquire a humidity reference value; up to 99 can be acquired,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",28,29,00029,delete_acquired_humidity_data,Delete all acquired humidity reference values,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",29,30,00030,adjust_acquired_humidity_data,Send the acquired humidity data to the probe,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",30,31,00031,adjust_temperature_data,Send the reference temperature to the temperature sensor,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",32,33,00033,reset_device,Restart the device; communication is lost,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",33,34,00034,store_device_settings,Store the current settings into FLASH,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",34,35,00035,restore_all_device_settings,Restore the factory settings from FLASH,BIT,1,,1,0,,Write,
+Coil,"FC01 read / FC05, FC15 write",35,36,00036,restore_device_settings_without_ethernet_data,Restore factory settings but keep the Ethernet settings,BIT,1,,1,0,,Write,
+Discrete input,FC02 read,10000,10'001,110001,digital_input_1,State of digital input 1; updated every second,BIT,1,,1,0,,Read,
+Discrete input,FC02 read,10001,10'001 bit 1 (table marks 10'002 Reserved),110002,digital_input_2,State of digital input 2; see the note on this pair,BIT,1,,1,0,,Read,
+Input register,FC04 read,30000,30'001,330001,serial_number,Serial number of the CRP5,UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,30002,30'003,330003,serial_number_probe,Serial number of the CRP5 probe,UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,30004,30'005,330005,device_name,"Device name, twelve ASCII characters",STRING[12],6,,1,0,,Read,
+Input register,FC04 read,30010,30'011,330011,differential_pressure_sensor_type,Fitted differential pressure sensor range,UINT16,1,,1,0,,Read,0 = +/-10 Pa; 1 = +/-25 Pa; 2 = +/-50 Pa; 3 = +/-100 Pa; 4 = +/-250 Pa; 5 = +/-500 Pa; 6 = +/-50 Pa (second source supplier); 7 = +/-100 Pa (second source supplier); 8 = +/-250 Pa (second source supplier)
+Input register,FC04 read,30011,30'012,330012,hardware_version,Hardware version,UINT16,1,,1,0,,Read,
+Input register,FC04 read,30012,30'013,330013,production_date,"Production date, Unix time UTC in seconds",UINT32,2,ABCD,1,0,s,Read,
+Input register,FC04 read,30016,30'017,330017,state_of_reset,Internal use only,UINT16,1,,1,0,,Read,
+Input register,FC04 read,30017,30'018,330018,state_of_initialization,Internal use only,UINT16,1,,1,0,,Read,
+Input register,FC04 read,30018,30'019,330019,state_of_alarms,Active sensor alarms; 1 means alarm on,BITMAP16,1,,1,0,,Read,bit 0 = Alarm differential pressure high; bit 1 = Alarm differential pressure low; bit 2 = Alarm humidity high; bit 3 = Alarm humidity low; bit 4 = Alarm temperature high; bit 5 = Alarm temperature low; bit 6 = Alarm calculation high; bit 7 = Alarm calculation low; bit 8 = Alarm analog input 1 high; bit 9 = Alarm analog input 1 low; bit 10 = Alarm analog input 2 high; bit 11 = Alarm analog input 2 low; bit 12 = Alarm digital input 1; bit 13 = Alarm digital input 2
+Input register,FC04 read,30019,30'020,330020,state_of_other_alarms,Maintenance and calibration access states,BITMAP16,1,,1,0,,Read,bit 0 = Internal use only; bit 1 = Internal use only; bit 8 = Missing probe maintenance; bit 9 = Internal maintenance; bit 10 = External maintenance; bit 11 = Calibration back access; bit 12 = Calibration front access
+Input register,FC04 read,30020,30'021,330021,state_of_relays_and_valves,Relay and valve states,BITMAP16,1,,1,0,,Read,bit 0 = Relay 1; bit 1 = Relay 2; bit 2 = Relay 3; bit 3 = Relay 4; bit 4 = Relay 5; bit 5 = Relay 6; bit 8 = Valve A; bit 9 = Valve B; bit 10 = Valve C; bit 11 = Valve D
+Input register,FC04 read,31000,31'001,331001,humidity,Current humidity value,FLOAT32,2,ABCD,1,0,%rh,Read,
+Input register,FC04 read,31002,31'003,331003,temperature,Current temperature value,FLOAT32,2,ABCD,1,0,degC,Read,
+Input register,FC04 read,31004,31'005,331005,differential_pressure,Current differential pressure value,FLOAT32,2,ABCD,1,0,Pa,Read,
+Input register,FC04 read,31006,31'007,331007,calculation,Current calculated value; unit depends on the calculation,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31008,31'009,331009,analog_input_1,Current analog input 1 value in the selected unit,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31010,31'011,331011,analog_input_2,Current analog input 2 value in the selected unit,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31012,31'013,331013,digital_input_1,Current digital input 1 value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31014,31'015,331015,digital_input_2,Current digital input 2 value,FLOAT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,31016,31'017,331017,ambient_pressure,Current ambient pressure value,FLOAT32,2,ABCD,1,0,hPa,Read,
+Input register,FC04 read,31018,31'019,331019,internal_temperature,Current internal temperature value,FLOAT32,2,ABCD,1,0,degC,Read,
+Input register,FC04 read,32000,32'001,332001,humidity_int,"Current humidity value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42000",0,%rh,Read,
+Input register,FC04 read,32001,32'002,332002,temperature_int,"Current temperature value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42001",0,degC,Read,
+Input register,FC04 read,32002,32'003,332003,differential_pressure_int,"Current differential pressure value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42002",0,Pa,Read,
+Input register,FC04 read,32003,32'004,332004,calculation_int,"Current calculated value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42003",0,,Read,
+Input register,FC04 read,32004,32'005,332005,analog_input_1_int,"Current analog input 1 value in the selected unit, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42004",0,,Read,
+Input register,FC04 read,32005,32'006,332006,analog_input_2_int,"Current analog input 2 value in the selected unit, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42005",0,,Read,
+Input register,FC04 read,32006,32'007,332007,digital_input_1_int,"Current digital input 1 value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42006",0,,Read,
+Input register,FC04 read,32007,32'008,332008,digital_input_2_int,"Current digital input 2 value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42007",0,,Read,
+Input register,FC04 read,32008,32'009,332009,ambient_pressure_int,"Current ambient pressure value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42008",0,hPa,Read,
+Input register,FC04 read,32009,32'010,332010,internal_temperature_int,"Current internal temperature value, scaled to 16 bits",INT16,1,,"x 10^SF, SF at holding register 42009",0,degC,Read,
+Input register,FC04 read,33000,33'001,333001,fda_date_fw_update,"FDA date of the firmware update, Unix time UTC",UINT32,2,ABCD,1,0,s,Read,
+Input register,FC04 read,33002,33'003,333003,fda_id_fw_update,FDA identifier of the firmware update,UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,33004,33'005,333005,fda_date_diffp_adjust_rag,"FDA date of the differential pressure adjust (RAG), Unix time UTC",UINT32,2,ABCD,1,0,s,Read,
+Input register,FC04 read,33006,33'007,333007,fda_id_diffp_adjust_rag,FDA identifier of the differential pressure adjust (RAG),UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,33008,33'009,333009,fda_date_diffp_adjust_user,"FDA date of the differential pressure adjust (user), Unix time UTC",UINT32,2,ABCD,1,0,s,Read,
+Input register,FC04 read,33010,33'011,333011,fda_id_diffp_adjust_user,FDA identifier of the differential pressure adjust (user),UINT32,2,ABCD,1,0,,Read,
+Input register,FC04 read,33012,33'013,333013,fda_date_properties,"FDA date of the device properties, Unix time UTC",UINT32,2,ABCD,1,0,s,Read,
+Input register,FC04 read,33014,33'015,333015,fda_id_properties,FDA identifier of the device properties,UINT32,2,ABCD,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",40000,40'001,440001,calculation_type,Psychrometric calculation shown on display row 4,UINT16,1,,1,0,,Read/write,0 = Dew Point; 1 = Frost Point; 2 = Wet Bulb Temperature; 3 = Enthalpy; 4 = Vapour Concentration; 5 = Specific Humidity; 6 = Mixing Ratio; 7 = Saturation Vapour Concentration; 8 = Vapour Partial Pressure; 9 = Vapour Saturation Pressure
+Holding register,"FC03 read / FC06, FC16 write",40001,40'002,440002,analog_input_1_type,Analog input 1 signal type; needs a restart,UINT16,1,,1,0,,Read/write,0 = Voltage input; 1 = Current input (120 ohm)
+Holding register,"FC03 read / FC06, FC16 write",41000,41'001,441001,unit_temperature,Display unit for temperature and temperature-like calculations,UINT16,1,,1,0,,Read/write,0 = degC; 1 = degF
+Holding register,"FC03 read / FC06, FC16 write",41001,41'002,441002,unit_differential_pressure,Display unit for differential pressure,UINT16,1,,1,0,,Read/write,0 = Pa; 1 = inH2O; 2 = mpsi; 3 = mbar; 4 = mmHg; 5 = mmH2O; 6 = Torr; 7 = g/cm2
+Holding register,"FC03 read / FC06, FC16 write",41002,40'003 (sic; 41'003 in sequence),441003,unit_ambient_pressure,Display unit for ambient and vapour pressure,UINT16,1,,1,0,,Read/write,0 = hPa; 1 = inHg; 2 = psi
+Holding register,"FC03 read / FC06, FC16 write",41003,41'004,441004,unit_enthalpy,Display unit for enthalpy,UINT16,1,,1,0,,Read/write,0 = kJ/kg; 1 = BTI/lb
+Holding register,"FC03 read / FC06, FC16 write",41004,41'005,441005,unit_vapour_concentration,Display unit for vapour concentration,UINT16,1,,1,0,,Read/write,0 = g/m3; 1 = g/ft3
+Holding register,"FC03 read / FC06, FC16 write",41005,41'006,441006,unit_weight,Display unit for specific humidity and mixing ratio,UINT16,1,,1,0,,Read/write,0 = g/kg; 1 = gr/lb
+Holding register,"FC03 read / FC06, FC16 write",41008,41'009,441009,unit_humidity,Humidity unit; fixed to %rh and cannot be changed,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",41009,41'010,441010,unit_analog_input_1_string,"Analog input 1 unit, four characters",STRING[4],2,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",41011,41'012,441012,unit_analog_input_2_string,"Analog input 2 unit, four characters",STRING[4],2,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42000,42'001,442001,scaling_humidity,"Float to integer scaling factor for humidity, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42001,42'002,442002,scaling_temperature,"Float to integer scaling factor for temperature, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42002,42'003,442003,scaling_differential_pressure,"Float to integer scaling factor for differential pressure, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42003,42'004,442004,scaling_calculation,"Float to integer scaling factor for calculation, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42004,42'005,442005,scaling_analog_input_1,"Float to integer scaling factor for analog input 1, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42005,42'006,442006,scaling_analog_input_2,"Float to integer scaling factor for analog input 2, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42006,42'007,442007,scaling_digital_input_1,"Float to integer scaling factor for digital input 1, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42007,42'008,442008,scaling_digital_input_2,"Float to integer scaling factor for digital input 2, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42008,42'009,442009,scaling_ambient_pressure,"Float to integer scaling factor for ambient pressure, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",42009,42'010,442010,scaling_internal_temperature,"Float to integer scaling factor for internal temperature, 1 to 1000",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44000,44'001,444001,reference_value_humidity,Reference value for the humidity adjustment,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44002,44'003,444003,reference_value_temperature,Reference value for the temperature adjustment,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44004,44'005,444005,reference_value_differential_pressure,Reference value for the differential pressure adjustment,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44100,44'101,444101,device_bits,Device option bits,BITMAP16,1,,1,0,,Read/write,bit 0 = Trend enable (off/on)
+Holding register,"FC03 read / FC06, FC16 write",44101,44'102,444102,measurement_interval,Measurement interval; fixed to one second,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44102,44'103,444103,logging_interval,Logging interval; not yet implemented,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44103,44'104,444104,differential_pressure_filter,"Differential pressure low-pass filter, average of the last 0 to 10 measurements",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44104,44'105,444105,device_protection,Blocks writes to FLASH while set to 171,UINT16,1,,1,0,,Read/write,171 = Device write protection ON; other = Device write protection OFF
+Holding register,"FC03 read / FC06, FC16 write",44105,40'106 (sic; 44'106 in sequence),444106,calculation_select,Same selection as Calculation Type at 40'001,UINT16,1,,1,0,,Read/write,0 = Dew Point; 1 = Frost Point; 2 = Wet Bulb Temperature; 3 = Enthalpy; 4 = Vapour Concentration; 5 = Specific Humidity; 6 = Mixing Ratio; 7 = Saturation Vapour Concentration; 8 = Vapour Partial Pressure; 9 = Vapour Saturation Pressure
+Holding register,"FC03 read / FC06, FC16 write",44106,44'107,444107,rs485_address,"RS485 address, 0 to 63; the Modbus address is this plus one",UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44107,44'108,444108,modbus_operation_mode,Byte and word order for 32-bit values,UINT16,1,,1,0,,Read/write,0 = Modbus Word Swap; 1 = Modbus Byte Swap; 2 = Modbus Byte Word Swap; 3 = Modbus No Change
+Holding register,"FC03 read / FC06, FC16 write",44108,44'109,444109,valve_bits,Valve option bits; not yet implemented,BITMAP16,1,,1,0,,Read/write,"bit 0-15 = Not yet implemented, undefined"
+Holding register,"FC03 read / FC06, FC16 write",44109,44'110,444110,offset_adjust_repeat_time,"Automatic differential pressure zero adjust interval, in minutes",UINT32,2,ABCD,1,0,min,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44111,44'112,444112,switch_bits,Switch option bits; not yet implemented,BITMAP16,1,,1,0,,Read/write,"bit 0-15 = Not yet implemented, undefined"
+Holding register,"FC03 read / FC06, FC16 write",44112,44'113,444113,menu_protection,Locks the device menus except Device Information,UINT16,1,,1,0,,Read/write,0 = Menu protection OFF; 1 = Menu protection ON
+Holding register,"FC03 read / FC06, FC16 write",44200,44'201,444201,description_device,"Description of the device, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44206,44'207,444207,description_differential_pressure,"Description of the differential pressure sensor, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44212,44'213,444213,description_relay_1,"Description of the relay 1, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44218,44'219,444219,description_relay_2,"Description of the relay 2, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44224,44'225,444225,description_relay_3,"Description of the relay 3, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44230,44'231,444231,description_relay_4,"Description of the relay 4, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44236,44'237,444237,description_relay_5,"Description of the relay 5, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44242,44'243,444243,description_relay_6,"Description of the relay 6, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44248,44'249,444249,description_crp5_probe,"Description of the CRP5 probe, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44254,44'255,444255,description_analog_input_1,"Description of the analog input 1, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44260,44'261,444261,description_analog_input_2,"Description of the analog input 2, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44266,44'267,444267,description_digital_input_1,"Description of the digital input 1, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44272,44'273,444273,description_digital_input_2,"Description of the digital input 2, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44278,44'279,444279,description_ambient_pressure,"Description of the ambient pressure, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44284,44'285,444285,description_digital_input_1_text_low,"Description of the digital input 1 low state, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44290,44'291,444291,description_digital_input_1_text_high,"Description of the digital input 1 high state, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44296,44'297,444297,description_digital_input_2_text_low,"Description of the digital input 2 low state, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44303,44'304-44'309 (44'303 is skipped in the document),444304,description_digital_input_2_text_high,"Description of the digital input 2 high state, twelve characters",STRING[12],6,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44400,44'401,444401,fix_value_bits,Which simulated fix values are active,BITMAP16,1,,1,0,,Read/write,bit 0 = Differential pressure; bit 1 = Humidity; bit 2 = Temperature; bit 3 = Analog input 1; bit 4 = Analog input 2; bit 5 = Digital input 1; bit 6 = Digital input 2; bit 7 = Calculation
+Holding register,"FC03 read / FC06, FC16 write",44401,44'402,444402,fix_value_differential_pressure,Simulated differential pressure value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44403,44'404,444404,fix_value_humidity,Simulated humidity value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44405,44'406,444406,fix_value_temperature,Simulated temperature value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44407,44'408,444408,fix_value_analog_input_1,Simulated analog input 1 value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44409,44'410,444410,fix_value_analog_input_2,Simulated analog input 2 value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44411,44'412,444412,fix_value_digital_input_1,Simulated digital input 1 value used for testing,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44412,44'413,444413,fix_value_digital_input_2,Simulated digital input 2 value used for testing,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44413,44'414,444414,fix_value_calculation,Simulated calculation value used for testing,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44500,44'501,444501,analog_output_1_source,Measurement driving analog output 1,UINT16,1,,1,0,,Read/write,0 = Unused; 1 = Differential pressure; 2 = Humidity; 3 = Temperature; 4 = Analog input 1; 5 = Analog input 2; 6 = Digital input 1; 7 = Digital input 2
+Holding register,"FC03 read / FC06, FC16 write",44501,44'502,444502,analog_output_1_range,Signal range of analog output 1,UINT16,1,,1,0,,Read/write,0 = 0 to 1 V; 1 = 0 to 5 V; 2 = 0 to 10 V; 3 = 0 to 20 mA; 4 = 4 to 20 mA
+Holding register,"FC03 read / FC06, FC16 write",44502,44'503,444503,analog_output_1_scale_low,"Value mapped to the low end of output 1, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44503,44'504,444504,analog_output_1_scale_high,"Value mapped to the high end of output 1, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44504,44'505,444505,analog_output_2_source,Measurement driving analog output 2,UINT16,1,,1,0,,Read/write,0 = Unused; 1 = Differential pressure; 2 = Humidity; 3 = Temperature; 4 = Analog input 1; 5 = Analog input 2; 6 = Digital input 1; 7 = Digital input 2
+Holding register,"FC03 read / FC06, FC16 write",44505,44'506,444506,analog_output_2_range,Signal range of analog output 2,UINT16,1,,1,0,,Read/write,0 = 0 to 1 V; 1 = 0 to 5 V; 2 = 0 to 10 V; 3 = 0 to 20 mA; 4 = 4 to 20 mA
+Holding register,"FC03 read / FC06, FC16 write",44506,44'507,444507,analog_output_2_scale_low,"Value mapped to the low end of output 2, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44507,44'508,444508,analog_output_2_scale_high,"Value mapped to the high end of output 2, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44508,44'509,444509,analog_output_3_source,Measurement driving analog output 3,UINT16,1,,1,0,,Read/write,0 = Unused; 1 = Differential pressure; 2 = Humidity; 3 = Temperature; 4 = Analog input 1; 5 = Analog input 2; 6 = Digital input 1; 7 = Digital input 2
+Holding register,"FC03 read / FC06, FC16 write",44509,44'510,444510,analog_output_3_range,Signal range of analog output 3,UINT16,1,,1,0,,Read/write,0 = 0 to 1 V; 1 = 0 to 5 V; 2 = 0 to 10 V; 3 = 0 to 20 mA; 4 = 4 to 20 mA
+Holding register,"FC03 read / FC06, FC16 write",44510,44'511,444511,analog_output_3_scale_low,"Value mapped to the low end of output 3, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44511,44'512,444512,analog_output_3_scale_high,"Value mapped to the high end of output 3, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44512,44'513,444513,analog_output_4_source,Measurement driving analog output 4,UINT16,1,,1,0,,Read/write,0 = Unused; 1 = Differential pressure; 2 = Humidity; 3 = Temperature; 4 = Analog input 1; 5 = Analog input 2; 6 = Digital input 1; 7 = Digital input 2
+Holding register,"FC03 read / FC06, FC16 write",44513,44'514,444514,analog_output_4_range,Signal range of analog output 4,UINT16,1,,1,0,,Read/write,0 = 0 to 1 V; 1 = 0 to 5 V; 2 = 0 to 10 V; 3 = 0 to 20 mA; 4 = 4 to 20 mA
+Holding register,"FC03 read / FC06, FC16 write",44514,44'515,444515,analog_output_4_scale_low,"Value mapped to the low end of output 4, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44515,44'516,444516,analog_output_4_scale_high,"Value mapped to the high end of output 4, -32768 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44516,44'517,444517,analog_output_1_load_value,"Load resistor for output 1, 0 to 500 ohm, current ranges only",UINT16,1,,1,0,ohm,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44517,44'518,444518,analog_output_2_load_value,"Load resistor for output 2, 0 to 500 ohm, current ranges only",UINT16,1,,1,0,ohm,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44518,44'519,444519,analog_output_3_load_value,"Load resistor for output 3, 0 to 500 ohm, current ranges only",UINT16,1,,1,0,ohm,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44519,44'520,444520,analog_output_4_load_value,"Load resistor for output 4, 0 to 500 ohm, current ranges only",UINT16,1,,1,0,ohm,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44600,44'601,444601,display_bits,Display option bits; not yet used,BITMAP16,1,,1,0,,Read/write,"bit 0-15 = Not yet used, undefined"
+Holding register,"FC03 read / FC06, FC16 write",44601,44'602,444602,display_row_1,Measurement shown on display row 1,UINT16,1,,1,0,,Read/write,0 = Differential pressure; 1 = Humidity; 2 = Temperature
+Holding register,"FC03 read / FC06, FC16 write",44602,44'603,444603,display_row_2,Measurement shown on display row 2,UINT16,1,,1,0,,Read/write,0 = Differential pressure; 1 = Humidity; 2 = Temperature
+Holding register,"FC03 read / FC06, FC16 write",44603,44'604,444604,display_row_3,Measurement shown on display row 3,UINT16,1,,1,0,,Read/write,0 = Differential pressure; 1 = Humidity; 2 = Temperature
+Holding register,"FC03 read / FC06, FC16 write",44604,44'605,444605,display_row_4,Measurement shown on display row 4,UINT16,1,,1,0,,Read/write,"0 = None; 1 = Calculation; 2 = Analog input 1, and printed again for input 2"
+Holding register,"FC03 read / FC06, FC16 write",44605,44'606,444606,display_row_5,Measurement shown on display row 5,UINT16,1,,1,0,,Read/write,0 = None; 1 = Digital input 1; 2 = Digital input 2
+Holding register,"FC03 read / FC06, FC16 write",44606,44'607,444607,display_row_6,Measurement shown on display row 6,UINT16,1,,1,0,,Read/write,0 = None; 1 = Digital input 1; 2 = Digital input 2
+Holding register,"FC03 read / FC06, FC16 write",44609,44'610,444610,pixel_color,Display pixel colour bits,BITMAP16,1,,1,0,,Read/write,bit red/green/blue = Colour bits; the document gives no bit positions
+Holding register,"FC03 read / FC06, FC16 write",44610,44'611,444611,pixel_color_alarm,Display pixel colour bits in alarm,BITMAP16,1,,1,0,,Read/write,bit red/green/blue = Colour bits; the document gives no bit positions
+Holding register,"FC03 read / FC06, FC16 write",44613,44'614,444614,background_color,Display background colour bits,BITMAP16,1,,1,0,,Read/write,bit red/green/blue = Colour bits; the document gives no bit positions
+Holding register,"FC03 read / FC06, FC16 write",44614,44'615,444615,brightness,Display brightness in ten percent steps,UINT16,1,,1,0,,Read/write,0 = 100%; 1 = 90%; 2 = 80%; 3 = 70%; 4 = 60%; 5 = 50%; 6 = 40%; 7 = 30%; 8 = 20%
+Holding register,"FC03 read / FC06, FC16 write",44700,44'701,444701,alarm_bits,Which measurements have their alarm enabled,BITMAP16,1,,1,0,,Read/write,bit 0 = Differential pressure; bit 1 = Humidity; bit 2 = Temperature; bit 3 = Calculation; bit 4 = Analog input 1; bit 5 = Analog input 2; bit 6 = Digital input 1; bit 7 = Digital input 2
+Holding register,"FC03 read / FC06, FC16 write",44701,44'702,444702,alarm_differential_pressure_low,Alarm value differential pressure low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44703,44'704,444704,alarm_differential_pressure_high,Alarm value differential pressure high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44705,44'706,444706,alarm_differential_pressure_hysteresis,"Alarm hysteresis for differential pressure, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44707,44'708,444708,alarm_humidity_low,Alarm value humidity low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44709,44'710,444710,alarm_humidity_high,Alarm value humidity high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44711,44'712,444712,alarm_humidity_hysteresis,"Alarm hysteresis for humidity, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44713,44'714,444714,alarm_temperature_low,Alarm value temperature low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44715,44'716,444716,alarm_temperature_high,Alarm value temperature high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44717,44'718,444718,alarm_temperature_hysteresis,"Alarm hysteresis for temperature, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44719,44'720,444720,alarm_calculation_low,Alarm value calculation low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44721,44'722,444722,alarm_calculation_high,Alarm value calculation high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44723,44'724,444724,alarm_calculation_hysteresis,"Alarm hysteresis for calculation, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44725,44'726,444726,alarm_analog_input_1_low,Alarm value analog input 1 low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44727,44'728,444728,alarm_analog_input_1_high,Alarm value analog input 1 high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44729,44'730,444730,alarm_analog_input_1_hysteresis,"Alarm hysteresis for analog input 1, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44731,44'732,444732,alarm_analog_input_2_low,Alarm value analog input 2 low,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44733,44'734,444734,alarm_analog_input_2_high,Alarm value analog input 2 high,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44735,44'736,444736,alarm_analog_input_2_hysteresis,"Alarm hysteresis for analog input 2, used for both limits",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44737,44'738,444738,alarm_digital_input_1,Alarm value for digital input 1,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44738,44'739,444739,alarm_digital_input_2,Alarm value for digital input 2,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44800,44'801,444801,relay_1_alarm_source,Which alarm energizes relay 1,UINT16,1,,1,0,,Read/write,0 = Alarm off; 1 = Differential pressure low; 2 = Differential pressure high; 3 = Humidity low; 4 = Humidity high; 5 = Temperature low; 6 = Temperature high; 7 = Calculation low; 8 = Calculation high; 9 = Analog input 1 low; 10 = Analog input 1 high; 11 = Analog input 2 low; 12 = Analog input 2 high; 13 = Digital input 1 low; 14 = Digital input 1 high; 15 = Digital input 2 low; 16 = Digital input 2 high
+Holding register,"FC03 read / FC06, FC16 write",44801,44'802,444802,relay_1_alarm_off_after,When relay 1 de-energizes; no bit set means never,BITMAP16,1,,1,0,,Read/write,bit 0 = Off when alarm ends; bit 1 = Off after timeout
+Holding register,"FC03 read / FC06, FC16 write",44802,44'803,444803,relay_1_on_delay,"Switch-on delay for relay 1, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44803,44'804,444804,relay_1_off_timeout,"Maximal alarm time for relay 1, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44804,44'805,444805,relay_2_alarm_source,Which alarm energizes relay 2,UINT16,1,,1,0,,Read/write,0 = Alarm off; 1 = Differential pressure low; 2 = Differential pressure high; 3 = Humidity low; 4 = Humidity high; 5 = Temperature low; 6 = Temperature high; 7 = Calculation low; 8 = Calculation high; 9 = Analog input 1 low; 10 = Analog input 1 high; 11 = Analog input 2 low; 12 = Analog input 2 high; 13 = Digital input 1 low; 14 = Digital input 1 high; 15 = Digital input 2 low; 16 = Digital input 2 high
+Holding register,"FC03 read / FC06, FC16 write",44805,44'806,444806,relay_2_alarm_off_after,When relay 2 de-energizes; no bit set means never,BITMAP16,1,,1,0,,Read/write,bit 0 = Off when alarm ends; bit 1 = Off after timeout
+Holding register,"FC03 read / FC06, FC16 write",44806,44'807,444807,relay_2_on_delay,"Switch-on delay for relay 2, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44807,44'808,444808,relay_2_off_timeout,"Maximal alarm time for relay 2, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44808,44'809,444809,relay_3_alarm_source,Which alarm energizes relay 3,UINT16,1,,1,0,,Read/write,0 = Alarm off; 1 = Differential pressure low; 2 = Differential pressure high; 3 = Humidity low; 4 = Humidity high; 5 = Temperature low; 6 = Temperature high; 7 = Calculation low; 8 = Calculation high; 9 = Analog input 1 low; 10 = Analog input 1 high; 11 = Analog input 2 low; 12 = Analog input 2 high; 13 = Digital input 1 low; 14 = Digital input 1 high; 15 = Digital input 2 low; 16 = Digital input 2 high
+Holding register,"FC03 read / FC06, FC16 write",44809,44'810,444810,relay_3_alarm_off_after,When relay 3 de-energizes; no bit set means never,BITMAP16,1,,1,0,,Read/write,bit 0 = Off when alarm ends; bit 1 = Off after timeout
+Holding register,"FC03 read / FC06, FC16 write",44810,44'811,444811,relay_3_on_delay,"Switch-on delay for relay 3, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44811,44'812,444812,relay_3_off_timeout,"Maximal alarm time for relay 3, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44812,44'813,444813,relay_4_alarm_source,Which alarm energizes relay 4,UINT16,1,,1,0,,Read/write,0 = Alarm off; 1 = Differential pressure low; 2 = Differential pressure high; 3 = Humidity low; 4 = Humidity high; 5 = Temperature low; 6 = Temperature high; 7 = Calculation low; 8 = Calculation high; 9 = Analog input 1 low; 10 = Analog input 1 high; 11 = Analog input 2 low; 12 = Analog input 2 high; 13 = Digital input 1 low; 14 = Digital input 1 high; 15 = Digital input 2 low; 16 = Digital input 2 high
+Holding register,"FC03 read / FC06, FC16 write",44813,44'814,444814,relay_4_alarm_off_after,When relay 4 de-energizes; no bit set means never,BITMAP16,1,,1,0,,Read/write,bit 0 = Off when alarm ends; bit 1 = Off after timeout
+Holding register,"FC03 read / FC06, FC16 write",44814,44'815,444815,relay_4_on_delay,"Switch-on delay for relay 4, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44815,44'816,444816,relay_4_off_timeout,"Maximal alarm time for relay 4, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44816,44'8017 (sic; 44'817 in sequence),444817,relay_5_alarm_source,Which alarm energizes relay 5,UINT16,1,,1,0,,Read/write,0 = Alarm off; 1 = Differential pressure low; 2 = Differential pressure high; 3 = Humidity low; 4 = Humidity high; 5 = Temperature low; 6 = Temperature high; 7 = Calculation low; 8 = Calculation high; 9 = Analog input 1 low; 10 = Analog input 1 high; 11 = Analog input 2 low; 12 = Analog input 2 high; 13 = Digital input 1 low; 14 = Digital input 1 high; 15 = Digital input 2 low; 16 = Digital input 2 high
+Holding register,"FC03 read / FC06, FC16 write",44817,44'818,444818,relay_5_alarm_off_after,When relay 5 de-energizes; no bit set means never,BITMAP16,1,,1,0,,Read/write,bit 0 = Off when alarm ends; bit 1 = Off after timeout
+Holding register,"FC03 read / FC06, FC16 write",44818,44'819,444819,relay_5_on_delay,"Switch-on delay for relay 5, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44819,44'820,444820,relay_5_off_timeout,"Maximal alarm time for relay 5, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44820,44'821,444821,relay_6_alarm_source,Which alarm energizes relay 6,UINT16,1,,1,0,,Read/write,0 = Alarm off; 1 = Differential pressure low; 2 = Differential pressure high; 3 = Humidity low; 4 = Humidity high; 5 = Temperature low; 6 = Temperature high; 7 = Calculation low; 8 = Calculation high; 9 = Analog input 1 low; 10 = Analog input 1 high; 11 = Analog input 2 low; 12 = Analog input 2 high; 13 = Digital input 1 low; 14 = Digital input 1 high; 15 = Digital input 2 low; 16 = Digital input 2 high
+Holding register,"FC03 read / FC06, FC16 write",44821,44'822,444822,relay_6_alarm_off_after,When relay 6 de-energizes; no bit set means never,BITMAP16,1,,1,0,,Read/write,bit 0 = Off when alarm ends; bit 1 = Off after timeout
+Holding register,"FC03 read / FC06, FC16 write",44822,44'823,444823,relay_6_on_delay,"Switch-on delay for relay 6, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44823,44'824,444824,relay_6_off_timeout,"Maximal alarm time for relay 6, in seconds",UINT16,1,,1,0,s,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44900,44'901,444901,analog_input_bits,Analog input auto-unit bits,BITMAP16,1,,1,0,,Read/write,bit 0 = Auto unit: analog input 1; bit 1 = Auto unit: analog input 2
+Holding register,"FC03 read / FC06, FC16 write",44901,44'902,444902,analog_input_1_select,Analog input 1 signal type; mirrors 40'002,UINT16,1,,1,0,,Read/write,0 = Voltage input; 1 = Current input (120 ohm)
+Holding register,"FC03 read / FC06, FC16 write",44902,44'903,444903,analog_input_2_select,Analog input 2 signal type,UINT16,1,,1,0,,Read/write,0 = Voltage input; 1 = Current input (120 ohm)
+Holding register,"FC03 read / FC06, FC16 write",44903,44'904,444904,analog_input_1_range_low,"Analog input 1 input range low, in mV or mA",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44904,44'905,444905,analog_input_1_range_high,"Analog input 1 input range high, in mV or mA",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44905,44'906,444906,analog_input_1_scale_low,"Analog input 1 scale low, -9999 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44906,44'907,444907,analog_input_1_scale_high,"Analog input 1 scale high, -9999 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44907,44'908,444908,analog_input_2_range_low,"Analog input 2 input range low, in mV or mA",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44908,44'909,444909,analog_input_2_range_high,"Analog input 2 input range high, in mV or mA",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44909,44'910,444910,analog_input_2_scale_low,"Analog input 2 scale low, -9999 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",44910,44'911,444911,analog_input_2_scale_high,"Analog input 2 scale high, -9999 to 32767",INT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",45000,45'001,445001,ethernet_bits,Ethernet option bits; not yet used,BITMAP16,1,,1,0,,Read/write,"bit 0-15 = Not yet used, undefined"
+Holding register,"FC03 read / FC06, FC16 write",45001,45'002,445002,ethernet_ip_address,Ethernet IP address,UINT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",45003,45'004,445004,ethernet_subnet_mask,Ethernet subnet mask,UINT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",45005,45'006,445006,ethernet_gateway_address,Ethernet gateway address,UINT32,2,ABCD,1,0,,Read/write,

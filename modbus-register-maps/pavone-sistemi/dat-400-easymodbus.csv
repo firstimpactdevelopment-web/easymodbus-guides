@@ -1,0 +1,38 @@
+Device Name,Host,Port,Unit ID,Transport,Reading Name,Table,Wire Address,Register Number,Modicon,Data Type,Word Order,Bit,Multiplier,Offset Value,Units,Value,Status,Notes
+Pavone Sistemi DAT 400,,502,1,TCP,Status Register,Holding Register,0,1,40001,UINT16,,,1,0,,,,"Weight, keyboard and I/O status flags; table A. | bit 0 = Zero centre; bit 1 = Stable weight; bit 2 = Zero band: gross weight within the zero-band divisions; bit 3 = Tare entered; bit 4 = Underload; bit 5 = Overload; bit 6 = Off range / weight error: cell disconnected or value out of range; bit 8 = Keyboard locked; bit 9 = Memory flag: a changed register still needs command 0x0020; bit 10 = Input 1; bit 11 = Input 2; bit 12 = Output 1; bit 13 = Output 2"
+Pavone Sistemi DAT 400,,502,1,TCP,Gross weight,Holding Register,1,2,40002,INT32,ABCD,,1,0,divisions,,,Gross weight in divisions; most significant word first.
+Pavone Sistemi DAT 400,,502,1,TCP,Net weight,Holding Register,3,4,40004,INT32,ABCD,,1,0,divisions,,,Net weight in divisions; most significant word first.
+Pavone Sistemi DAT 400,,502,1,TCP,Peak value,Holding Register,5,6,40006,INT32,ABCD,,1,0,divisions,,,Highest gross weight since the last peak reset.
+Pavone Sistemi DAT 400,,502,1,TCP,Load cell signal in mV/V,Holding Register,7,8,40008,INT16,,,1,0,mV/V,,,"Raw load-cell signal, useful for diagnosing the cell wiring."
+Pavone Sistemi DAT 400,,502,1,TCP,Logic inputs,Holding Register,8,9,40009,UINT16,,,1,0,,,,State of the two remote inputs; bit 0 is input 1. | bit 0 = Input 1; bit 1 = Input 2
+Pavone Sistemi DAT 400,,502,1,TCP,Output,Holding Register,9,10,40010,UINT16,,,1,0,,,,Output states; writable only while both setpoints are 0. | bit 0 = Output 1; bit 1 = Output 2
+Pavone Sistemi DAT 400,,502,1,TCP,Keys status,Holding Register,10,11,40011,UINT16,,,1,0,,,,"Front-panel keys, reported even when the key lock is on. | bit 0 = SET key; bit 1 = FUN key; bit 2 = 0 key; bit 3 = PRG key"
+Pavone Sistemi DAT 400,,502,1,TCP,Firmware code and version,Holding Register,11,12,40012,UINT16,,,1,0,,,,"Packed field: bits 0-7 version code, bits 8-15 firmware code."
+Pavone Sistemi DAT 400,,502,1,TCP,Setpoint 1,Holding Register,200,201,40201,INT32,ABCD,,1,0,divisions,,,"Threshold 1 value, in divisions of the selected weight source."
+Pavone Sistemi DAT 400,,502,1,TCP,Setpoint 2,Holding Register,202,203,40203,INT32,ABCD,,1,0,divisions,,,"Threshold 2 value, in divisions of the selected weight source."
+Pavone Sistemi DAT 400,,502,1,TCP,Data Register,Holding Register,500,501,40501,INT32,ABCD,,1,0,,,,Argument for the command register; write it first or together.
+Pavone Sistemi DAT 400,,502,1,TCP,Command Register,Holding Register,502,503,40503,UINT16,,,1,0,,,,"Zero, tare, peak reset, calibration and memory save; table D. | 0 = No command (0x0000); 1 = Semiautomatic zero (0x0001); 2 = Autotare (0x0002); 3 = Peak reset (0x0003); 16 = Calibration of the weight zero (0x0010); 17 = Calibration of the full weight scale (0x0011); 32 = Saving the data in the permanent memory (0x0020); 32767 = Direct access to memory (0x7FFF)"
+Pavone Sistemi DAT 400,,502,1,TCP,Cells capacity,Holding Register,1000,1001,41001,INT32,ABCD,,1,0,,,,Sum of the rated loads of the connected load cells.
+Pavone Sistemi DAT 400,,502,1,TCP,Cells sensitivity,Holding Register,1002,1003,41003,INT16,,,1,0,uV/V,,,Average load-cell sensitivity used for theoretical calibration.
+Pavone Sistemi DAT 400,,502,1,TCP,Weight division value,Holding Register,1003,1004,41004,UINT16,,,1,0,,,,Index into the division-value table; table E. | 0 = 0.001; 1 = 0.002; 2 = 0.005; 3 = 0.01 (printed 0.00); 4 = 0.02; 5 = 0.05; 6 = 0.1; 7 = 0.2; 8 = 0.5; 9 = 1; 10 = 2; 11 = 5; 12 = 10; 13 = 20; 14 = 50
+Pavone Sistemi DAT 400,,502,1,TCP,Tare of the system,Holding Register,1004,1005,41005,INT32,ABCD,,1,0,divisions,,,"Stored system tare, in divisions."
+Pavone Sistemi DAT 400,,502,1,TCP,System capacity,Holding Register,1006,1007,41007,INT32,ABCD,,1,0,divisions,,,Maximum weight the system will display before overload.
+Pavone Sistemi DAT 400,,502,1,TCP,Weight filter,Holding Register,1100,1101,41101,UINT16,,,1,0,,,,"Digital filter strength, 0 to 9."
+Pavone Sistemi DAT 400,,502,1,TCP,Weight stability,Holding Register,1101,1102,41102,UINT16,,,1,0,,,,"Motion-detection setting, 0 to 4; 0 disables it."
+Pavone Sistemi DAT 400,,502,1,TCP,Auto-zero setpoint in %,Holding Register,1102,1103,41103,INT32,ABCD,,1,0,%,,,"Power-on auto-zero window as a percentage, 0 to 100."
+Pavone Sistemi DAT 400,,502,1,TCP,Zero tracking,Holding Register,1104,1105,41105,UINT16,,,1,0,,,,"Zero-tracking setting, 0 to 4."
+Pavone Sistemi DAT 400,,502,1,TCP,Zero band in divisions,Holding Register,1105,1106,41106,UINT16,,,1,0,divisions,,,"Window that sets status bit 2, in divisions."
+Pavone Sistemi DAT 400,,502,1,TCP,Operation mode Set 1,Holding Register,1200,1201,41201,UINT16,,,1,0,,,,"Source, contact sense, sign and stability for setpoint 1; table F. | bit 0 = With bit 1: source 0 = net weight, 1 = gross weight, 2 = peak; bit 1 = With bit 0: source selector, high bit; bit 2 = 0 = normally open contact, 1 = normally closed; bit 3 = 0 = positive values, 1 = negative values; bit 4 = 0 = always controlled, 1 = only with stable weight"
+Pavone Sistemi DAT 400,,502,1,TCP,Hysteresis Set 1,Holding Register,1201,1202,41202,INT32,ABCD,,1,0,divisions,,,"Hysteresis of setpoint 1, in divisions."
+Pavone Sistemi DAT 400,,502,1,TCP,Timer Set 1,Holding Register,1203,1204,41204,UINT16,,,1,0,,,,On-time of output 1 once the threshold trips.
+Pavone Sistemi DAT 400,,502,1,TCP,Delay Set 1,Holding Register,1204,1205,41205,UINT16,,,1,0,,,,Delay before output 1 follows the threshold.
+Pavone Sistemi DAT 400,,502,1,TCP,Operation mode Set 2,Holding Register,1205,1206,41206,UINT16,,,1,0,,,,"Source, contact sense, sign and stability for setpoint 2; table F. | bit 0 = With bit 1: source 0 = net weight, 1 = gross weight, 2 = peak; bit 1 = With bit 0: source selector, high bit; bit 2 = 0 = normally open contact, 1 = normally closed; bit 3 = 0 = positive values, 1 = negative values; bit 4 = 0 = always controlled, 1 = only with stable weight"
+Pavone Sistemi DAT 400,,502,1,TCP,Hysteresis Set 2,Holding Register,1206,1207,41207,INT32,ABCD,,1,0,divisions,,,"Hysteresis of setpoint 2, in divisions."
+Pavone Sistemi DAT 400,,502,1,TCP,Timer Set 2,Holding Register,1208,1209,41209,UINT16,,,1,0,,,,On-time of output 2 once the threshold trips.
+Pavone Sistemi DAT 400,,502,1,TCP,Delay Set 2,Holding Register,1209,1210,41210,UINT16,,,1,0,,,,Delay before output 2 follows the threshold.
+Pavone Sistemi DAT 400,,502,1,TCP,Analog full scale,Holding Register,1400,1401,41401,INT32,ABCD,,1,0,divisions,,,Weight that drives the analog output to full scale.
+Pavone Sistemi DAT 400,,502,1,TCP,Analog mode,Holding Register,1402,1403,41403,UINT16,,,1,0,,,,Weight source driving the analog output; table G. | 0 = Net weight; 1 = Gross weight; 2 = Peak
+Pavone Sistemi DAT 400,,502,1,TCP,Analog range,Holding Register,1403,1404,41404,UINT16,,,1,0,,,,Current or voltage range of the analog output; table H. | 0 = 0-20 mA; 1 = 4-20 mA; 2 = 0-10 V; 3 = 0-5 V
+Pavone Sistemi DAT 400,,502,1,TCP,Analog output value,Holding Register,1404,1405,41405,UINT16,,,1,0,,,,"Direct analog output in points, 0 to 65535."
+Pavone Sistemi DAT 400,,502,1,TCP,Monitor Register (write),Holding Register,1999,2000,42000,UINT16,,,1,0,,,,Loopback test register; the value is copied to 42100.
+Pavone Sistemi DAT 400,,502,1,TCP,Monitor Register (read),Holding Register,2099,2100,42100,UINT16,,,1,0,,,,Copy of the value written to 42000; proves the link works.

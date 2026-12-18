@@ -1,0 +1,30 @@
+﻿# Pavone Sistemi DAT 100 serial and analog weighing indicator-transmitter (Modbus RTU) Modbus register map - easymodbus.com - source: https://www.pavonesistemi.com/app_data/docs/products/manuals/dat-100_en.pdf
+Table,Function codes,Wire address (0-based),Documented address,Modicon,Name,Description,Data type,Registers,Word order,Scale,Offset,Units,Access,Values / bits
+Holding register,"FC03 read / FC06, FC16 write",0,40001,40001,Status Register,Weight and I/O status flags; see the status coding table.,BITMAP16,1,,1,0,,Read,bit 0 = Zero centre; bit 1 = Stable weight; bit 2 = Zero band; bit 3 = Tare entered; bit 4 = Underload; bit 5 = Overload; bit 6 = Wrong weight; bit 7 = Not calibrated; bit 9 = Memory flag: a changed register still needs command 0x0020; bit 10 = Input 1 (DAT 100/A hardware only); bit 11 = Input 2 (DAT 100/A hardware only); bit 12 = Output 1 (DAT 100/A hardware only); bit 13 = Output 2 (DAT 100/A hardware only)
+Holding register,"FC03 read / FC06, FC16 write",1,40002,40002,Gross weight,"Gross weight as a 32-bit float, most significant word first.",FLOAT32,2,ABCD,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",3,40004,40004,Net weight,"Net weight as a 32-bit float, most significant word first.",FLOAT32,2,ABCD,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",5,40006,40006,Peak,Highest gross weight since the last peak reset.,FLOAT32,2,ABCD,1,0,,Read,
+Holding register,"FC03 read / FC06, FC16 write",7,40008,40008,Logic Inputs,"Remote input states; DAT 100 ANA only, always 0 elsewhere.",BITMAP16,1,,1,0,,Read,bit 0 = Input 1; bit 1 = Input 2
+Holding register,"FC03 read / FC06, FC16 write",8,40009,40009,Logic Outputs,Output states; writable only while both setpoints are 0.,BITMAP16,1,,1,0,,Read/write,bit 0 = Output 1; bit 1 = Output 2
+Holding register,"FC03 read / FC06, FC16 write",200,40201,40201,SET POINT 1,Threshold 1 as a float; DAT 100 ANA only.,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",202,40203,40203,SET POINT 2,Threshold 2 as a float; DAT 100 ANA only.,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",500,40501,40501,Data Register,Float argument for the command register; write it first or together.,FLOAT32,2,ABCD,1,0,,Write,
+Holding register,"FC03 read / FC06, FC16 write",502,40503,40503,Command Register,"Zero, self-calibration, peak reset, calibration and memory save.",UINT16,1,,1,0,,Write,"1 = Semiautomatic zero (0x0001); 2 = Self-calibration (0x0002); 3 = Peak reset (0x0003); 16 = Calibration of the weight zero (0x0010); 17 = Calibration of the full weight scale, sample weight in the data register (0x0011); 32 = Saving the data in the permanent memory (0x0020)"
+Holding register,"FC03 read / FC06, FC16 write",1000,41001,41001,Capacity of the load cells,Sum of the rated loads of the connected load cells.,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1002,41003,41003,Sensitivity of the load cells,Average load-cell sensitivity for theoretical calibration.,UINT16,1,,1,0,uV/V,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1003,41004,41004,Weight division value,"Index into the division-value table, 0 to 17.",UINT16,1,,1,0,,Read/write,0 = 0.0001; 1 = 0.0002; 2 = 0.0005; 3 = 0.001; 4 = 0.002; 5 = 0.005; 6 = 0.01; 7 = 0.02; 8 = 0.05; 9 = 0.1; 10 = 0.2; 11 = 0.5; 12 = 1; 13 = 2; 14 = 5; 15 = 10; 16 = 20; 17 = 50
+Holding register,"FC03 read / FC06, FC16 write",1100,41101,41101,Weight filter factor,Digital filter strength.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1101,41102,41102,Weight stability factor,Motion-detection setting.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1102,41103,41103,Auto-zero SET POINT,"Power-on auto-zero window, as a float over two registers.",FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1104,41105,41105,Zero tracking factor,Zero-tracking setting.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1105,41106,41106,Zero band,Window that sets the zero-band status bit.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1106,41107,41107,Weight Delta,Weight change needed before a new value is taken.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1200,41201,41201,Operation mode of the threshold 1,Mode word for setpoint 1; DAT 100 ANA only.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1201,41202,41202,Hysteresis of the SET POINT 1,Hysteresis of setpoint 1 as a float; DAT 100 ANA only.,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1203,41204,41204,Operation mode of the threshold 2,Mode word for setpoint 2; DAT 100 ANA only.,UINT16,1,,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1204,41205,41205,Hysteresis of the SET POINT 2,Hysteresis of setpoint 2 as a float; DAT 100 ANA only.,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1400,41401,41401,Analog full scale,Weight driving the analog output to full scale; DAT 100 ANA only.,FLOAT32,2,ABCD,1,0,,Read/write,
+Holding register,"FC03 read / FC06, FC16 write",1402,41403,41403,Oper. mode Anal. Output,Weight source for the analog output; DAT 100 ANA only.,UINT16,1,,1,0,,Read/write,0 = Net weight; 1 = Gross weight; 2 = Peak
+Holding register,"FC03 read / FC06, FC16 write",1403,41404,41404,Analog Output range,Current or voltage range of the analog output.,UINT16,1,,1,0,,Read/write,0 = 0-20 mA; 1 = 4-20 mA; 2 = 0-10 V; 3 = 0-5 V
+Holding register,"FC03 read / FC06, FC16 write",1999,42000,42000,Monitor register (write),Loopback test register; the value is copied to 42100.,UINT16,1,,1,0,,Write,
+Holding register,"FC03 read / FC06, FC16 write",2099,42100,42100,Monitor register (read),Copy of the value written to 42000.,UINT16,1,,1,0,,Read,
